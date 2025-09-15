@@ -1,0 +1,67 @@
+{
+  "name": "coverage-ratchet",
+  "version": "1.0.0",
+  "description": "A tool for using Claude Code to increase test coverage in JavaScript/TypeScript projects",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jupiterone/claude-toolbox.git"
+  },
+  "author": "M. Scott Ford (scott.ford@jupiterone.com)",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "coverage-ratchet": "dist/index.js"
+  },
+  "files": [
+    "README.md",
+    "dist/**/*.js"
+  ],
+  "scripts": {
+    "prebuild": "rimraf dist",
+    "build": "node build.js",
+    "postbuild": "chmod +x dist/index.js",
+    "typecheck": "tsc",
+    "lint": "eslint .",
+    "lint:ci": "npm run lint -- --quiet",
+    "lint:fix": "npm run lint -- --fix",
+    "prettier": "prettier --list-different .",
+    "prettier:fix": "prettier --write .",
+    "test": "vitest run",
+    "validate": "npm run lint && npm run prettier && npm run typecheck && npm test",
+    "validate:ci": "npm run lint:ci && npm run prettier && npm run typecheck && npm test",
+    "format": "npm run prettier:fix",
+    "prepare": "husky || true"
+  },
+  "lint-staged": {
+    "*.{ts,tsx}": [
+      "npm run lint:fix",
+      "prettier --write",
+      "sh -c 'npm run typecheck'",
+      "vitest related --run"
+    ]
+  },
+  "dependencies": {
+    "@clack/prompts": "1.0.0-alpha.1",
+    "outdent": "^0.8.0",
+    "ts-morph": "26.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.33.0",
+    "@trivago/prettier-plugin-sort-imports": "^5.2.2",
+    "@types/node": "^20.11.0",
+    "esbuild": "^0.25.8",
+    "esbuild-plugin-path-alias": "^1.0.7",
+    "eslint": "^9.33.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-prettier": "^5.5.4",
+    "globals": "^16.3.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.0.0",
+    "memfs": "^4.36.0",
+    "prettier": "^3.5.3",
+    "rimraf": "^6.0.1",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.39.0",
+    "vitest": "^3.2.0"
+  }
+}
