@@ -3,6 +3,8 @@ import prettierRecommended from 'eslint-plugin-prettier/recommended';
 import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
+const __dirname = new URL('.', import.meta.url).pathname;
+
 export default defineConfig([
   eslintJs.configs.recommended,
   tseslint.configs.recommendedTypeChecked,
@@ -11,7 +13,7 @@ export default defineConfig([
     languageOptions: {
       parserOptions: {
         projectService: true,
-        tsconfigRootDir: import.meta.dirname,
+        tsconfigRootDir: __dirname,
       },
     },
     rules: {
