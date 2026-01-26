@@ -17,8 +17,7 @@
     "dist/**/*.js"
   ],
   "scripts": {
-    "prebuild": "rimraf dist",
-    "build": "node build.js",
+    "build": "tsdown",
     "postbuild": "chmod +x dist/index.js",
     "dev": "npm run build && node --enable-source-maps dist/index.js",
     "preinstall": "npx only-allow pnpm",
@@ -53,8 +52,7 @@
     "@eslint/js": "^9.33.0",
     "@trivago/prettier-plugin-sort-imports": "^5.2.2",
     "@types/node": "^18.19.130",
-    "esbuild": "^0.27.2",
-    "esbuild-plugin-path-alias": "^1.0.7",
+    "tsdown": "^0.11.13",
     "eslint": "^9.33.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.4",
