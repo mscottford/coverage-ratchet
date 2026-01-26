@@ -43,15 +43,17 @@
     ]
   },
   "dependencies": {
-    "@clack/prompts": "1.0.0-alpha.1",
+    "@clack/prompts": "^1.0.0-alpha.9",
+    "@commander-js/extra-typings": "^11.1.0",
+    "commander": "^11.1.0",
     "outdent": "^0.8.0",
-    "ts-morph": "26.0.0"
+    "ts-morph": "^27.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.33.0",
     "@trivago/prettier-plugin-sort-imports": "^5.2.2",
-    "@types/node": "^20.11.0",
-    "esbuild": "^0.25.8",
+    "@types/node": "^18.19.130",
+    "esbuild": "^0.27.2",
     "esbuild-plugin-path-alias": "^1.0.7",
     "eslint": "^9.33.0",
     "eslint-config-prettier": "^10.1.8",
@@ -64,6 +66,9 @@
     "rimraf": "^6.0.1",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.39.0",
-    "vitest": "^3.2.0"
+    "vitest": "^2.1.9"
+  },
+  "engines": {
+    "node": ">=18.0.0"
   }
 }
