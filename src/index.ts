@@ -2,9 +2,10 @@
 import { path, intro, log, note, taskLog, text } from '@clack/prompts';
 import { outdent } from 'outdent';
 import { runProcess } from '~/process/runProcess';
+import { toClackValidator } from '~/validation/ValidationResult';
 import { validateCoverageResultsFilePath } from '~/validation/validateCoverageResultsFilePath';
+import { validateProjectPath } from '~/validation/validateProjectPath';
 import { validateTestScriptPath } from '~/validation/validateTestScriptPath';
-import { validateProjectPath } from './validation/validateProjectPath.js';
 
 intro('Welcome to Coverage Ratchet!');
 log.message(
@@ -43,7 +44,7 @@ log.step("New let's gather some information about your project.");
 const projectPath = await text({
   message: "What's the path to your project?",
   placeholder: 'path/to/your/project',
-  validate: validateProjectPath,
+  validate: toClackValidator(validateProjectPath),
 });
 
 if (typeof projectPath !== 'string') {
@@ -74,7 +75,7 @@ const testScriptPath = await path({
   root: `${projectPath}/`,
   directory: false,
   message: "What's the path to your test shell script?",
-  validate: validateTestScriptPath,
+  validate: toClackValidator(validateTestScriptPath),
 });
 if (typeof testScriptPath !== 'string') {
   log.error('Unexpected response. Exiting.');
@@ -110,7 +111,7 @@ const coverageResultsFilePath = await path({
   directory: false,
   message:
     'Where is the coverage results file located after the tests are run?',
-  validate: validateCoverageResultsFilePath,
+  validate: toClackValidator(validateCoverageResultsFilePath),
 });
 if (typeof coverageResultsFilePath !== 'string') {
   log.error('Unexpected response. Exiting.');

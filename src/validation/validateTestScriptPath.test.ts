@@ -9,52 +9,52 @@ describe('validateTestScriptPath', () => {
     vol.reset();
   });
 
-  it('should return error message when value is undefined', () => {
-    expect(validateTestScriptPath(undefined)).toBe('Please enter a path.');
+  it('should return error when value is undefined', () => {
+    expect(validateTestScriptPath(undefined)).toBeError('Please enter a path.');
   });
 
-  it('should return error message when value is empty string', () => {
-    expect(validateTestScriptPath('')).toBe('Please enter a path.');
+  it('should return error when value is empty string', () => {
+    expect(validateTestScriptPath('')).toBeError('Please enter a path.');
   });
 
-  it('should return error message when file does not exist', () => {
-    expect(validateTestScriptPath('/non-existent-file.sh')).toBe(
+  it('should return error when file does not exist', () => {
+    expect(validateTestScriptPath('/non-existent-file.sh')).toBeError(
       "That file doesn't exist. Please provide a path to an existing file."
     );
   });
 
-  it('should return error message when path is a directory', () => {
+  it('should return error when path is a directory', () => {
     vol.mkdirSync('/test-dir', { recursive: true });
 
-    expect(validateTestScriptPath('/test-dir')).toBe(
+    expect(validateTestScriptPath('/test-dir')).toBeError(
       "That path isn't a file. Please provide a path to a file."
     );
   });
 
-  it('should return error message when path is a symlink to a directory', () => {
+  it('should return error when path is a symlink to a directory', () => {
     vol.mkdirSync('/target-dir', { recursive: true });
     vol.symlinkSync('/target-dir', '/link-to-dir');
 
-    expect(validateTestScriptPath('/link-to-dir')).toBe(
+    expect(validateTestScriptPath('/link-to-dir')).toBeError(
       "That path isn't a file. Please provide a path to a file."
     );
   });
 
-  it('should return undefined for a valid file', () => {
+  it('should return valid for a valid file', () => {
     vol.writeFileSync('/executable.sh', '#!/bin/bash\necho "test"', {
       mode: 0o755,
     });
 
-    expect(validateTestScriptPath('/executable.sh')).toBe(undefined);
+    expect(validateTestScriptPath('/executable.sh')).toBeValid();
   });
 
-  it('should return undefined for a symlink to a valid file', () => {
+  it('should return valid for a symlink to a valid file', () => {
     vol.writeFileSync('/target-script.sh', '#!/bin/bash\necho "test"', {
       mode: 0o755,
     });
     vol.symlinkSync('/target-script.sh', '/link-to-script');
 
-    expect(validateTestScriptPath('/link-to-script')).toBe(undefined);
+    expect(validateTestScriptPath('/link-to-script')).toBeValid();
   });
 
   it('should handle nested paths to executable files', () => {
@@ -63,13 +63,13 @@ describe('validateTestScriptPath', () => {
       mode: 0o755,
     });
 
-    expect(validateTestScriptPath('/parent/child/script.sh')).toBe(undefined);
+    expect(validateTestScriptPath('/parent/child/script.sh')).toBeValid();
   });
 
   it('should return error for broken symbolic link', () => {
     vol.symlinkSync('/non-existent-target', '/broken-link');
 
-    expect(validateTestScriptPath('/broken-link')).toBe(
+    expect(validateTestScriptPath('/broken-link')).toBeError(
       "That file doesn't exist. Please provide a path to an existing file."
     );
   });
@@ -88,9 +88,9 @@ describe('validateTestScriptPath', () => {
       mode: 0o777,
     });
 
-    expect(validateTestScriptPath('/user-exec.sh')).toBe(undefined);
-    expect(validateTestScriptPath('/group-exec.sh')).toBe(undefined);
-    expect(validateTestScriptPath('/other-exec.sh')).toBe(undefined);
-    expect(validateTestScriptPath('/all-exec.sh')).toBe(undefined);
+    expect(validateTestScriptPath('/user-exec.sh')).toBeValid();
+    expect(validateTestScriptPath('/group-exec.sh')).toBeValid();
+    expect(validateTestScriptPath('/other-exec.sh')).toBeValid();
+    expect(validateTestScriptPath('/all-exec.sh')).toBeValid();
   });
 });

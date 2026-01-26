@@ -1,27 +1,31 @@
 import fs from 'node:fs';
+import { type ValidationResult, error, ok } from './ValidationResult.js';
 
 export const validateCoverageResultsFilePath = (
   filePath: string | undefined
-) => {
+): ValidationResult => {
   if (!filePath) {
-    return 'Please enter a path.';
+    return error('Please enter a path.');
   }
 
   if (!fs.existsSync(filePath)) {
-    return "That file doesn't exist. Please provide a path to an existing file.";
+    return error(
+      "That file doesn't exist. Please provide a path to an existing file."
+    );
   }
 
   const stats = fs.statSync(filePath);
   if (!stats.isFile()) {
-    return "That path isn't a file. Please provide a path to a file.";
+    return error("That path isn't a file. Please provide a path to a file.");
   }
 
   try {
-    // Attempt to actually read from the file
-    fs.readFileSync(filePath);
+    fs.accessSync(filePath, fs.constants.R_OK);
   } catch {
-    return "That file isn't readable. Please provide a file that can be read.";
+    return error(
+      "That file isn't readable. Please provide a file that can be read."
+    );
   }
 
-  return undefined;
+  return ok();
 };

@@ -7,6 +7,7 @@ export default defineWorkspace([
       name: 'unit',
       environment: 'node',
       include: ['src/**/*.test.ts', 'src/**/*.test.mts'],
+      setupFiles: ['./src/test/setup.ts'],
     },
   },
 ]);

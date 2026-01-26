@@ -1,8 +1,10 @@
+import { type ValidationResult, error, ok } from './ValidationResult.js';
+
 export const validateCoverageThreshold = (
   value: string | undefined
-): string | undefined => {
+): ValidationResult => {
   if (!value || value.trim() === '') {
-    return 'Please enter a value.';
+    return error('Please enter a value.');
   }
 
   // Allow trailing % symbol
@@ -10,12 +12,12 @@ export const validateCoverageThreshold = (
   const num = Number(trimmed);
 
   if (Number.isNaN(num)) {
-    return 'Please enter a valid number.';
+    return error('Please enter a valid number.');
   }
 
   if (num < 0 || num > 100) {
-    return 'Coverage threshold must be between 0 and 100.';
+    return error('Coverage threshold must be between 0 and 100.');
   }
 
-  return undefined;
+  return ok();
 };

@@ -1,28 +1,32 @@
-import { constants } from 'node:fs';
-import fs from 'node:fs/promises';
+import fs from 'node:fs';
+import { type ValidationResult, error, ok } from './ValidationResult.js';
 
-export const validateBootstrapScriptPath = async (
+export const validateBootstrapScriptPath = (
   bootstrapScriptPath: string | undefined
-): Promise<string | undefined> => {
+): ValidationResult => {
   // Bootstrap script is optional - empty values are valid
   if (!bootstrapScriptPath) {
-    return undefined;
+    return ok();
+  }
+
+  if (!fs.existsSync(bootstrapScriptPath)) {
+    return error(
+      "That file doesn't exist. Please provide a path to an existing file."
+    );
+  }
+
+  const stats = fs.statSync(bootstrapScriptPath);
+  if (!stats.isFile()) {
+    return error("That path isn't a file. Please provide a path to a file.");
   }
 
   try {
-    const stats = await fs.stat(bootstrapScriptPath);
-    if (!stats.isFile()) {
-      return "That path isn't a file. Please provide a path to a file.";
-    }
+    fs.accessSync(bootstrapScriptPath, fs.constants.X_OK);
   } catch {
-    return "That file doesn't exist. Please provide a path to an existing file.";
+    return error(
+      "That file isn't executable. Please make it executable or provide a different file."
+    );
   }
 
-  try {
-    await fs.access(bootstrapScriptPath, constants.X_OK);
-  } catch {
-    return "That file isn't executable. Please make it executable or provide a different file.";
-  }
-
-  return undefined;
+  return ok();
 };
