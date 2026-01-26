@@ -20,6 +20,7 @@
     "prebuild": "rimraf dist",
     "build": "node build.js",
     "postbuild": "chmod +x dist/index.js",
+    "dev": "npm run build && node --enable-source-maps dist/index.js",
     "preinstall": "npx only-allow pnpm",
     "typecheck": "tsc",
     "lint": "eslint .",
