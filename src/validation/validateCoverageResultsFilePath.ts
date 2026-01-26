@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 
-export const validateCoverageResultsFilePath = (filePath: string | undefined) => {
+export const validateCoverageResultsFilePath = (
+  filePath: string | undefined
+) => {
   if (!filePath) {
     return 'Please enter a path.';
   }

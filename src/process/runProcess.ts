@@ -15,7 +15,9 @@ export interface RunProcessResult {
   signal: NodeJS.Signals | null;
 }
 
-export const runProcess = async (options: RunProcessOptions): Promise<RunProcessResult> => {
+export const runProcess = async (
+  options: RunProcessOptions
+): Promise<RunProcessResult> => {
   const { command, args = [], cwd, env, onStdoutLine, onStderrLine } = options;
 
   return new Promise((resolve, reject) => {
@@ -27,12 +29,12 @@ export const runProcess = async (options: RunProcessOptions): Promise<RunProcess
 
     const stdoutReader = createInterface({
       input: childProcess.stdout,
-      crlfDelay: Infinity,
+      crlfDelay: Number.POSITIVE_INFINITY,
     });
 
     const stderrReader = createInterface({
       input: childProcess.stderr,
-      crlfDelay: Infinity,
+      crlfDelay: Number.POSITIVE_INFINITY,
     });
 
     stdoutReader.on('line', (line) => {

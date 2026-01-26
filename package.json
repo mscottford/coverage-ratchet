@@ -12,34 +12,25 @@
   "bin": {
     "coverage-ratchet": "dist/index.js"
   },
-  "files": [
-    "README.md",
-    "dist/**/*.js"
-  ],
+  "files": ["README.md", "dist/**/*.js"],
   "scripts": {
     "build": "tsdown",
     "postbuild": "chmod +x dist/index.js",
     "dev": "npm run build && node --enable-source-maps dist/index.js",
     "preinstall": "npx only-allow pnpm",
     "typecheck": "tsc",
-    "lint": "eslint .",
-    "lint:ci": "npm run lint -- --quiet",
-    "lint:fix": "npm run lint -- --fix",
-    "prettier": "prettier --list-different .",
-    "prettier:fix": "prettier --write .",
+    "lint": "biome lint .",
+    "lint:fix": "biome lint --write .",
     "test": "vitest run",
-    "validate": "npm run lint && npm run prettier && npm run typecheck && npm test",
-    "validate:ci": "npm run lint:ci && npm run prettier && npm run typecheck && npm test",
-    "format": "npm run prettier:fix",
+    "validate": "npm run lint && npm run typecheck && npm test",
+    "format": "biome format --write .",
+    "check": "biome check .",
+    "check:fix": "biome check --write .",
     "prepare": "husky || true"
   },
   "lint-staged": {
-    "*.{ts,tsx}": [
-      "npm run lint:fix",
-      "prettier --write",
-      "sh -c 'npm run typecheck'",
-      "vitest related --run"
-    ]
+    "*.{ts,tsx,js,jsx,json}": ["biome check --write --no-errors-on-unmatched"],
+    "*.{ts,tsx}": ["sh -c 'npm run typecheck'", "vitest related --run"]
   },
   "dependencies": {
     "@clack/prompts": "^1.0.0-alpha.9",
@@ -49,21 +40,14 @@
     "ts-morph": "^27.0.0"
   },
   "devDependencies": {
-    "@eslint/js": "^9.33.0",
-    "@trivago/prettier-plugin-sort-imports": "^5.2.2",
+    "@biomejs/biome": "^1.9.4",
     "@types/node": "^18.19.130",
-    "tsdown": "^0.11.13",
-    "eslint": "^9.33.0",
-    "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-prettier": "^5.5.4",
-    "globals": "^16.3.0",
     "husky": "^9.1.7",
     "lint-staged": "^16.0.0",
     "memfs": "^4.36.0",
-    "prettier": "^3.5.3",
     "rimraf": "^6.0.1",
+    "tsdown": "^0.11.13",
     "typescript": "^5.8.3",
-    "typescript-eslint": "^8.39.0",
     "vitest": "^2.1.9"
   },
   "engines": {

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { intro, log, note, text, taskLog, path } from '@clack/prompts';
+import { path, intro, log, note, taskLog, text } from '@clack/prompts';
 import { outdent } from 'outdent';
 import { runProcess } from '~/process/runProcess';
 import { validateCoverageResultsFilePath } from '~/validation/validateCoverageResultsFilePath';
@@ -7,9 +7,13 @@ import { validateTestScriptPath } from '~/validation/validateTestScriptPath';
 import { validateProjectPath } from './validation/validateProjectPath.js';
 
 intro('Welcome to Coverage Ratchet!');
-log.message("Let's upgrade your project's test coverage with some help from Claude Code.");
+log.message(
+  "Let's upgrade your project's test coverage with some help from Claude Code."
+);
 
-log.step(`Before we start, let's make sure that claude-code is available in your PATH.`);
+log.step(
+  `Before we start, let's make sure that claude-code is available in your PATH.`
+);
 
 const claudeCheck = taskLog({
   title: 'Looking for `claude`',
@@ -104,7 +108,8 @@ if (testResult.exitCode === 0) {
 const coverageResultsFilePath = await path({
   root: `${projectPath}/`,
   directory: false,
-  message: 'Where is the coverage results file located after the tests are run?',
+  message:
+    'Where is the coverage results file located after the tests are run?',
   validate: validateCoverageResultsFilePath,
 });
 if (typeof coverageResultsFilePath !== 'string') {

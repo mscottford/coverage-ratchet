@@ -10,7 +10,9 @@ describe('validateCoverageResultsFilePath', () => {
   });
 
   it('should return error message when value is undefined', () => {
-    expect(validateCoverageResultsFilePath(undefined)).toBe('Please enter a path.');
+    expect(validateCoverageResultsFilePath(undefined)).toBe(
+      'Please enter a path.'
+    );
   });
 
   it('should return error message when value is empty string', () => {
@@ -83,9 +85,13 @@ describe('validateCoverageResultsFilePath', () => {
 
   it('should handle nested paths to readable files', () => {
     vol.mkdirSync('/parent/child', { recursive: true });
-    vol.writeFileSync('/parent/child/coverage.json', '{"coverage": 80}', { mode: 0o644 });
+    vol.writeFileSync('/parent/child/coverage.json', '{"coverage": 80}', {
+      mode: 0o644,
+    });
 
-    expect(validateCoverageResultsFilePath('/parent/child/coverage.json')).toBe(undefined);
+    expect(validateCoverageResultsFilePath('/parent/child/coverage.json')).toBe(
+      undefined
+    );
   });
 
   it('should return error for broken symbolic link', () => {
@@ -104,12 +110,24 @@ describe('validateCoverageResultsFilePath', () => {
 
   it('should handle files with various permission modes set during creation', () => {
     // Files created with permission modes during writeFileSync work correctly
-    vol.writeFileSync('/readable-644.json', '{"coverage": 80}', { mode: 0o644 });
-    vol.writeFileSync('/readable-755.json', '{"coverage": 80}', { mode: 0o755 });
-    vol.writeFileSync('/readable-777.json', '{"coverage": 80}', { mode: 0o777 });
+    vol.writeFileSync('/readable-644.json', '{"coverage": 80}', {
+      mode: 0o644,
+    });
+    vol.writeFileSync('/readable-755.json', '{"coverage": 80}', {
+      mode: 0o755,
+    });
+    vol.writeFileSync('/readable-777.json', '{"coverage": 80}', {
+      mode: 0o777,
+    });
 
-    expect(validateCoverageResultsFilePath('/readable-644.json')).toBe(undefined);
-    expect(validateCoverageResultsFilePath('/readable-755.json')).toBe(undefined);
-    expect(validateCoverageResultsFilePath('/readable-777.json')).toBe(undefined);
+    expect(validateCoverageResultsFilePath('/readable-644.json')).toBe(
+      undefined
+    );
+    expect(validateCoverageResultsFilePath('/readable-755.json')).toBe(
+      undefined
+    );
+    expect(validateCoverageResultsFilePath('/readable-777.json')).toBe(
+      undefined
+    );
   });
 });

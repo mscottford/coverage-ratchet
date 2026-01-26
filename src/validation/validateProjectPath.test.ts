@@ -18,7 +18,9 @@ describe('validateProjectPath', () => {
   });
 
   it('should return error message when path does not exist', () => {
-    expect(validateProjectPath('/non-existent-path')).toBe("That path doesn't exist. Please provide one that does.");
+    expect(validateProjectPath('/non-existent-path')).toBe(
+      "That path doesn't exist. Please provide one that does."
+    );
   });
 
   it('should return error message when path is a file', () => {
@@ -93,6 +95,8 @@ describe('validateProjectPath', () => {
   it('should return error for broken symbolic link', () => {
     vol.symlinkSync('/non-existent-target', '/broken-link');
 
-    expect(validateProjectPath('/broken-link')).toBe("That path doesn't exist. Please provide one that does.");
+    expect(validateProjectPath('/broken-link')).toBe(
+      "That path doesn't exist. Please provide one that does."
+    );
   });
 });

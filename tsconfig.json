@@ -24,11 +24,6 @@
       "~*": ["./src*"]
     }
   },
-  "include": [
-    "./src/**/*",
-    ".prettierrc.js",
-    "eslint.config.js",
-    "vitest.config.ts"
-  ],
+  "include": ["./src/**/*", "vitest.config.ts"],
   "exclude": ["node_modules", "./dist/**/*"]
 }
