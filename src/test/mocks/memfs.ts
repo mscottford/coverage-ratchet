@@ -2,22 +2,32 @@ import { vi } from 'vitest';
 
 // Based on https://kschaul.com/til/2024/06/26/mock-fs-with-vitest-and-memfs/
 export const usingMemfs = async () => {
-  const memfs = await vi.importActual('memfs');
+  const memfs = await vi.importActual<typeof import('memfs')>('memfs');
 
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
   const fs = {
-    __mocked: true,
-    // @ts-expect-error TS2698
     ...memfs.fs,
+    __mocked: true,
   };
 
   // Support both `import fs from "fs"` and "import { readFileSync } from "fs"`
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return
   return {
-    __mocked: true,
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-    default: fs,
-
     ...fs,
+    default: fs,
+  };
+};
+
+// For mocking node:fs/promises
+export const usingMemfsPromises = async () => {
+  const memfs = await vi.importActual<typeof import('memfs')>('memfs');
+
+  const promises = {
+    ...memfs.fs.promises,
+    __mocked: true,
+  };
+
+  // Support both `import fs from "fs/promises"` and "import { stat } from "fs/promises"`
+  return {
+    ...promises,
+    default: promises,
   };
 };
