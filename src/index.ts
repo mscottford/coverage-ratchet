@@ -1,11 +1,19 @@
 #!/usr/bin/env node
-import { path, intro, log, note, taskLog, text } from '@clack/prompts';
+import { path, confirm, intro, log, note, taskLog, text } from '@clack/prompts';
 import { outdent } from 'outdent';
 import { runProcess } from '~/process/runProcess';
-import { toClackValidator } from '~/validation/ValidationResult';
-import { validateCoverageResultsFilePath } from '~/validation/validateCoverageResultsFilePath';
-import { validateProjectPath } from '~/validation/validateProjectPath';
-import { validateTestScriptPath } from '~/validation/validateTestScriptPath';
+import {
+  toClackValidator,
+  validateBootstrapScriptPath,
+  validateBranchName,
+  validateCoverageResultsFilePath,
+  validateCoverageThreshold,
+  validateFailureThreshold,
+  validateProjectPath,
+  validateTestFilePattern,
+  validateTestScriptPath,
+  validateTestingGuidelinesPath,
+} from '~/validation';
 
 intro('Welcome to Coverage Ratchet!');
 log.message(
@@ -118,10 +126,114 @@ if (typeof coverageResultsFilePath !== 'string') {
   process.exit(1);
 }
 
+const bootstrapScriptPath = await path({
+  root: `${projectPath}/`,
+  directory: false,
+  message:
+    'Path to a bootstrap script to run before each iteration (optional, press Enter to skip):',
+  validate: toClackValidator(validateBootstrapScriptPath),
+});
+if (typeof bootstrapScriptPath === 'symbol') {
+  log.error('Unexpected response. Exiting.');
+  process.exit(1);
+}
+
+const coverageThreshold = await text({
+  message: 'What coverage percentage would you like to achieve?',
+  placeholder: '80',
+  initialValue: '80',
+  validate: toClackValidator(validateCoverageThreshold),
+});
+if (typeof coverageThreshold !== 'string') {
+  log.error('Unexpected response. Exiting.');
+  process.exit(1);
+}
+
+const testingGuidelinesPath = await path({
+  root: `${projectPath}/`,
+  directory: false,
+  message:
+    'Path to testing guidelines file for Claude to follow (optional, press Enter to skip):',
+  validate: toClackValidator(validateTestingGuidelinesPath),
+});
+if (typeof testingGuidelinesPath === 'symbol') {
+  log.error('Unexpected response. Exiting.');
+  process.exit(1);
+}
+
+const testFilePattern = await text({
+  message: 'What glob pattern should match test files?',
+  placeholder: '**/*.test.ts',
+  initialValue: '**/*.test.ts',
+  validate: toClackValidator(validateTestFilePattern),
+});
+if (typeof testFilePattern !== 'string') {
+  log.error('Unexpected response. Exiting.');
+  process.exit(1);
+}
+
+const useWorktree = await confirm({
+  message: 'Use a Git worktree for the coverage improvements?',
+  initialValue: true,
+});
+if (typeof useWorktree !== 'boolean') {
+  log.error('Unexpected response. Exiting.');
+  process.exit(1);
+}
+
+const branchName = await text({
+  message: 'What branch name should be used for the coverage improvements?',
+  placeholder: 'coverage-ratchet',
+  initialValue: 'coverage-ratchet',
+  validate: toClackValidator(validateBranchName),
+});
+if (typeof branchName !== 'string') {
+  log.error('Unexpected response. Exiting.');
+  process.exit(1);
+}
+
+const continueExisting = await confirm({
+  message: 'Continue from a previous run if one exists?',
+  initialValue: true,
+});
+if (typeof continueExisting !== 'boolean') {
+  log.error('Unexpected response. Exiting.');
+  process.exit(1);
+}
+
+const failureThreshold = await text({
+  message: 'How many consecutive failures before stopping?',
+  placeholder: '5',
+  initialValue: '5',
+  validate: toClackValidator(validateFailureThreshold),
+});
+if (typeof failureThreshold !== 'string') {
+  log.error('Unexpected response. Exiting.');
+  process.exit(1);
+}
+
+const createPullRequest = await confirm({
+  message: 'Create a pull request when finished?',
+  initialValue: true,
+});
+if (typeof createPullRequest !== 'boolean') {
+  log.error('Unexpected response. Exiting.');
+  process.exit(1);
+}
+
 const projectOptions = {
   projectPath,
   testScriptPath,
   coverageResultsFilePath,
+  bootstrapScriptPath: bootstrapScriptPath || undefined,
+  coverageThreshold: Number.parseFloat(coverageThreshold.replace(/%$/, '')),
+  testingGuidelinesPath: testingGuidelinesPath || undefined,
+  testFilePattern,
+  useWorktree,
+  branchName,
+  continueExisting,
+  failureThreshold: Number.parseInt(failureThreshold, 10),
+  createPullRequest,
 };
 
-log.message(JSON.stringify(projectOptions));
+log.message(JSON.stringify(projectOptions, null, 2));
