@@ -13,6 +13,8 @@ export interface RunProcessOptions {
 export interface RunProcessResult {
   exitCode: number | null;
   signal: NodeJS.Signals | null;
+  stdout: string;
+  stderr: string;
 }
 
 export const runProcess = async (
@@ -27,6 +29,9 @@ export const runProcess = async (
       stdio: ['inherit', 'pipe', 'pipe'],
     });
 
+    const stdoutLines: string[] = [];
+    const stderrLines: string[] = [];
+
     const stdoutReader = createInterface({
       input: childProcess.stdout,
       crlfDelay: Number.POSITIVE_INFINITY,
@@ -38,10 +43,12 @@ export const runProcess = async (
     });
 
     stdoutReader.on('line', (line) => {
+      stdoutLines.push(line);
       onStdoutLine?.(line);
     });
 
     stderrReader.on('line', (line) => {
+      stderrLines.push(line);
       onStderrLine?.(line);
     });
 
@@ -68,6 +75,8 @@ export const runProcess = async (
       resolve({
         exitCode: code,
         signal,
+        stdout: stdoutLines.join('\n'),
+        stderr: stderrLines.join('\n'),
       });
     });
   });
