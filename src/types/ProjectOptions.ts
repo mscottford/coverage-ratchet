@@ -73,4 +73,11 @@ export interface ProjectOptions {
    * Requires the GitHub CLI (gh) to be installed and authenticated.
    */
   createPullRequest: boolean;
+
+  /**
+   * Optional list of Claude tools to allow during test generation.
+   * If not specified, a sensible default set of tools will be used.
+   * @example ["Read", "Write", "Edit", "Bash(npm test*)", "Bash(pnpm test*)"]
+   */
+  allowedTools?: string[];
 }

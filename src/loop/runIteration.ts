@@ -1,7 +1,10 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import {
   buildCoveragePrompt,
   generateCommitMessage,
+  generateSettings,
   invokeClaude,
 } from '~/claude/index.js';
 import {
@@ -37,7 +40,6 @@ export const runIteration = async (
   const { options, previousCoverage } = iterationOptions;
 
   try {
-    // Step 1: Run tests to get current coverage
     const initialTestResult = await runTestScript({
       testScriptPath: options.testScriptPath,
       workingDirectory: options.workingDirectory,
@@ -51,7 +53,6 @@ export const runIteration = async (
       };
     }
 
-    // Step 2: Parse coverage report
     const lcovContent = await readFile(options.coverageReportPath, 'utf-8');
     const coverageReport = parseLcovReport(lcovContent);
     const thresholdCheck = isCoverageThresholdMet(
@@ -59,7 +60,6 @@ export const runIteration = async (
       options.coverageThreshold
     );
 
-    // Step 3: Check if threshold is already met
     if (thresholdCheck.thresholdMet) {
       return {
         outcome: 'threshold_met',
@@ -67,22 +67,32 @@ export const runIteration = async (
       };
     }
 
-    // Step 4: Generate coverage summary for Claude
     const coverageSummary = generateCoverageSummary(
       coverageReport,
       options.coverageThreshold
     );
 
-    // Step 5: Build prompt and invoke Claude
     const prompt = buildCoveragePrompt({
       coverageSummary,
       testFilePattern: options.testFilePattern,
       testingGuidelines: options.testingGuidelines,
     });
 
+    // Generate settings with hook configuration to restrict file operations to test files
+    const settings = generateSettings({
+      testFilePattern: options.testFilePattern,
+    });
+    const settingsPath = join(
+      tmpdir(),
+      `coverage-ratchet-settings-${Date.now()}.json`
+    );
+    await writeFile(settingsPath, JSON.stringify(settings, null, 2));
+
     const claudeResult = await invokeClaude({
       prompt,
       workingDirectory: options.workingDirectory,
+      allowedTools: options.allowedTools,
+      settingsPath,
     });
 
     if (!claudeResult.success) {
@@ -93,7 +103,7 @@ export const runIteration = async (
       };
     }
 
-    // Step 6: Run tests again to verify Claude's changes
+    // Verify Claude's changes compile and tests pass
     const verifyTestResult = await runTestScript({
       testScriptPath: options.testScriptPath,
       workingDirectory: options.workingDirectory,
@@ -108,12 +118,10 @@ export const runIteration = async (
       };
     }
 
-    // Step 7: Check new coverage
     const newLcovContent = await readFile(options.coverageReportPath, 'utf-8');
     const newCoverageReport = parseLcovReport(newLcovContent);
     const newCoverage = newCoverageReport.summary.lineCoveragePercent;
 
-    // Step 8: Check if coverage improved
     if (newCoverage <= previousCoverage) {
       await gitClean(options.workingDirectory);
       return {
@@ -122,7 +130,6 @@ export const runIteration = async (
       };
     }
 
-    // Step 9: Get changed files and commit
     const changedFiles = await gitGetChangedFiles(
       options.workingDirectory,
       options.testFilePattern

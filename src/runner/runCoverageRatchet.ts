@@ -92,6 +92,7 @@ export const runCoverageRatchet = async (
     testingGuidelines: projectOptions.testingGuidelinesPath
       ? undefined // TODO: Read file content
       : undefined,
+    allowedTools: projectOptions.allowedTools,
   });
 
   let prUrl: string | undefined;

@@ -11,6 +11,8 @@ interface InvokeClaudeOptions {
   workingDirectory: string;
   /** Optional list of tools Claude is allowed to use */
   allowedTools?: string[];
+  /** Optional path to a settings file with hook configuration */
+  settingsPath?: string;
 }
 
 /**
@@ -22,13 +24,17 @@ interface InvokeClaudeOptions {
 export const invokeClaude = async (
   options: InvokeClaudeOptions
 ): Promise<ClaudeResult> => {
-  const { prompt, workingDirectory, allowedTools } = options;
+  const { prompt, workingDirectory, allowedTools, settingsPath } = options;
 
   try {
     const args = ['--print', prompt];
 
     if (allowedTools && allowedTools.length > 0) {
       args.push('--allowedTools', allowedTools.join(','));
+    }
+
+    if (settingsPath) {
+      args.push('--settings', settingsPath);
     }
 
     const result = await runProcess({

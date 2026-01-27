@@ -166,4 +166,45 @@ describe('invokeClaude', () => {
     const callArgs = mockRunProcess.mock.calls[0][0].args;
     expect(callArgs).not.toContain('--allowedTools');
   });
+
+  it('should pass settingsPath when provided', async () => {
+    mockRunProcess.mockResolvedValue({
+      exitCode: 0,
+      signal: null,
+      stdout: 'Done',
+      stderr: '',
+    });
+
+    await invokeClaude({
+      prompt: 'Write a test',
+      workingDirectory: '/path/to/project',
+      settingsPath: '/tmp/claude-settings.json',
+    });
+
+    expect(mockRunProcess).toHaveBeenCalledWith(
+      expect.objectContaining({
+        args: expect.arrayContaining([
+          '--settings',
+          '/tmp/claude-settings.json',
+        ]),
+      })
+    );
+  });
+
+  it('should not include settings flag when settingsPath not provided', async () => {
+    mockRunProcess.mockResolvedValue({
+      exitCode: 0,
+      signal: null,
+      stdout: 'Done',
+      stderr: '',
+    });
+
+    await invokeClaude({
+      prompt: 'Write a test',
+      workingDirectory: '/path/to/project',
+    });
+
+    const callArgs = mockRunProcess.mock.calls[0][0].args;
+    expect(callArgs).not.toContain('--settings');
+  });
 });

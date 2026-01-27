@@ -13,12 +13,15 @@ const mockGitCommit = vi.fn();
 const mockGitGetChangedFiles = vi.fn();
 const mockGenerateCommitMessage = vi.fn();
 const mockReadFile = vi.fn();
+const mockWriteFile = vi.fn();
+const mockGenerateSettings = vi.fn();
 
 vi.mock('~/claude', () => ({
   invokeClaude: (options: unknown) => mockInvokeClaude(options),
   buildCoveragePrompt: (options: unknown) => mockBuildCoveragePrompt(options),
   generateCommitMessage: (options: unknown) =>
     mockGenerateCommitMessage(options),
+  generateSettings: (options: unknown) => mockGenerateSettings(options),
 }));
 
 vi.mock('~/preflight/runTestScript', () => ({
@@ -42,6 +45,7 @@ vi.mock('~/git', () => ({
 
 vi.mock('node:fs/promises', () => ({
   readFile: (path: unknown, encoding: unknown) => mockReadFile(path, encoding),
+  writeFile: (path: unknown, content: unknown) => mockWriteFile(path, content),
 }));
 
 const defaultOptions: LoopOptions = {
@@ -56,6 +60,9 @@ const defaultOptions: LoopOptions = {
 describe('runIteration', () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    // Set up default mock implementations
+    mockGenerateSettings.mockReturnValue({ hooks: { PreToolUse: [] } });
+    mockWriteFile.mockResolvedValue(undefined);
   });
 
   afterEach(() => {

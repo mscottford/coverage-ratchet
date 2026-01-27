@@ -80,4 +80,6 @@ export interface LoopOptions {
   testingGuidelines?: string;
   /** Optional bootstrap script path */
   bootstrapScriptPath?: string;
+  /** Optional list of Claude tools to allow */
+  allowedTools?: string[];
 }
