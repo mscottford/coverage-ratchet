@@ -83,12 +83,14 @@ export const runCoverageRatchet = async (
   });
 
   if (!setupResult.success) {
+    setupLog.error('Environment setup failed');
     return {
       success: false,
       summary: `Environment setup failed: ${setupResult.errorMessage}`,
       errorMessage: setupResult.errorMessage,
     };
   }
+  setupLog.success('Environment setup complete');
 
   const workingDirectory = setupResult.workingDirectory;
 

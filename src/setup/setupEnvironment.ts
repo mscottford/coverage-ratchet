@@ -54,7 +54,7 @@ export const setupEnvironment = async (
       log.message(`Finding existing worktree for branch "${branchName}"...`);
       const existingPath = await getWorktreePath(projectPath, branchName);
       if (!existingPath) {
-        log.error(`Worktree not found for branch "${branchName}"`);
+        log.message(`✗ Worktree not found for branch "${branchName}"`);
         return {
           success: false,
           errorMessage: `Worktree not found for branch "${branchName}". Cannot continue.`,
@@ -71,7 +71,7 @@ export const setupEnvironment = async (
         worktreePath,
       });
       if (!createResult.success) {
-        log.error('Failed to create worktree');
+        log.message('✗ Failed to create worktree');
         return createResult;
       }
       workingDirectory = createResult.worktreePath;
@@ -85,7 +85,7 @@ export const setupEnvironment = async (
         branchName,
       });
       if (!checkoutResult.success) {
-        log.error(`Failed to checkout branch "${branchName}"`);
+        log.message(`✗ Failed to checkout branch "${branchName}"`);
         return checkoutResult;
       }
       log.message(`✓ Checked out branch "${branchName}"`);
@@ -96,7 +96,7 @@ export const setupEnvironment = async (
         branchName,
       });
       if (!createResult.success) {
-        log.error(`Failed to create branch "${branchName}"`);
+        log.message(`✗ Failed to create branch "${branchName}"`);
         return createResult;
       }
       log.message(`✓ Created branch "${branchName}"`);
@@ -107,7 +107,7 @@ export const setupEnvironment = async (
         branchName,
       });
       if (!checkoutResult.success) {
-        log.error(`Failed to checkout branch "${branchName}"`);
+        log.message(`✗ Failed to checkout branch "${branchName}"`);
         return checkoutResult;
       }
       log.message(`✓ Checked out branch "${branchName}"`);
@@ -123,7 +123,7 @@ export const setupEnvironment = async (
     workingDirectory,
   });
   if (!bootstrapResult.success) {
-    log.error('Bootstrap script failed');
+    log.message('✗ Bootstrap script failed');
     return bootstrapResult;
   }
   if (bootstrapScriptPath) {
@@ -133,7 +133,7 @@ export const setupEnvironment = async (
   log.message('Verifying working directory is clean...');
   const isClean = await isWorkingDirectoryClean(workingDirectory);
   if (!isClean) {
-    log.error('Working directory has uncommitted changes');
+    log.message('✗ Working directory has uncommitted changes');
     return {
       success: false,
       errorMessage:
@@ -142,7 +142,6 @@ export const setupEnvironment = async (
   }
   log.message('✓ Working directory is clean');
 
-  log.success('Environment setup complete');
   return {
     success: true,
     workingDirectory,

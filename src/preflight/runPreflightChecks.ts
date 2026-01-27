@@ -115,7 +115,7 @@ export const runPreflightChecks = async (
   if (result.success) {
     log.success('All preflight checks passed');
   } else {
-    log.error(`${errors.length} preflight check(s) failed`);
+    log.error('Preflight checks failed');
   }
 
   return result;

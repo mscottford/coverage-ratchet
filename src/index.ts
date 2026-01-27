@@ -67,18 +67,16 @@ const main = async (): Promise<void> => {
     createTaskLog: createClackTaskLogFactory(),
   });
 
-  // Display summary
-  log.message(result.summary);
-
   // Exit with appropriate code
   if (result.success) {
+    log.message(result.summary);
     outro('Coverage improvement complete!');
     process.exit(0);
   } else {
     if (result.errorMessage) {
-      log.error(result.errorMessage);
+      log.message(result.errorMessage);
     }
-    outro('Coverage improvement failed.');
+    outro('Exiting.');
     process.exit(1);
   }
 };
