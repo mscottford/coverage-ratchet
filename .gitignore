@@ -4,8 +4,8 @@ node_modules
 # build
 dist/
 
-# Coverage reports
-coverage/
+# Coverage reports (at root only, not src/coverage/)
+/coverage/
 
 # JetBrains IDEs
 .idea/

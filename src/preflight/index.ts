@@ -17,3 +17,5 @@ export {
   type PreflightCheckResults,
   type PreflightResult,
 } from './runPreflightChecks.js';
+export { runBootstrapScript } from './runBootstrapScript.js';
+export { runTestScript } from './runTestScript.js';
