@@ -5,7 +5,7 @@ import {
   validateRequiredOptions,
 } from './parseCliOptions.js';
 
-describe('parseCliOptions', () => {
+describe.concurrent('parseCliOptions', () => {
   it('should parse --project option', () => {
     const options = parseCliOptions(['--project', '/path/to/project']);
     expect(options.project).toBe('/path/to/project');

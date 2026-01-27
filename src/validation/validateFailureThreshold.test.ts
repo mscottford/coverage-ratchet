@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { validateFailureThreshold } from './validateFailureThreshold.js';
 
-describe('validateFailureThreshold', () => {
+describe.concurrent('validateFailureThreshold', () => {
   it('should return error when value is undefined', () => {
     expect(validateFailureThreshold(undefined)).toBeError(
       'Please enter a value.'

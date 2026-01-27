@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { validateTestFilePattern } from './validateTestFilePattern.js';
 
-describe('validateTestFilePattern', () => {
+describe.concurrent('validateTestFilePattern', () => {
   it('should return error when value is undefined', () => {
     expect(validateTestFilePattern(undefined)).toBeError(
       'Please enter a pattern.'

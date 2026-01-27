@@ -2,7 +2,7 @@ import os from 'node:os';
 import { describe, expect, it } from 'vitest';
 import { runProcess } from './runProcess.js';
 
-describe('runProcess', () => {
+describe.concurrent('runProcess', () => {
   it('should run a simple command and return exit code 0', async () => {
     const stdoutLines: string[] = [];
     const result = await runProcess({

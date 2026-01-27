@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { validateBranchName } from './validateBranchName.js';
 
-describe('validateBranchName', () => {
+describe.concurrent('validateBranchName', () => {
   it('should return error when value is undefined', () => {
     expect(validateBranchName(undefined)).toBeError(
       'Please enter a branch name.'
