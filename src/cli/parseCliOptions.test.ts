@@ -179,6 +179,32 @@ describe.concurrent('parseCliOptions', () => {
     expect(result.commandInvoked).toBe(false);
     expect(result.options).toEqual({});
   });
+
+  it('should throw helpful error when options passed without subcommand', () => {
+    expect(() => parseCliOptions(['--no-interactive'])).toThrow(
+      "A subcommand is required. Use 'coverage-ratchet run [options]' or 'coverage-ratchet --help' for usage."
+    );
+  });
+
+  it('should throw helpful error when multiple options passed without subcommand', () => {
+    expect(() =>
+      parseCliOptions(['--project', '/path', '--coverage-threshold', '80'])
+    ).toThrow(
+      "A subcommand is required. Use 'coverage-ratchet run [options]' or 'coverage-ratchet --help' for usage."
+    );
+  });
+
+  it('should throw original error when run command used with unknown option', () => {
+    expect(() => parseCliOptions(['run', '--unknown-option'])).toThrow(
+      "unknown option '--unknown-option'"
+    );
+  });
+
+  it('should throw error for invalid subcommand', () => {
+    expect(() => parseCliOptions(['invalid-command'])).toThrow(
+      "unknown command 'invalid-command'"
+    );
+  });
 });
 
 describe('validateRequiredOptions', () => {

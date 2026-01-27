@@ -113,7 +113,23 @@ export const parseCliOptions = (args: string[]): ParseResult => {
 
   try {
     program.parse(args, { from: 'user' });
-  } catch {
+  } catch (error) {
+    if (error instanceof Error) {
+      // Unknown option without subcommand - provide helpful message
+      if (error.message.includes('unknown option')) {
+        const hasSubcommand = args.length > 0 && !args[0].startsWith('-');
+        if (!hasSubcommand) {
+          throw new Error(
+            `A subcommand is required. Use 'coverage-ratchet run [options]' or 'coverage-ratchet --help' for usage.`
+          );
+        }
+        throw error;
+      }
+      // Unknown command - re-throw with the original message
+      if (error.message.includes('unknown command')) {
+        throw error;
+      }
+    }
     // Commander throws on help/version - return commandInvoked: false
   }
 
