@@ -1,0 +1,282 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { runIteration } from './runIteration.js';
+import type { LoopOptions } from './types.js';
+
+const mockInvokeClaude = vi.fn();
+const mockBuildCoveragePrompt = vi.fn();
+const mockRunTestScript = vi.fn();
+const mockParseLcovReport = vi.fn();
+const mockIsCoverageThresholdMet = vi.fn();
+const mockGenerateCoverageSummary = vi.fn();
+const mockGitClean = vi.fn();
+const mockGitCommit = vi.fn();
+const mockGitGetChangedFiles = vi.fn();
+const mockGenerateCommitMessage = vi.fn();
+const mockReadFile = vi.fn();
+
+vi.mock('~/claude', () => ({
+  invokeClaude: (options: unknown) => mockInvokeClaude(options),
+  buildCoveragePrompt: (options: unknown) => mockBuildCoveragePrompt(options),
+  generateCommitMessage: (options: unknown) =>
+    mockGenerateCommitMessage(options),
+}));
+
+vi.mock('~/preflight/runTestScript', () => ({
+  runTestScript: (options: unknown) => mockRunTestScript(options),
+}));
+
+vi.mock('~/coverage', () => ({
+  parseLcovReport: (content: unknown) => mockParseLcovReport(content),
+  isCoverageThresholdMet: (report: unknown, threshold: unknown) =>
+    mockIsCoverageThresholdMet(report, threshold),
+  generateCoverageSummary: (report: unknown, threshold: unknown) =>
+    mockGenerateCoverageSummary(report, threshold),
+}));
+
+vi.mock('~/git', () => ({
+  gitClean: (path: unknown) => mockGitClean(path),
+  gitCommit: (options: unknown) => mockGitCommit(options),
+  gitGetChangedFiles: (path: unknown, pattern: unknown) =>
+    mockGitGetChangedFiles(path, pattern),
+}));
+
+vi.mock('node:fs/promises', () => ({
+  readFile: (path: unknown, encoding: unknown) => mockReadFile(path, encoding),
+}));
+
+const defaultOptions: LoopOptions = {
+  workingDirectory: '/path/to/worktree',
+  testScriptPath: '/path/to/worktree/test.sh',
+  coverageReportPath: '/path/to/worktree/coverage/lcov.info',
+  coverageThreshold: 80,
+  failureThreshold: 3,
+  testFilePattern: '**/*.test.ts',
+};
+
+describe('runIteration', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('should return threshold_met if coverage already meets threshold', async () => {
+    mockRunTestScript.mockResolvedValue({ success: true });
+    mockReadFile.mockResolvedValue('SF:src/file.ts\nend_of_record\n');
+    mockParseLcovReport.mockReturnValue({
+      files: [],
+      summary: { totalLines: 100, coveredLines: 85, lineCoveragePercent: 85 },
+    });
+    mockIsCoverageThresholdMet.mockReturnValue({
+      thresholdMet: true,
+      currentCoverage: 85,
+    });
+
+    const result = await runIteration({
+      options: defaultOptions,
+      previousCoverage: 80,
+    });
+
+    expect(result.outcome).toBe('threshold_met');
+    if (result.outcome === 'threshold_met') {
+      expect(result.coverage).toBe(85);
+    }
+  });
+
+  it('should invoke Claude to generate tests when coverage below threshold', async () => {
+    const coverageReport = {
+      files: [
+        { filePath: 'src/file.ts', lines: [], linesFound: 10, linesHit: 5 },
+      ],
+      summary: { totalLines: 10, coveredLines: 5, lineCoveragePercent: 50 },
+    };
+
+    mockRunTestScript.mockResolvedValue({ success: true });
+    mockReadFile.mockResolvedValue('lcov content');
+    mockParseLcovReport.mockReturnValue(coverageReport);
+    mockIsCoverageThresholdMet.mockReturnValue({
+      thresholdMet: false,
+      currentCoverage: 50,
+      gap: 30,
+    });
+    mockGenerateCoverageSummary.mockReturnValue('Coverage summary text');
+    mockBuildCoveragePrompt.mockReturnValue('Prompt text');
+    mockInvokeClaude.mockResolvedValue({
+      success: true,
+      output: 'Test generated',
+    });
+    mockRunTestScript.mockResolvedValue({ success: true });
+    mockGitGetChangedFiles.mockResolvedValue(['src/file.test.ts']);
+    mockGenerateCommitMessage.mockReturnValue('Add tests');
+    mockGitCommit.mockResolvedValue({ success: true, commitHash: 'abc123' });
+
+    // Second coverage check after Claude's changes
+    mockReadFile.mockResolvedValue('new lcov content');
+    mockParseLcovReport.mockReturnValue({
+      files: [],
+      summary: { totalLines: 10, coveredLines: 6, lineCoveragePercent: 60 },
+    });
+
+    await runIteration({
+      options: defaultOptions,
+      previousCoverage: 50,
+    });
+
+    expect(mockBuildCoveragePrompt).toHaveBeenCalled();
+    expect(mockInvokeClaude).toHaveBeenCalled();
+  });
+
+  it('should return test_failure when tests fail after Claude changes', async () => {
+    const coverageReport = {
+      files: [],
+      summary: { totalLines: 10, coveredLines: 5, lineCoveragePercent: 50 },
+    };
+
+    // Initial test run succeeds
+    mockRunTestScript.mockResolvedValueOnce({ success: true });
+    mockReadFile.mockResolvedValue('lcov content');
+    mockParseLcovReport.mockReturnValue(coverageReport);
+    mockIsCoverageThresholdMet.mockReturnValue({
+      thresholdMet: false,
+      currentCoverage: 50,
+      gap: 30,
+    });
+    mockGenerateCoverageSummary.mockReturnValue('Coverage summary text');
+    mockBuildCoveragePrompt.mockReturnValue('Prompt text');
+    mockInvokeClaude.mockResolvedValue({
+      success: true,
+      output: 'Test generated',
+    });
+
+    // Test run after Claude changes fails
+    mockRunTestScript.mockResolvedValueOnce({
+      success: false,
+      errorMessage: 'Tests failed',
+    });
+    mockGitClean.mockResolvedValue({ success: true });
+
+    const result = await runIteration({
+      options: defaultOptions,
+      previousCoverage: 50,
+    });
+
+    expect(result.outcome).toBe('test_failure');
+    if (result.outcome === 'test_failure') {
+      expect(result.errorMessage).toContain('Tests failed');
+    }
+    expect(mockGitClean).toHaveBeenCalled();
+  });
+
+  it('should return claude_failure when Claude invocation fails', async () => {
+    const coverageReport = {
+      files: [],
+      summary: { totalLines: 10, coveredLines: 5, lineCoveragePercent: 50 },
+    };
+
+    mockRunTestScript.mockResolvedValue({ success: true });
+    mockReadFile.mockResolvedValue('lcov content');
+    mockParseLcovReport.mockReturnValue(coverageReport);
+    mockIsCoverageThresholdMet.mockReturnValue({
+      thresholdMet: false,
+      currentCoverage: 50,
+      gap: 30,
+    });
+    mockGenerateCoverageSummary.mockReturnValue('Coverage summary text');
+    mockBuildCoveragePrompt.mockReturnValue('Prompt text');
+    mockInvokeClaude.mockResolvedValue({
+      success: false,
+      errorMessage: 'Claude failed',
+    });
+    mockGitClean.mockResolvedValue({ success: true });
+
+    const result = await runIteration({
+      options: defaultOptions,
+      previousCoverage: 50,
+    });
+
+    expect(result.outcome).toBe('claude_failure');
+    if (result.outcome === 'claude_failure') {
+      expect(result.errorMessage).toContain('Claude failed');
+    }
+  });
+
+  it('should commit changes and return success when coverage improves', async () => {
+    const initialReport = {
+      files: [],
+      summary: { totalLines: 10, coveredLines: 5, lineCoveragePercent: 50 },
+    };
+    const improvedReport = {
+      files: [],
+      summary: { totalLines: 10, coveredLines: 6, lineCoveragePercent: 60 },
+    };
+
+    mockRunTestScript.mockResolvedValue({ success: true });
+    mockReadFile
+      .mockResolvedValueOnce('initial lcov')
+      .mockResolvedValueOnce('improved lcov');
+    mockParseLcovReport
+      .mockReturnValueOnce(initialReport)
+      .mockReturnValueOnce(improvedReport);
+    mockIsCoverageThresholdMet.mockReturnValue({
+      thresholdMet: false,
+      currentCoverage: 50,
+      gap: 30,
+    });
+    mockGenerateCoverageSummary.mockReturnValue('Coverage summary text');
+    mockBuildCoveragePrompt.mockReturnValue('Prompt text');
+    mockInvokeClaude.mockResolvedValue({
+      success: true,
+      output: 'Test generated',
+    });
+    mockGitGetChangedFiles.mockResolvedValue(['src/file.test.ts']);
+    mockGenerateCommitMessage.mockReturnValue('Add tests to increase coverage');
+    mockGitCommit.mockResolvedValue({ success: true, commitHash: 'def456' });
+
+    const result = await runIteration({
+      options: defaultOptions,
+      previousCoverage: 50,
+    });
+
+    expect(result.outcome).toBe('success');
+    if (result.outcome === 'success') {
+      expect(result.coverageAfter).toBe(60);
+      expect(result.commitHash).toBe('def456');
+    }
+  });
+
+  it('should revert and return error if no coverage improvement', async () => {
+    const coverageReport = {
+      files: [],
+      summary: { totalLines: 10, coveredLines: 5, lineCoveragePercent: 50 },
+    };
+
+    mockRunTestScript.mockResolvedValue({ success: true });
+    mockReadFile.mockResolvedValue('lcov content');
+    mockParseLcovReport.mockReturnValue(coverageReport);
+    mockIsCoverageThresholdMet.mockReturnValue({
+      thresholdMet: false,
+      currentCoverage: 50,
+      gap: 30,
+    });
+    mockGenerateCoverageSummary.mockReturnValue('Coverage summary text');
+    mockBuildCoveragePrompt.mockReturnValue('Prompt text');
+    mockInvokeClaude.mockResolvedValue({
+      success: true,
+      output: 'Test generated',
+    });
+    mockGitClean.mockResolvedValue({ success: true });
+
+    const result = await runIteration({
+      options: defaultOptions,
+      previousCoverage: 50,
+    });
+
+    expect(result.outcome).toBe('error');
+    if (result.outcome === 'error') {
+      expect(result.errorMessage).toContain('no improvement');
+    }
+    expect(mockGitClean).toHaveBeenCalled();
+  });
+});
