@@ -6,6 +6,8 @@ A tool to help you incrementally increase your project's code coverage using Cla
 
 ### `run` command
 
+Runs a code coverage improvement loop until a specified coverage threshold is met. Options can be provided via command line arguments or through interactive prompts. Options are validated before execution.
+
 #### Options
 
 - `--[no-]interactive`: Run in interactive mode (default: true).
