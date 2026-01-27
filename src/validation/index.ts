@@ -6,6 +6,7 @@ export { validateBranchName } from './validateBranchName.js';
 export { validateCoverageResultsFilePath } from './validateCoverageResultsFilePath.js';
 export { validateCoverageThreshold } from './validateCoverageThreshold.js';
 export { validateFailureThreshold } from './validateFailureThreshold.js';
+export { validateLcovFormat } from './validateLcovFormat.js';
 export { validateProjectPath } from './validateProjectPath.js';
 export { validateTestFilePattern } from './validateTestFilePattern.js';
 export { validateTestScriptPath } from './validateTestScriptPath.js';
