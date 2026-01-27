@@ -5,7 +5,11 @@ import type { LoopResult } from '~/loop/types.js';
 import { generatePrDescription, generateRunSummary } from '~/output/index.js';
 import { runPreflightChecks } from '~/preflight/runPreflightChecks.js';
 import { setupEnvironment } from '~/setup/setupEnvironment.js';
-import type { ProjectOptions } from '~/types/index.js';
+import {
+  type ProjectOptions,
+  type TaskLogFactory,
+  noopTaskLogFactory,
+} from '~/types/index.js';
 
 export interface RunResult {
   success: boolean;
@@ -17,8 +21,8 @@ export interface RunResult {
 
 interface RunCoverageRatchetOptions {
   projectOptions: ProjectOptions;
-  /** Callback for status updates */
-  onStatus?: (message: string) => void;
+  /** Factory for creating TaskLog instances for progress output */
+  createTaskLog?: TaskLogFactory;
 }
 
 /**
@@ -38,17 +42,21 @@ interface RunCoverageRatchetOptions {
 export const runCoverageRatchet = async (
   options: RunCoverageRatchetOptions
 ): Promise<RunResult> => {
-  const { projectOptions, onStatus } = options;
-  const log = onStatus ?? (() => {});
+  const { projectOptions, createTaskLog } = options;
+  const taskLogFactory = createTaskLog ?? noopTaskLogFactory;
 
   // Phase 1: Preflight checks
-  log('Running preflight checks...');
+  const preflightLog = taskLogFactory({
+    title: 'Preflight checks',
+    retainLog: true,
+  });
   const preflightResult = await runPreflightChecks({
     projectPath: projectOptions.projectPath,
     branchName: projectOptions.branchName,
     continueExisting: projectOptions.continueExisting,
     useWorktree: projectOptions.useWorktree,
     createPullRequest: projectOptions.createPullRequest,
+    taskLog: preflightLog,
   });
 
   if (!preflightResult.success) {
@@ -61,13 +69,17 @@ export const runCoverageRatchet = async (
   }
 
   // Phase 2: Environment setup
-  log('Setting up environment...');
+  const setupLog = taskLogFactory({
+    title: 'Environment setup',
+    retainLog: true,
+  });
   const setupResult = await setupEnvironment({
     projectPath: projectOptions.projectPath,
     branchName: projectOptions.branchName,
     useWorktree: projectOptions.useWorktree,
     continueExisting: projectOptions.continueExisting,
     bootstrapScriptPath: projectOptions.bootstrapScriptPath,
+    taskLog: setupLog,
   });
 
   if (!setupResult.success) {
@@ -81,7 +93,6 @@ export const runCoverageRatchet = async (
   const workingDirectory = setupResult.workingDirectory;
 
   // Phase 3: Improvement loop
-  log('Starting improvement loop...');
   const loopResult = await runImprovementLoop({
     workingDirectory,
     testScriptPath: projectOptions.testScriptPath,
@@ -93,6 +104,7 @@ export const runCoverageRatchet = async (
       ? undefined // TODO: Read file content
       : undefined,
     allowedTools: projectOptions.allowedTools,
+    createTaskLog: taskLogFactory,
   });
 
   let prUrl: string | undefined;
@@ -100,14 +112,18 @@ export const runCoverageRatchet = async (
   // Phase 4: Git push and PR creation (if successful and enabled)
   if (loopResult.success && loopResult.commits.length > 0) {
     if (projectOptions.createPullRequest) {
-      log('Pushing changes...');
+      const publishLog = taskLogFactory({
+        title: 'Publishing changes',
+        retainLog: true,
+      });
+      publishLog.message('Pushing changes...');
       const pushResult = await gitPush({
         repoPath: workingDirectory,
         branchName: projectOptions.branchName,
       });
 
       if (pushResult.success) {
-        log('Creating pull request...');
+        publishLog.message('Creating pull request...');
         const prDescription = generatePrDescription({
           startingCoverage: loopResult.startingCoverage,
           finalCoverage: loopResult.finalCoverage,
@@ -123,7 +139,12 @@ export const runCoverageRatchet = async (
 
         if (prResult.success) {
           prUrl = prResult.prUrl;
+          publishLog.success('Pull request created');
+        } else {
+          publishLog.error('Failed to create pull request');
         }
+      } else {
+        publishLog.error('Failed to push changes');
       }
     }
   }

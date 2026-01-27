@@ -1,11 +1,30 @@
 #!/usr/bin/env node
-import { intro, log, outro } from '@clack/prompts';
+import { intro, log, outro, taskLog } from '@clack/prompts';
 import { parseCliOptions } from '~/cli/parseCliOptions';
 import { collectInputs } from '~/inputs';
 import { runCoverageRatchet } from '~/runner';
+import type { TaskLogFactory, TaskLogOptions } from '~/types/index.js';
 
 // Track if we're shutting down to prevent multiple cleanup attempts
 let isShuttingDown = false;
+
+/**
+ * Creates a TaskLogFactory that wraps @clack/prompts taskLog.
+ * Always uses retainLog: true and showLog: true for success/error.
+ */
+const createClackTaskLogFactory = (): TaskLogFactory => {
+  return (options: TaskLogOptions) => {
+    const clackTaskLog = taskLog({
+      ...options,
+      retainLog: true,
+    });
+    return {
+      message: (msg: string) => clackTaskLog.message(msg),
+      success: (msg: string) => clackTaskLog.success(msg, { showLog: true }),
+      error: (msg: string) => clackTaskLog.error(msg, { showLog: true }),
+    };
+  };
+};
 
 /**
  * Handle graceful shutdown on SIGINT/SIGTERM
@@ -45,7 +64,7 @@ const main = async (): Promise<void> => {
   // Run the coverage improvement workflow
   const result = await runCoverageRatchet({
     projectOptions,
-    onStatus: (message) => log.step(message),
+    createTaskLog: createClackTaskLogFactory(),
   });
 
   // Display summary

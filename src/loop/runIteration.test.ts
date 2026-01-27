@@ -82,7 +82,8 @@ describe('runIteration', () => {
     });
 
     const result = await runIteration({
-      options: defaultOptions,
+      loopOptions: defaultOptions,
+      iterationNumber: 1,
       previousCoverage: 80,
     });
 
@@ -127,7 +128,8 @@ describe('runIteration', () => {
     });
 
     await runIteration({
-      options: defaultOptions,
+      loopOptions: defaultOptions,
+      iterationNumber: 1,
       previousCoverage: 50,
     });
 
@@ -165,7 +167,8 @@ describe('runIteration', () => {
     mockGitClean.mockResolvedValue({ success: true });
 
     const result = await runIteration({
-      options: defaultOptions,
+      loopOptions: defaultOptions,
+      iterationNumber: 1,
       previousCoverage: 50,
     });
 
@@ -199,7 +202,8 @@ describe('runIteration', () => {
     mockGitClean.mockResolvedValue({ success: true });
 
     const result = await runIteration({
-      options: defaultOptions,
+      loopOptions: defaultOptions,
+      iterationNumber: 1,
       previousCoverage: 50,
     });
 
@@ -242,7 +246,8 @@ describe('runIteration', () => {
     mockGitCommit.mockResolvedValue({ success: true, commitHash: 'def456' });
 
     const result = await runIteration({
-      options: defaultOptions,
+      loopOptions: defaultOptions,
+      iterationNumber: 1,
       previousCoverage: 50,
     });
 
@@ -276,7 +281,8 @@ describe('runIteration', () => {
     mockGitClean.mockResolvedValue({ success: true });
 
     const result = await runIteration({
-      options: defaultOptions,
+      loopOptions: defaultOptions,
+      iterationNumber: 1,
       previousCoverage: 50,
     });
 

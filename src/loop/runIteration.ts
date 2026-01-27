@@ -14,12 +14,8 @@ import {
 } from '~/coverage/index.js';
 import { gitClean, gitCommit, gitGetChangedFiles } from '~/git/index.js';
 import { runTestScript } from '~/preflight/runTestScript.js';
-import type { IterationResult, LoopOptions } from './types.js';
-
-interface RunIterationOptions {
-  options: LoopOptions;
-  previousCoverage: number;
-}
+import { noopTaskLog } from '~/types/index.js';
+import type { IterationOptions, IterationResult } from './types.js';
 
 /**
  * Runs a single iteration of the coverage improvement loop.
@@ -35,11 +31,13 @@ interface RunIterationOptions {
  * @returns Result of the iteration
  */
 export const runIteration = async (
-  iterationOptions: RunIterationOptions
+  iterationOptions: IterationOptions
 ): Promise<IterationResult> => {
-  const { options, previousCoverage } = iterationOptions;
+  const { loopOptions: options, previousCoverage, taskLog } = iterationOptions;
+  const log = taskLog ?? noopTaskLog;
 
   try {
+    log.message('Running tests...');
     const initialTestResult = await runTestScript({
       testScriptPath: options.testScriptPath,
       workingDirectory: options.workingDirectory,
@@ -47,6 +45,7 @@ export const runIteration = async (
     });
 
     if (!initialTestResult.success) {
+      log.error('Initial test run failed');
       return {
         outcome: 'error',
         errorMessage: `Initial test run failed: ${initialTestResult.errorMessage}`,
@@ -60,7 +59,12 @@ export const runIteration = async (
       options.coverageThreshold
     );
 
+    log.message(
+      `Current coverage: ${thresholdCheck.currentCoverage.toFixed(1)}% (target: ${options.coverageThreshold}%)`
+    );
+
     if (thresholdCheck.thresholdMet) {
+      log.success('Coverage threshold met!');
       return {
         outcome: 'threshold_met',
         coverage: thresholdCheck.currentCoverage,
@@ -78,7 +82,6 @@ export const runIteration = async (
       testingGuidelines: options.testingGuidelines,
     });
 
-    // Generate settings with hook configuration to restrict file operations to test files
     const settings = generateSettings({
       testFilePattern: options.testFilePattern,
     });
@@ -88,6 +91,7 @@ export const runIteration = async (
     );
     await writeFile(settingsPath, JSON.stringify(settings, null, 2));
 
+    log.message('Invoking Claude to improve test coverage...');
     const claudeResult = await invokeClaude({
       prompt,
       workingDirectory: options.workingDirectory,
@@ -96,14 +100,17 @@ export const runIteration = async (
     });
 
     if (!claudeResult.success) {
+      log.message('Claude invocation failed, reverting changes...');
       await gitClean(options.workingDirectory);
+      log.error('Claude failed');
       return {
         outcome: 'claude_failure',
         errorMessage: claudeResult.errorMessage,
       };
     }
+    log.message('✓ Claude completed');
 
-    // Verify Claude's changes compile and tests pass
+    log.message('Verifying tests pass with new changes...');
     const verifyTestResult = await runTestScript({
       testScriptPath: options.testScriptPath,
       workingDirectory: options.workingDirectory,
@@ -111,24 +118,35 @@ export const runIteration = async (
     });
 
     if (!verifyTestResult.success) {
+      log.message('Tests failed, reverting changes...');
       await gitClean(options.workingDirectory);
+      log.error('Tests failed after changes');
       return {
         outcome: 'test_failure',
         errorMessage: `Tests failed after Claude changes: ${verifyTestResult.errorMessage}`,
       };
     }
+    log.message('✓ Tests pass');
 
     const newLcovContent = await readFile(options.coverageReportPath, 'utf-8');
     const newCoverageReport = parseLcovReport(newLcovContent);
     const newCoverage = newCoverageReport.summary.lineCoveragePercent;
 
     if (newCoverage <= previousCoverage) {
+      log.message(
+        `Coverage did not improve (${previousCoverage.toFixed(1)}% → ${newCoverage.toFixed(1)}%), reverting...`
+      );
       await gitClean(options.workingDirectory);
+      log.error('No coverage improvement');
       return {
         outcome: 'error',
         errorMessage: `Coverage did not improve: was ${previousCoverage}%, now ${newCoverage}% (no improvement)`,
       };
     }
+
+    log.message(
+      `✓ Coverage improved: ${previousCoverage.toFixed(1)}% → ${newCoverage.toFixed(1)}%`
+    );
 
     const changedFiles = await gitGetChangedFiles(
       options.workingDirectory,
@@ -141,18 +159,21 @@ export const runIteration = async (
       filesChanged: changedFiles,
     });
 
+    log.message('Creating commit...');
     const commitResult = await gitCommit({
       repoPath: options.workingDirectory,
       message: commitMessage,
     });
 
     if (!commitResult.success) {
+      log.error('Failed to commit');
       return {
         outcome: 'error',
         errorMessage: `Failed to commit changes: ${commitResult.errorMessage}`,
       };
     }
 
+    log.success(`Committed: ${commitResult.commitHash.slice(0, 7)}`);
     return {
       outcome: 'success',
       coverageAfter: newCoverage,
@@ -160,6 +181,7 @@ export const runIteration = async (
     };
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
+    log.error(errorMessage);
     return {
       outcome: 'error',
       errorMessage,

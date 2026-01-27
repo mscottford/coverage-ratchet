@@ -1,3 +1,4 @@
+import { type TaskLog, noopTaskLog } from '~/types/index.js';
 import { type ClaudeCliCheckResult, checkClaudeCli } from './checkClaudeCli';
 import {
   type GhAuthCheckResult,
@@ -14,6 +15,8 @@ export interface PreflightCheckOptions {
   useWorktree: boolean;
   continueExisting: boolean;
   createPullRequest: boolean;
+  /** TaskLog for status updates */
+  taskLog?: TaskLog;
 }
 
 export interface PreflightCheckResults {
@@ -38,25 +41,38 @@ export const runPreflightChecks = async (
   options: PreflightCheckOptions
 ): Promise<PreflightResult> => {
   const errors: string[] = [];
+  const log = options.taskLog ?? noopTaskLog;
 
   // Run required checks
+  log.message('Checking Claude CLI...');
   const claudeCliResult = await checkClaudeCli();
-  if (!claudeCliResult.success) {
+  if (claudeCliResult.success) {
+    log.message('✓ Claude CLI available');
+  } else {
+    log.message('✗ Claude CLI not available');
     errors.push(claudeCliResult.errorMessage);
   }
 
+  log.message('Checking Git CLI...');
   const gitCliResult = await checkGitCli();
-  if (!gitCliResult.success) {
+  if (gitCliResult.success) {
+    log.message('✓ Git CLI available');
+  } else {
+    log.message('✗ Git CLI not available');
     errors.push(gitCliResult.errorMessage);
   }
 
+  log.message('Checking Git repository state...');
   const gitStateResult = await checkGitState({
     projectPath: options.projectPath,
     branchName: options.branchName,
     useWorktree: options.useWorktree,
     continueExisting: options.continueExisting,
   });
-  if (!gitStateResult.success) {
+  if (gitStateResult.success) {
+    log.message('✓ Git repository state valid');
+  } else {
+    log.message('✗ Git repository state invalid');
     errors.push(gitStateResult.errorMessage);
   }
 
@@ -65,18 +81,26 @@ export const runPreflightChecks = async (
   let ghAuthResult: GhAuthCheckResult | undefined;
 
   if (options.createPullRequest) {
+    log.message('Checking GitHub CLI...');
     ghCliResult = await checkGhCli();
-    if (!ghCliResult.success) {
+    if (ghCliResult.success) {
+      log.message('✓ GitHub CLI available');
+    } else {
+      log.message('✗ GitHub CLI not available');
       errors.push(ghCliResult.errorMessage);
     }
 
+    log.message('Checking GitHub authentication...');
     ghAuthResult = await checkGhAuth();
-    if (!ghAuthResult.success) {
+    if (ghAuthResult.success) {
+      log.message('✓ GitHub authenticated');
+    } else {
+      log.message('✗ GitHub not authenticated');
       errors.push(ghAuthResult.errorMessage);
     }
   }
 
-  return {
+  const result: PreflightResult = {
     success: errors.length === 0,
     errors,
     checkResults: {
@@ -87,4 +111,12 @@ export const runPreflightChecks = async (
       ghAuth: ghAuthResult,
     },
   };
+
+  if (result.success) {
+    log.success('All preflight checks passed');
+  } else {
+    log.error(`${errors.length} preflight check(s) failed`);
+  }
+
+  return result;
 };

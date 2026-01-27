@@ -60,6 +60,8 @@ export interface LoopResult {
   errorMessage?: string;
 }
 
+import type { TaskLog, TaskLogFactory } from '~/types/index.js';
+
 /**
  * Options for running the improvement loop.
  */
@@ -82,4 +84,20 @@ export interface LoopOptions {
   bootstrapScriptPath?: string;
   /** Optional list of Claude tools to allow */
   allowedTools?: string[];
+  /** Factory for creating TaskLog instances for each iteration */
+  createTaskLog?: TaskLogFactory;
+}
+
+/**
+ * Options for running a single iteration.
+ */
+export interface IterationOptions {
+  /** The loop options */
+  loopOptions: LoopOptions;
+  /** Coverage percentage before this iteration */
+  previousCoverage: number;
+  /** Current iteration number */
+  iterationNumber: number;
+  /** TaskLog for this iteration's output */
+  taskLog?: TaskLog;
 }
