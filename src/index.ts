@@ -2,6 +2,7 @@
 import { path, confirm, intro, log, note, taskLog, text } from '@clack/prompts';
 import { outdent } from 'outdent';
 import { runProcess } from '~/process/runProcess';
+import type { ProjectOptions } from '~/types';
 import {
   toClackValidator,
   validateBootstrapScriptPath,
@@ -221,7 +222,7 @@ if (typeof createPullRequest !== 'boolean') {
   process.exit(1);
 }
 
-const projectOptions = {
+const projectOptions: ProjectOptions = {
   projectPath,
   testScriptPath,
   coverageResultsFilePath,
