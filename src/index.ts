@@ -1,46 +1,68 @@
 #!/usr/bin/env node
-import { intro, log, taskLog } from '@clack/prompts';
-import { outdent } from 'outdent';
+import { intro, log, outro } from '@clack/prompts';
 import { parseCliOptions } from '~/cli/parseCliOptions';
 import { collectInputs } from '~/inputs';
-import { runProcess } from '~/process/runProcess';
+import { runCoverageRatchet } from '~/runner';
 
-const cliOptions = parseCliOptions(process.argv.slice(2));
+// Track if we're shutting down to prevent multiple cleanup attempts
+let isShuttingDown = false;
 
-intro('Welcome to Coverage Ratchet!');
-log.message(
-  "Let's upgrade your project's test coverage with some help from Claude Code."
-);
+/**
+ * Handle graceful shutdown on SIGINT/SIGTERM
+ */
+const handleShutdown = (signal: string) => {
+  if (isShuttingDown) {
+    return;
+  }
+  isShuttingDown = true;
+  log.warn(`\nReceived ${signal}. Shutting down gracefully...`);
+  process.exit(130); // Standard exit code for SIGINT
+};
 
-log.step(
-  `Before we start, let's make sure that claude-code is available in your PATH.`
-);
+// Register signal handlers
+process.on('SIGINT', () => handleShutdown('SIGINT'));
+process.on('SIGTERM', () => handleShutdown('SIGTERM'));
 
-const claudeCheck = taskLog({
-  title: 'Looking for `claude`',
-  limit: 5,
+/**
+ * Main entry point for coverage-ratchet CLI
+ */
+const main = async (): Promise<void> => {
+  const cliOptions = parseCliOptions(process.argv.slice(2));
+
+  intro('Welcome to Coverage Ratchet!');
+  log.message(
+    "Let's upgrade your project's test coverage with some help from Claude Code."
+  );
+
+  // Collect inputs (interactive or from CLI options)
+  const projectOptions = await collectInputs(cliOptions);
+
+  // Run the coverage improvement workflow
+  const result = await runCoverageRatchet({
+    projectOptions,
+    onStatus: (message) => log.step(message),
+  });
+
+  // Display summary
+  log.message(result.summary);
+
+  // Exit with appropriate code
+  if (result.success) {
+    outro('Coverage improvement complete!');
+    process.exit(0);
+  } else {
+    if (result.errorMessage) {
+      log.error(result.errorMessage);
+    }
+    outro('Coverage improvement failed.');
+    process.exit(1);
+  }
+};
+
+// Run main and handle any uncaught errors
+main().catch((error: unknown) => {
+  const errorMessage =
+    error instanceof Error ? error.message : 'An unexpected error occurred';
+  log.error(errorMessage);
+  process.exit(1);
 });
-const claudeProcessName = 'claude';
-const claudeProcessArgs = ['--version'];
-const claudeCheckCommand = `${claudeProcessName} ${claudeProcessArgs.join(' ')}`;
-claudeCheck.message(claudeCheckCommand);
-const result = await runProcess({
-  command: claudeProcessName,
-  args: claudeProcessArgs,
-  onStdoutLine: (line) => claudeCheck.message(line),
-  onStderrLine: (line) => claudeCheck.message(line),
-});
-if (result.exitCode === 0) {
-  log.success('Claude Code is available in your PATH.');
-} else {
-  log.error(outdent`
-    There was an error running the \`claude\` command. Please make sure that
-    Claude Code is installed and available in your PATH.
-  `);
-}
-
-log.step("Now let's gather some information about your project.");
-
-const projectOptions = await collectInputs(cliOptions);
-
-log.message(JSON.stringify(projectOptions, null, 2));
