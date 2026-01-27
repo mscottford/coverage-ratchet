@@ -12,6 +12,11 @@ describe.concurrent('parseCliOptions', () => {
     expect(result.options.project).toBe('/path/to/project');
   });
 
+  it('should default --project to current working directory', () => {
+    const result = parseCliOptions(['run']);
+    expect(result.options.project).toBe(process.cwd());
+  });
+
   it('should parse --test-script option', () => {
     const result = parseCliOptions([
       'run',
@@ -72,11 +77,6 @@ describe.concurrent('parseCliOptions', () => {
     expect(result.options.testfilePattern).toBeUndefined();
   });
 
-  it('should parse --worktree option', () => {
-    const result = parseCliOptions(['run', '--worktree']);
-    expect(result.options.worktree).toBe(true);
-  });
-
   it('should parse --no-worktree option', () => {
     const result = parseCliOptions(['run', '--no-worktree']);
     expect(result.options.worktree).toBe(false);
@@ -95,11 +95,6 @@ describe.concurrent('parseCliOptions', () => {
   it('should default branch-name to coverage-ratchet', () => {
     const result = parseCliOptions(['run']);
     expect(result.options.branchName).toBe('coverage-ratchet');
-  });
-
-  it('should parse --continue option', () => {
-    const result = parseCliOptions(['run', '--continue']);
-    expect(result.options.continue).toBe(true);
   });
 
   it('should parse --no-continue option', () => {
@@ -122,11 +117,6 @@ describe.concurrent('parseCliOptions', () => {
     expect(result.options.failureThreshold).toBe(5);
   });
 
-  it('should parse --create-pull-request option', () => {
-    const result = parseCliOptions(['run', '--create-pull-request']);
-    expect(result.options.createPullRequest).toBe(true);
-  });
-
   it('should parse --no-create-pull-request option', () => {
     const result = parseCliOptions(['run', '--no-create-pull-request']);
     expect(result.options.createPullRequest).toBe(false);
@@ -135,11 +125,6 @@ describe.concurrent('parseCliOptions', () => {
   it('should default create-pull-request to true', () => {
     const result = parseCliOptions(['run']);
     expect(result.options.createPullRequest).toBe(true);
-  });
-
-  it('should parse --interactive option', () => {
-    const result = parseCliOptions(['run', '--interactive']);
-    expect(result.options.interactive).toBe(true);
   });
 
   it('should parse --no-interactive option', () => {

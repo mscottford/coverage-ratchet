@@ -48,9 +48,8 @@ export const parseCliOptions = (args: string[]): ParseResult => {
     .description(
       'Run a code coverage improvement loop until a specified coverage threshold is met'
     )
-    .option('--interactive', 'Run in interactive mode (default)', true)
     .option('--no-interactive', 'Run in non-interactive mode')
-    .option('--project <path>', 'Path to the project directory')
+    .option('--project <path>', 'Path to the project directory', process.cwd())
     .option('--test-script <path>', 'Path to the test script')
     .option('--coverage-report <path>', 'Path to the LCOV coverage report')
     .option(
@@ -67,19 +66,16 @@ export const parseCliOptions = (args: string[]): ParseResult => {
       'Path to testing guidelines file (optional)'
     )
     .option('--testfile-pattern <pattern>', 'Glob pattern for test files')
-    .option('--worktree', 'Use a Git worktree (default)', true)
-    .option('--no-worktree', 'Do not use a Git worktree')
+    .option(
+      '--no-worktree',
+      'Do not use a Git worktree (worktree enabled by default)'
+    )
     .option(
       '--branch-name <name>',
       'Branch name for coverage improvements',
       'coverage-ratchet'
     )
-    .option(
-      '--continue',
-      'Continue from previous run if exists (default)',
-      true
-    )
-    .option('--no-continue', 'Start a new run')
+    .option('--no-continue', 'Start fresh instead of continuing previous run')
     .option(
       '--failure-threshold <number>',
       'Number of consecutive failures before stopping',
@@ -87,11 +83,9 @@ export const parseCliOptions = (args: string[]): ParseResult => {
       5
     )
     .option(
-      '--create-pull-request',
-      'Create a PR when finished (default)',
-      true
+      '--no-create-pull-request',
+      'Do not create a PR (PR creation enabled by default)'
     )
-    .option('--no-create-pull-request', 'Do not create a PR')
     .action((opts) => {
       commandInvoked = true;
       parsedOptions = {
