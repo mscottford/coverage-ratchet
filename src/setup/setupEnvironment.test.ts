@@ -6,6 +6,7 @@ const mockGetWorktreePath = vi.fn();
 const mockCreateBranch = vi.fn();
 const mockCheckoutBranch = vi.fn();
 const mockRunBootstrapScript = vi.fn();
+const mockIsWorkingDirectoryClean = vi.fn();
 
 vi.mock('~/git/worktree', () => ({
   createWorktree: (options: unknown) => mockCreateWorktree(options),
@@ -20,6 +21,10 @@ vi.mock('~/git/branch', () => ({
 
 vi.mock('~/preflight/runBootstrapScript', () => ({
   runBootstrapScript: (options: unknown) => mockRunBootstrapScript(options),
+}));
+
+vi.mock('~/git/repository', () => ({
+  isWorkingDirectoryClean: (path: string) => mockIsWorkingDirectoryClean(path),
 }));
 
 describe('setupEnvironment', () => {
@@ -37,6 +42,8 @@ describe('setupEnvironment', () => {
     mockCreateBranch.mockReset();
     mockCheckoutBranch.mockReset();
     mockRunBootstrapScript.mockReset();
+    mockIsWorkingDirectoryClean.mockReset();
+    mockIsWorkingDirectoryClean.mockResolvedValue(true);
   });
 
   afterEach(() => {
@@ -281,6 +288,44 @@ describe('setupEnvironment', () => {
         expect.objectContaining({
           bootstrapScriptPath: undefined,
         })
+      );
+    });
+
+    it('should return error when working directory is dirty after bootstrap', async () => {
+      mockCreateWorktree.mockResolvedValue({
+        success: true,
+        worktreePath: '/path/to/worktree',
+      });
+      mockRunBootstrapScript.mockResolvedValue({ success: true });
+      mockIsWorkingDirectoryClean.mockResolvedValue(false);
+
+      const result = await setupEnvironment({
+        ...defaultOptions,
+        bootstrapScriptPath: '/path/to/bootstrap.sh',
+      });
+
+      expect(result.success).toBe(false);
+      if (!result.success) {
+        expect(result.errorMessage).toContain(
+          'uncommitted changes after running the bootstrap script'
+        );
+      }
+    });
+
+    it('should check working directory cleanliness after bootstrap', async () => {
+      mockCreateWorktree.mockResolvedValue({
+        success: true,
+        worktreePath: '/path/to/worktree',
+      });
+      mockRunBootstrapScript.mockResolvedValue({ success: true });
+
+      await setupEnvironment({
+        ...defaultOptions,
+        bootstrapScriptPath: '/path/to/bootstrap.sh',
+      });
+
+      expect(mockIsWorkingDirectoryClean).toHaveBeenCalledWith(
+        '/path/to/worktree'
       );
     });
   });

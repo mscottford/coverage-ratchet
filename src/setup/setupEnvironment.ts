@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { checkoutBranch, createBranch } from '~/git/branch.js';
+import { isWorkingDirectoryClean } from '~/git/repository.js';
 import { createWorktree, getWorktreePath } from '~/git/worktree.js';
 import { runBootstrapScript } from '~/preflight/runBootstrapScript.js';
 
@@ -106,6 +107,16 @@ export const setupEnvironment = async (
   });
   if (!bootstrapResult.success) {
     return bootstrapResult;
+  }
+
+  // Verify working directory is clean after bootstrap
+  const isClean = await isWorkingDirectoryClean(workingDirectory);
+  if (!isClean) {
+    return {
+      success: false,
+      errorMessage:
+        'The working directory has uncommitted changes after running the bootstrap script. The bootstrap script should not leave uncommitted changes.',
+    };
   }
 
   return {
