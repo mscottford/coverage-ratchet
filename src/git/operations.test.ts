@@ -16,7 +16,7 @@ describe('gitClean', () => {
     vi.restoreAllMocks();
   });
 
-  it('should run git clean with correct flags', async () => {
+  it('should run git clean with correct flags including -x to remove ignored files', async () => {
     mockRunProcess.mockResolvedValue({
       exitCode: 0,
       stdout: '',
@@ -29,7 +29,7 @@ describe('gitClean', () => {
     expect(mockRunProcess).toHaveBeenCalledWith(
       expect.objectContaining({
         command: 'git',
-        args: ['clean', '-fd'],
+        args: ['clean', '-fxd'],
         cwd: '/path/to/repo',
       })
     );

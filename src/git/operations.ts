@@ -15,17 +15,17 @@ interface GitCommitOptions {
 }
 
 /**
- * Cleans the working directory by removing untracked files and
- * resetting tracked files to their committed state.
+ * Cleans the working directory by removing untracked files (including ignored files)
+ * and resetting tracked files to their committed state.
  *
  * @param repoPath - Path to the git repository
  * @returns Result indicating success or failure
  */
 export const gitClean = async (repoPath: string): Promise<CleanResult> => {
-  // Remove untracked files and directories
+  // Remove untracked files and directories, including those in .gitignore
   const cleanResult = await runProcess({
     command: 'git',
-    args: ['clean', '-fd'],
+    args: ['clean', '-fxd'],
     cwd: repoPath,
   });
 
