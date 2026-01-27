@@ -26,6 +26,11 @@ export const runImprovementLoop = async (
   const createTaskLog = options.createTaskLog ?? noopTaskLogFactory;
 
   // Get starting coverage
+  const initialLog = createTaskLog({
+    title: 'Getting starting coverage',
+    retainLog: true,
+  });
+  initialLog.message('Running tests to measure current coverage...');
   const initialTestResult = await runTestScript({
     testScriptPath: options.testScriptPath,
     workingDirectory: options.workingDirectory,
@@ -33,6 +38,8 @@ export const runImprovementLoop = async (
   });
 
   if (!initialTestResult.success) {
+    initialLog.message('✗ Initial test run failed');
+    initialLog.error('Getting starting coverage failed');
     return {
       success: false,
       finalCoverage: 0,
@@ -50,6 +57,8 @@ export const runImprovementLoop = async (
   );
   const initialCoverageReport = parseLcovReport(initialLcovContent);
   const startingCoverage = initialCoverageReport.summary.lineCoveragePercent;
+  initialLog.message(`✓ Current coverage: ${startingCoverage.toFixed(1)}%`);
+  initialLog.success('Starting coverage measured');
 
   // Initialize state machine
   let context = createInitialContext(
