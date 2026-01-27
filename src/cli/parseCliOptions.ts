@@ -21,16 +21,33 @@ export interface CliOptions {
   createPullRequest?: boolean;
 }
 
+export interface ParseResult {
+  /** Whether a command was invoked (vs help/version shown) */
+  commandInvoked: boolean;
+  /** The parsed options if a command was invoked */
+  options: CliOptions;
+}
+
 /**
  * Parses command line arguments and returns CLI options.
+ * Returns commandInvoked: false if help/version was shown or no command given.
  */
-export const parseCliOptions = (args: string[]): CliOptions => {
+export const parseCliOptions = (args: string[]): ParseResult => {
   const program = new Command();
+  let parsedOptions: CliOptions = {};
+  let commandInvoked = false;
 
   program
     .name('coverage-ratchet')
     .description('Automatically improve test coverage using Claude Code')
     .version('1.0.0')
+    .exitOverride();
+
+  program
+    .command('run')
+    .description(
+      'Run a code coverage improvement loop until a specified coverage threshold is met'
+    )
     .option('--interactive', 'Run in interactive mode (default)', true)
     .option('--no-interactive', 'Run in non-interactive mode')
     .option('--project <path>', 'Path to the project directory')
@@ -49,11 +66,7 @@ export const parseCliOptions = (args: string[]): CliOptions => {
       '--testing-guidelines <path>',
       'Path to testing guidelines file (optional)'
     )
-    .option(
-      '--testfile-pattern <pattern>',
-      'Glob pattern for test files',
-      '**/*.test.ts'
-    )
+    .option('--testfile-pattern <pattern>', 'Glob pattern for test files')
     .option('--worktree', 'Use a Git worktree (default)', true)
     .option('--no-worktree', 'Do not use a Git worktree')
     .option(
@@ -69,35 +82,42 @@ export const parseCliOptions = (args: string[]): CliOptions => {
     .option('--no-continue', 'Start a new run')
     .option(
       '--failure-threshold <number>',
-      'Number of consecutive failures before stopping (default: 5)',
-      (value: string) => Number.parseInt(value, 10)
+      'Number of consecutive failures before stopping',
+      (value: string) => Number.parseInt(value, 10),
+      5
     )
     .option(
       '--create-pull-request',
       'Create a PR when finished (default)',
       true
     )
-    .option('--no-create-pull-request', 'Do not create a PR');
+    .option('--no-create-pull-request', 'Do not create a PR')
+    .action((opts) => {
+      commandInvoked = true;
+      parsedOptions = {
+        interactive: opts.interactive,
+        project: opts.project,
+        testScript: opts.testScript,
+        coverageReport: opts.coverageReport,
+        bootstrapScript: opts.bootstrapScript,
+        coverageThreshold: opts.coverageThreshold,
+        testingGuidelines: opts.testingGuidelines,
+        testfilePattern: opts.testfilePattern,
+        worktree: opts.worktree,
+        branchName: opts.branchName,
+        continue: opts.continue,
+        failureThreshold: opts.failureThreshold,
+        createPullRequest: opts.createPullRequest,
+      };
+    });
 
-  program.parse(args, { from: 'user' });
+  try {
+    program.parse(args, { from: 'user' });
+  } catch {
+    // Commander throws on help/version - return commandInvoked: false
+  }
 
-  const opts = program.opts();
-
-  return {
-    interactive: opts.interactive,
-    project: opts.project,
-    testScript: opts.testScript,
-    coverageReport: opts.coverageReport,
-    bootstrapScript: opts.bootstrapScript,
-    coverageThreshold: opts.coverageThreshold,
-    testingGuidelines: opts.testingGuidelines,
-    testfilePattern: opts.testfilePattern,
-    worktree: opts.worktree,
-    branchName: opts.branchName,
-    continue: opts.continue,
-    failureThreshold: opts.failureThreshold,
-    createPullRequest: opts.createPullRequest,
-  };
+  return { commandInvoked, options: parsedOptions };
 };
 
 /**

@@ -7,141 +7,154 @@ import {
 
 describe.concurrent('parseCliOptions', () => {
   it('should parse --project option', () => {
-    const options = parseCliOptions(['--project', '/path/to/project']);
-    expect(options.project).toBe('/path/to/project');
+    const result = parseCliOptions(['run', '--project', '/path/to/project']);
+    expect(result.commandInvoked).toBe(true);
+    expect(result.options.project).toBe('/path/to/project');
   });
 
   it('should parse --test-script option', () => {
-    const options = parseCliOptions(['--test-script', '/path/to/test.sh']);
-    expect(options.testScript).toBe('/path/to/test.sh');
+    const result = parseCliOptions([
+      'run',
+      '--test-script',
+      '/path/to/test.sh',
+    ]);
+    expect(result.options.testScript).toBe('/path/to/test.sh');
   });
 
   it('should parse --coverage-report option', () => {
-    const options = parseCliOptions([
+    const result = parseCliOptions([
+      'run',
       '--coverage-report',
       '/path/to/lcov.info',
     ]);
-    expect(options.coverageReport).toBe('/path/to/lcov.info');
+    expect(result.options.coverageReport).toBe('/path/to/lcov.info');
   });
 
   it('should parse --bootstrap-script option', () => {
-    const options = parseCliOptions([
+    const result = parseCliOptions([
+      'run',
       '--bootstrap-script',
       '/path/to/bootstrap.sh',
     ]);
-    expect(options.bootstrapScript).toBe('/path/to/bootstrap.sh');
+    expect(result.options.bootstrapScript).toBe('/path/to/bootstrap.sh');
   });
 
   it('should parse --coverage-threshold option', () => {
-    const options = parseCliOptions(['--coverage-threshold', '80']);
-    expect(options.coverageThreshold).toBe(80);
+    const result = parseCliOptions(['run', '--coverage-threshold', '80']);
+    expect(result.options.coverageThreshold).toBe(80);
   });
 
   it('should parse --coverage-threshold with decimal', () => {
-    const options = parseCliOptions(['--coverage-threshold', '75.5']);
-    expect(options.coverageThreshold).toBe(75.5);
+    const result = parseCliOptions(['run', '--coverage-threshold', '75.5']);
+    expect(result.options.coverageThreshold).toBe(75.5);
   });
 
   it('should parse --testing-guidelines option', () => {
-    const options = parseCliOptions([
+    const result = parseCliOptions([
+      'run',
       '--testing-guidelines',
       '/path/to/guidelines.md',
     ]);
-    expect(options.testingGuidelines).toBe('/path/to/guidelines.md');
+    expect(result.options.testingGuidelines).toBe('/path/to/guidelines.md');
   });
 
   it('should parse --testfile-pattern option', () => {
-    const options = parseCliOptions(['--testfile-pattern', '**/*.spec.ts']);
-    expect(options.testfilePattern).toBe('**/*.spec.ts');
+    const result = parseCliOptions([
+      'run',
+      '--testfile-pattern',
+      '**/*.spec.ts',
+    ]);
+    expect(result.options.testfilePattern).toBe('**/*.spec.ts');
   });
 
-  it('should default testfile-pattern to **/*.test.ts', () => {
-    const options = parseCliOptions([]);
-    expect(options.testfilePattern).toBe('**/*.test.ts');
+  it('should have undefined testfile-pattern when not provided', () => {
+    const result = parseCliOptions(['run']);
+    expect(result.options.testfilePattern).toBeUndefined();
   });
 
   it('should parse --worktree option', () => {
-    const options = parseCliOptions(['--worktree']);
-    expect(options.worktree).toBe(true);
+    const result = parseCliOptions(['run', '--worktree']);
+    expect(result.options.worktree).toBe(true);
   });
 
   it('should parse --no-worktree option', () => {
-    const options = parseCliOptions(['--no-worktree']);
-    expect(options.worktree).toBe(false);
+    const result = parseCliOptions(['run', '--no-worktree']);
+    expect(result.options.worktree).toBe(false);
   });
 
   it('should default worktree to true', () => {
-    const options = parseCliOptions([]);
-    expect(options.worktree).toBe(true);
+    const result = parseCliOptions(['run']);
+    expect(result.options.worktree).toBe(true);
   });
 
   it('should parse --branch-name option', () => {
-    const options = parseCliOptions(['--branch-name', 'my-branch']);
-    expect(options.branchName).toBe('my-branch');
+    const result = parseCliOptions(['run', '--branch-name', 'my-branch']);
+    expect(result.options.branchName).toBe('my-branch');
   });
 
   it('should default branch-name to coverage-ratchet', () => {
-    const options = parseCliOptions([]);
-    expect(options.branchName).toBe('coverage-ratchet');
+    const result = parseCliOptions(['run']);
+    expect(result.options.branchName).toBe('coverage-ratchet');
   });
 
   it('should parse --continue option', () => {
-    const options = parseCliOptions(['--continue']);
-    expect(options.continue).toBe(true);
+    const result = parseCliOptions(['run', '--continue']);
+    expect(result.options.continue).toBe(true);
   });
 
   it('should parse --no-continue option', () => {
-    const options = parseCliOptions(['--no-continue']);
-    expect(options.continue).toBe(false);
+    const result = parseCliOptions(['run', '--no-continue']);
+    expect(result.options.continue).toBe(false);
   });
 
   it('should default continue to true', () => {
-    const options = parseCliOptions([]);
-    expect(options.continue).toBe(true);
+    const result = parseCliOptions(['run']);
+    expect(result.options.continue).toBe(true);
   });
 
   it('should parse --failure-threshold option', () => {
-    const options = parseCliOptions(['--failure-threshold', '10']);
-    expect(options.failureThreshold).toBe(10);
+    const result = parseCliOptions(['run', '--failure-threshold', '10']);
+    expect(result.options.failureThreshold).toBe(10);
   });
 
-  it('should have undefined failure-threshold when not provided', () => {
-    const options = parseCliOptions([]);
-    expect(options.failureThreshold).toBeUndefined();
+  it('should default failure-threshold to 5', () => {
+    const result = parseCliOptions(['run']);
+    expect(result.options.failureThreshold).toBe(5);
   });
 
   it('should parse --create-pull-request option', () => {
-    const options = parseCliOptions(['--create-pull-request']);
-    expect(options.createPullRequest).toBe(true);
+    const result = parseCliOptions(['run', '--create-pull-request']);
+    expect(result.options.createPullRequest).toBe(true);
   });
 
   it('should parse --no-create-pull-request option', () => {
-    const options = parseCliOptions(['--no-create-pull-request']);
-    expect(options.createPullRequest).toBe(false);
+    const result = parseCliOptions(['run', '--no-create-pull-request']);
+    expect(result.options.createPullRequest).toBe(false);
   });
 
   it('should default create-pull-request to true', () => {
-    const options = parseCliOptions([]);
-    expect(options.createPullRequest).toBe(true);
+    const result = parseCliOptions(['run']);
+    expect(result.options.createPullRequest).toBe(true);
   });
 
   it('should parse --interactive option', () => {
-    const options = parseCliOptions(['--interactive']);
-    expect(options.interactive).toBe(true);
+    const result = parseCliOptions(['run', '--interactive']);
+    expect(result.options.interactive).toBe(true);
   });
 
   it('should parse --no-interactive option', () => {
-    const options = parseCliOptions(['--no-interactive']);
-    expect(options.interactive).toBe(false);
+    const result = parseCliOptions(['run', '--no-interactive']);
+    expect(result.options.interactive).toBe(false);
   });
 
   it('should default interactive to true', () => {
-    const options = parseCliOptions([]);
-    expect(options.interactive).toBe(true);
+    const result = parseCliOptions(['run']);
+    expect(result.options.interactive).toBe(true);
   });
 
   it('should parse multiple options together', () => {
-    const options = parseCliOptions([
+    const result = parseCliOptions([
+      'run',
       '--project',
       '/path/to/project',
       '--test-script',
@@ -153,11 +166,18 @@ describe.concurrent('parseCliOptions', () => {
       '--no-interactive',
     ]);
 
-    expect(options.project).toBe('/path/to/project');
-    expect(options.testScript).toBe('/path/to/test.sh');
-    expect(options.coverageReport).toBe('/path/to/lcov.info');
-    expect(options.coverageThreshold).toBe(80);
-    expect(options.interactive).toBe(false);
+    expect(result.commandInvoked).toBe(true);
+    expect(result.options.project).toBe('/path/to/project');
+    expect(result.options.testScript).toBe('/path/to/test.sh');
+    expect(result.options.coverageReport).toBe('/path/to/lcov.info');
+    expect(result.options.coverageThreshold).toBe(80);
+    expect(result.options.interactive).toBe(false);
+  });
+
+  it('should set commandInvoked to false when no command is given', () => {
+    const result = parseCliOptions([]);
+    expect(result.commandInvoked).toBe(false);
+    expect(result.options).toEqual({});
   });
 });
 

@@ -27,7 +27,12 @@ process.on('SIGTERM', () => handleShutdown('SIGTERM'));
  * Main entry point for coverage-ratchet CLI
  */
 const main = async (): Promise<void> => {
-  const cliOptions = parseCliOptions(process.argv.slice(2));
+  const parseResult = parseCliOptions(process.argv.slice(2));
+
+  // If no command was invoked (help/version shown, or no args), exit cleanly
+  if (!parseResult.commandInvoked) {
+    process.exit(0);
+  }
 
   intro('Welcome to Coverage Ratchet!');
   log.message(
@@ -35,7 +40,7 @@ const main = async (): Promise<void> => {
   );
 
   // Collect inputs (interactive or from CLI options)
-  const projectOptions = await collectInputs(cliOptions);
+  const projectOptions = await collectInputs(parseResult.options);
 
   // Run the coverage improvement workflow
   const result = await runCoverageRatchet({
