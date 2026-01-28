@@ -14,6 +14,7 @@ import {
   parseLcovReport,
 } from '~/coverage/index.js';
 import { gitClean, gitCommit, gitGetChangedFiles } from '~/git/index.js';
+import { runBootstrapScript } from '~/preflight/runBootstrapScript.js';
 import { runTestScript } from '~/preflight/runTestScript.js';
 import { noopLogger, noopTaskLogFactory } from '~/types/index.js';
 import type { IterationOptions, IterationResult } from './types.js';
@@ -99,6 +100,15 @@ export const runIteration = async (
       log.message('Claude invocation failed, reverting changes...');
       await gitClean(options.workingDirectory);
 
+      // Run bootstrap script after revert (e.g., to reinstall dependencies)
+      if (options.bootstrapScriptPath) {
+        log.message('Running bootstrap script...');
+        await runBootstrapScript({
+          bootstrapScriptPath: options.bootstrapScriptPath,
+          workingDirectory: options.workingDirectory,
+        });
+      }
+
       // Re-run tests after revert to regenerate coverage data for next iteration
       log.message('Re-running tests to regenerate coverage data...');
       await runTestScript({
@@ -127,6 +137,15 @@ export const runIteration = async (
     if (!verifyTestResult.success) {
       log.message('Tests failed, reverting changes...');
       await gitClean(options.workingDirectory);
+
+      // Run bootstrap script after revert (e.g., to reinstall dependencies)
+      if (options.bootstrapScriptPath) {
+        log.message('Running bootstrap script...');
+        await runBootstrapScript({
+          bootstrapScriptPath: options.bootstrapScriptPath,
+          workingDirectory: options.workingDirectory,
+        });
+      }
 
       // Re-run tests after revert to regenerate coverage data for next iteration
       log.message('Re-running tests to regenerate coverage data...');
