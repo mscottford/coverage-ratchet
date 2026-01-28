@@ -165,11 +165,13 @@ describe('runIteration', () => {
       output: 'Test generated',
     });
 
-    // Test run after Claude changes fails
-    mockRunTestScript.mockResolvedValue({
-      success: false,
-      errorMessage: 'Tests failed',
-    });
+    // First test run fails, second (after revert) succeeds
+    mockRunTestScript
+      .mockResolvedValueOnce({
+        success: false,
+        errorMessage: 'Tests failed',
+      })
+      .mockResolvedValueOnce({ success: true });
     mockGitClean.mockResolvedValue({ success: true });
 
     const result = await runIteration({
@@ -183,6 +185,8 @@ describe('runIteration', () => {
       expect(result.errorMessage).toContain('Tests failed');
     }
     expect(mockGitClean).toHaveBeenCalled();
+    // Should run tests twice: once to verify changes, once after revert to regenerate coverage
+    expect(mockRunTestScript).toHaveBeenCalledTimes(2);
   });
 
   it('should return claude_failure when Claude invocation fails', async () => {
@@ -206,6 +210,7 @@ describe('runIteration', () => {
       errorMessage: 'Claude failed',
     });
     mockGitClean.mockResolvedValue({ success: true });
+    mockRunTestScript.mockResolvedValue({ success: true });
 
     const result = await runIteration({
       loopOptions: defaultOptions,
@@ -217,8 +222,8 @@ describe('runIteration', () => {
     if (result.outcome === 'claude_failure') {
       expect(result.errorMessage).toContain('Claude failed');
     }
-    // No test run should happen when Claude fails
-    expect(mockRunTestScript).not.toHaveBeenCalled();
+    // Test should run once after revert to regenerate coverage data
+    expect(mockRunTestScript).toHaveBeenCalledTimes(1);
   });
 
   it('should commit changes and return success when coverage improves', async () => {
@@ -270,7 +275,7 @@ describe('runIteration', () => {
     expect(mockRunTestScript).toHaveBeenCalledTimes(1);
   });
 
-  it('should revert and return error if no coverage improvement', async () => {
+  it('should commit even if coverage does not improve (tests pass)', async () => {
     const coverageReport = {
       files: [],
       summary: { totalLines: 10, coveredLines: 5, lineCoveragePercent: 50 },
@@ -292,7 +297,9 @@ describe('runIteration', () => {
     });
     // Test run succeeds but coverage doesn't improve
     mockRunTestScript.mockResolvedValue({ success: true });
-    mockGitClean.mockResolvedValue({ success: true });
+    mockGitGetChangedFiles.mockResolvedValue(['src/file.test.ts']);
+    mockGenerateCommitMessage.mockReturnValue('Add tests');
+    mockGitCommit.mockResolvedValue({ success: true, commitHash: 'abc123' });
 
     const result = await runIteration({
       loopOptions: defaultOptions,
@@ -300,10 +307,9 @@ describe('runIteration', () => {
       previousCoverage: 50,
     });
 
-    expect(result.outcome).toBe('error');
-    if (result.outcome === 'error') {
-      expect(result.errorMessage).toContain('no improvement');
-    }
-    expect(mockGitClean).toHaveBeenCalled();
+    // Should still commit even without coverage improvement
+    expect(result.outcome).toBe('success');
+    expect(mockGitClean).not.toHaveBeenCalled();
+    expect(mockGitCommit).toHaveBeenCalled();
   });
 });

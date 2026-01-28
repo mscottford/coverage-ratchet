@@ -26,7 +26,7 @@ import type { IterationOptions, IterationResult } from './types.js';
  * 2. Checks if threshold is already met
  * 3. Invokes Claude to generate/improve tests
  * 4. Runs tests to verify changes
- * 5. Commits if coverage improved, or reverts if not
+ * 5. Commits if tests pass, or reverts and re-runs tests if they fail
  *
  * @param options - Configuration for the iteration
  * @returns Result of the iteration
@@ -98,6 +98,15 @@ export const runIteration = async (
     if (!claudeResult.success) {
       log.message('Claude invocation failed, reverting changes...');
       await gitClean(options.workingDirectory);
+
+      // Re-run tests after revert to regenerate coverage data for next iteration
+      log.message('Re-running tests to regenerate coverage data...');
+      await runTestScript({
+        testScriptPath: options.testScriptPath,
+        workingDirectory: options.workingDirectory,
+        coverageReportPath: options.coverageReportPath,
+      });
+
       log.error('Claude failed');
       return {
         outcome: 'claude_failure',
@@ -116,6 +125,15 @@ export const runIteration = async (
     if (!verifyTestResult.success) {
       log.message('Tests failed, reverting changes...');
       await gitClean(options.workingDirectory);
+
+      // Re-run tests after revert to regenerate coverage data for next iteration
+      log.message('Re-running tests to regenerate coverage data...');
+      await runTestScript({
+        testScriptPath: options.testScriptPath,
+        workingDirectory: options.workingDirectory,
+        coverageReportPath: options.coverageReportPath,
+      });
+
       log.error('Tests failed after changes');
       return {
         outcome: 'test_failure',
@@ -128,21 +146,15 @@ export const runIteration = async (
     const newCoverageReport = parseLcovReport(newLcovContent);
     const newCoverage = newCoverageReport.summary.lineCoveragePercent;
 
-    if (newCoverage <= previousCoverage) {
+    if (newCoverage > previousCoverage) {
       log.message(
-        `Coverage did not improve (${previousCoverage.toFixed(1)}% → ${newCoverage.toFixed(1)}%), reverting...`
+        `✓ Coverage improved: ${previousCoverage.toFixed(1)}% → ${newCoverage.toFixed(1)}%`
       );
-      await gitClean(options.workingDirectory);
-      log.error('No coverage improvement');
-      return {
-        outcome: 'error',
-        errorMessage: `Coverage did not improve: was ${previousCoverage}%, now ${newCoverage}% (no improvement)`,
-      };
+    } else {
+      log.message(
+        `Coverage unchanged: ${previousCoverage.toFixed(1)}% → ${newCoverage.toFixed(1)}%`
+      );
     }
-
-    log.message(
-      `✓ Coverage improved: ${previousCoverage.toFixed(1)}% → ${newCoverage.toFixed(1)}%`
-    );
 
     const changedFiles = await gitGetChangedFiles(
       options.workingDirectory,
