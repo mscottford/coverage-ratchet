@@ -69,14 +69,16 @@ describe('generateSettings', () => {
   });
 
   describe('hook command behavior', () => {
-    it('hook command uses file_path from tool input', () => {
+    it('hook command reads file path from environment (set by Claude CLI)', () => {
       const settings = generateSettings({ testFilePattern: '**/*.test.ts' });
       const editHook = settings.hooks.PreToolUse.find(
         (h) => h.matcher === 'Edit'
       );
 
-      expect(editHook?.hooks[0].command).toContain(
-        '$CLAUDE_TOOL_INPUT_FILE_PATH'
+      // The command only passes the pattern - file path is read from
+      // CLAUDE_TOOL_INPUT_FILE_PATH environment variable by match-pattern
+      expect(editHook?.hooks[0].command).toBe(
+        'coverage-ratchet internal match-pattern "**/*.test.ts"'
       );
     });
 

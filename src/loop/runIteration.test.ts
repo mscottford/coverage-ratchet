@@ -22,6 +22,7 @@ vi.mock('~/claude', () => ({
   generateCommitMessage: (options: unknown) =>
     mockGenerateCommitMessage(options),
   generateSettings: (options: unknown) => mockGenerateSettings(options),
+  DEFAULT_ALLOWED_TOOLS: ['Read', 'Write', 'Edit', 'Glob', 'Grep'],
 }));
 
 vi.mock('~/preflight/runTestScript', () => ({

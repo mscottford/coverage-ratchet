@@ -43,13 +43,20 @@ export const parseRunOptions = (args: string[]): ParseResult => {
   internalCommand
     .command('match-pattern')
     .description(
-      'Check if a file path matches a glob pattern. Exits 0 if match, 2 if no match.'
+      'Check if a file path matches a glob pattern. Exits 0 if match, 2 if no match. ' +
+        'File path can be provided as argument or via CLAUDE_TOOL_INPUT_FILE_PATH env var.'
     )
-    .argument('<file-path>', 'The file path to check')
     .argument('<pattern>', 'The glob pattern to match against')
-    .action((filePath: string, pattern: string) => {
+    .argument(
+      '[file-path]',
+      'The file path to check (or set CLAUDE_TOOL_INPUT_FILE_PATH)'
+    )
+    .action((pattern: string, filePath?: string) => {
       // Execute match-pattern directly and exit - no need to return to main
       const result = matchPattern({ filePath, pattern });
+      if (result.error) {
+        console.error(result.error);
+      }
       process.exit(result.exitCode);
     });
 

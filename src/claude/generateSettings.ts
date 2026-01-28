@@ -22,22 +22,39 @@ export interface ClaudeSettings {
 interface GenerateSettingsOptions {
   /** Glob pattern for test files that Claude is allowed to create/modify */
   testFilePattern: string;
+  /** Optional log file path for debugging hook execution */
+  logFilePath?: string;
 }
 
 /**
  * Creates a command that checks if a file path matches the test file pattern.
  *
  * Uses the coverage-ratchet internal match-pattern subcommand for reliable glob matching.
- * - Exit code 0: File matches pattern (allow the operation)
- * - Exit code 2: File does not match pattern (block the operation)
+ * The file path is read from the CLAUDE_TOOL_INPUT_FILE_PATH environment variable,
+ * which is set by Claude CLI before executing hooks.
+ *
+ * Exit codes:
+ * - 0: File matches pattern (allow the operation)
+ * - 2: File does not match pattern (block the operation)
  *
  * @param pattern - Glob pattern to match against
+ * @param logFilePath - Optional log file path for debugging
  * @returns Shell command string
  */
-const createFileFilterCommand = (pattern: string): string => {
+const createFileFilterCommand = (
+  pattern: string,
+  logFilePath?: string
+): string => {
   // Use the coverage-ratchet internal match-pattern subcommand for proper glob matching
-  // The subcommand handles all glob patterns including ** and {test,spec} alternatives
-  return `coverage-ratchet internal match-pattern "$CLAUDE_TOOL_INPUT_FILE_PATH" "${pattern}"`;
+  // The subcommand reads CLAUDE_TOOL_INPUT_FILE_PATH from the environment (set by Claude CLI)
+  const matchCommand = `coverage-ratchet internal match-pattern "${pattern}"`;
+
+  if (logFilePath) {
+    // Wrap command with logging to debug hook execution
+    return `(echo "[$(date -Iseconds)] Hook: file_path=$CLAUDE_TOOL_INPUT_FILE_PATH pattern=${pattern}" >> "${logFilePath}"; ${matchCommand}; code=$?; echo "[$(date -Iseconds)] Hook result: exit_code=$code" >> "${logFilePath}"; exit $code)`;
+  }
+
+  return matchCommand;
 };
 
 /**

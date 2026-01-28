@@ -2,6 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
+  DEFAULT_ALLOWED_TOOLS,
   buildCoveragePrompt,
   generateCommitMessage,
   generateSettings,
@@ -89,7 +90,7 @@ export const runIteration = async (
     const claudeResult = await invokeClaude({
       prompt,
       workingDirectory: options.workingDirectory,
-      allowedTools: options.allowedTools,
+      allowedTools: options.allowedTools ?? [...DEFAULT_ALLOWED_TOOLS],
       settingsPath,
       createTaskLog: taskLogFactory,
     });
