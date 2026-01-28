@@ -1,6 +1,76 @@
 import { runProcess } from '~/process/runProcess.js';
 import { type TaskLogFactory, noopTaskLogFactory } from '~/types/index.js';
 
+/**
+ * Formats tool usage details for display.
+ * Shows relevant parameters for common tools like Bash, Read, Write, Edit.
+ */
+const formatToolDetail = (
+  toolName: string,
+  input: Record<string, unknown> | undefined
+): string => {
+  if (!input) {
+    return `Using tool: ${toolName}`;
+  }
+
+  switch (toolName) {
+    case 'Bash': {
+      const command = input.command as string | undefined;
+      if (command) {
+        // Truncate long commands
+        const displayCmd =
+          command.length > 100 ? `${command.slice(0, 100)}...` : command;
+        return `Bash: ${displayCmd}`;
+      }
+      break;
+    }
+    case 'Read': {
+      const filePath = input.file_path as string | undefined;
+      if (filePath) {
+        return `Read: ${filePath}`;
+      }
+      break;
+    }
+    case 'Write': {
+      const filePath = input.file_path as string | undefined;
+      if (filePath) {
+        return `Write: ${filePath}`;
+      }
+      break;
+    }
+    case 'Edit': {
+      const filePath = input.file_path as string | undefined;
+      if (filePath) {
+        return `Edit: ${filePath}`;
+      }
+      break;
+    }
+    case 'Task': {
+      const description = input.description as string | undefined;
+      if (description) {
+        return `Task: ${description}`;
+      }
+      break;
+    }
+    case 'Glob': {
+      const pattern = input.pattern as string | undefined;
+      if (pattern) {
+        return `Glob: ${pattern}`;
+      }
+      break;
+    }
+    case 'Grep': {
+      const pattern = input.pattern as string | undefined;
+      if (pattern) {
+        return `Grep: ${pattern}`;
+      }
+      break;
+    }
+  }
+
+  return `Using tool: ${toolName}`;
+};
+
 type ClaudeResult =
   | { success: true; output: string }
   | { success: false; errorMessage: string };
@@ -66,7 +136,8 @@ export const invokeClaude = async (
               if (block.type === 'text' && block.text) {
                 claudeLog.message(block.text);
               } else if (block.type === 'tool_use' && block.name) {
-                claudeLog.message(`Using tool: ${block.name}`);
+                const toolDetail = formatToolDetail(block.name, block.input);
+                claudeLog.message(toolDetail);
               }
             }
           } else if (event.type === 'result') {

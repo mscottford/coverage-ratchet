@@ -28,7 +28,7 @@ describe('generateSettings', () => {
       expect(editHook).toBeDefined();
     });
 
-    it('uses shell command with provided test file pattern', () => {
+    it('uses shell command with extracted suffix pattern', () => {
       const settings = generateSettings({
         testFilePattern: 'src/**/*.spec.tsx',
       });
@@ -37,7 +37,8 @@ describe('generateSettings', () => {
       );
 
       expect(editHook?.hooks[0].type).toBe('command');
-      expect(editHook?.hooks[0].command).toContain('src/**/*.spec.tsx');
+      // The command extracts the suffix pattern for bash matching
+      expect(editHook?.hooks[0].command).toContain('*.spec.tsx');
     });
   });
 
@@ -51,14 +52,15 @@ describe('generateSettings', () => {
       expect(writeHook).toBeDefined();
     });
 
-    it('uses shell command with provided test file pattern', () => {
+    it('uses shell command with extracted suffix pattern', () => {
       const settings = generateSettings({ testFilePattern: '**/*.test.js' });
       const writeHook = settings.hooks.PreToolUse.find(
         (h) => h.matcher === 'Write'
       );
 
       expect(writeHook?.hooks[0].type).toBe('command');
-      expect(writeHook?.hooks[0].command).toContain('**/*.test.js');
+      // The command extracts the suffix pattern for bash matching
+      expect(writeHook?.hooks[0].command).toContain('*.test.js');
     });
   });
 
@@ -104,7 +106,8 @@ describe('generateSettings', () => {
         (h) => h.matcher === 'Edit'
       );
 
-      expect(editHook?.hooks[0].command).toContain('src/**/*.{test,spec}.ts');
+      // The suffix pattern is extracted for bash matching
+      expect(editHook?.hooks[0].command).toContain('*.{test,spec}.ts');
     });
   });
 });
