@@ -30,6 +30,7 @@ const defaultOptions: LoopOptions = {
   coverageThreshold: 80,
   failureThreshold: 3,
   testFilePattern: '**/*.test.ts',
+  testTimeoutMinutes: 5,
 };
 
 describe('runImprovementLoop', () => {

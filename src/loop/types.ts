@@ -78,6 +78,8 @@ export interface LoopOptions {
   failureThreshold: number;
   /** Glob pattern for test files */
   testFilePattern: string;
+  /** Timeout for test script execution in minutes */
+  testTimeoutMinutes: number;
   /** Optional testing guidelines content */
   testingGuidelines?: string;
   /** Optional bootstrap script path */

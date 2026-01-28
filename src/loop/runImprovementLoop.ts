@@ -36,6 +36,7 @@ export const runImprovementLoop = async (
     testScriptPath: options.testScriptPath,
     workingDirectory: options.workingDirectory,
     coverageReportPath: options.coverageReportPath,
+    timeoutMs: options.testTimeoutMinutes * 60 * 1000,
   });
 
   if (!initialTestResult.success) {

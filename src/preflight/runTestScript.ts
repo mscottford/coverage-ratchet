@@ -9,18 +9,30 @@ interface RunTestScriptOptions {
   testScriptPath: string;
   coverageReportPath: string;
   workingDirectory: string;
+  /** Timeout in milliseconds. Test script will be killed if it exceeds this. */
+  timeoutMs?: number;
 }
 
 export const runTestScript = async (
   options: RunTestScriptOptions
 ): Promise<TestScriptResult> => {
-  const { testScriptPath, coverageReportPath, workingDirectory } = options;
+  const { testScriptPath, coverageReportPath, workingDirectory, timeoutMs } =
+    options;
 
   try {
     const result = await runProcess({
       command: testScriptPath,
       cwd: workingDirectory,
+      timeoutMs,
     });
+
+    if (result.timedOut) {
+      const timeoutMinutes = timeoutMs ? Math.round(timeoutMs / 60000) : 0;
+      return {
+        success: false,
+        errorMessage: `Test script timed out after ${timeoutMinutes} minute(s).`,
+      };
+    }
 
     if (result.signal) {
       return {

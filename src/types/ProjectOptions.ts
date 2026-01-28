@@ -69,6 +69,13 @@ export interface ProjectOptions {
   failureThreshold: number;
 
   /**
+   * Timeout for test script execution in minutes.
+   * If the test script takes longer than this, it will be killed and treated as a failure.
+   * @default 5
+   */
+  testTimeoutMinutes: number;
+
+  /**
    * Whether to create a pull request when the run is complete.
    * Requires the GitHub CLI (gh) to be installed and authenticated.
    */

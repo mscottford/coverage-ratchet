@@ -140,6 +140,7 @@ export const cliOptionsToProjectOptions = (
     branchName: options.branchName ?? 'coverage-ratchet',
     continueExisting: options.continue ?? true,
     failureThreshold: options.failureThreshold ?? 5,
+    testTimeoutMinutes: options.testTimeout ?? 5,
     createPullRequest: options.createPullRequest ?? true,
     logFilePath: options.logFile,
   };

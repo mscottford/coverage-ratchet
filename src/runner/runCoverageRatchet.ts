@@ -107,6 +107,7 @@ export const runCoverageRatchet = async (
     coverageThreshold: projectOptions.coverageThreshold,
     failureThreshold: projectOptions.failureThreshold,
     testFilePattern: projectOptions.testFilePattern,
+    testTimeoutMinutes: projectOptions.testTimeoutMinutes,
     testingGuidelines: projectOptions.testingGuidelinesPath
       ? undefined // TODO: Read file content
       : undefined,

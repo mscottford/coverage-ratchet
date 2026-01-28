@@ -14,6 +14,8 @@ export interface RunProcessOptions {
   env?: NodeJS.ProcessEnv;
   /** Input to write to stdin (if provided, stdin will be piped instead of inherited) */
   input?: string;
+  /** Timeout in milliseconds. Process will be killed if it exceeds this. */
+  timeoutMs?: number;
   onStdoutLine?: (line: string) => void;
   onStderrLine?: (line: string) => void;
 }
@@ -23,6 +25,8 @@ export interface RunProcessResult {
   signal: NodeJS.Signals | null;
   stdout: string;
   stderr: string;
+  /** Whether the process was killed due to timeout */
+  timedOut?: boolean;
 }
 
 export const runProcess = async (
@@ -34,6 +38,7 @@ export const runProcess = async (
     cwd,
     env,
     input,
+    timeoutMs,
     onStdoutLine,
     onStderrLine,
   } = options;
@@ -59,6 +64,18 @@ export const runProcess = async (
 
     const stdoutLines: string[] = [];
     const stderrLines: string[] = [];
+    let timedOut = false;
+    let timeoutId: NodeJS.Timeout | undefined;
+
+    // Set up timeout if specified
+    if (timeoutMs !== undefined && timeoutMs > 0) {
+      timeoutId = setTimeout(() => {
+        timedOut = true;
+        if (!childProcess.killed) {
+          childProcess.kill('SIGTERM');
+        }
+      }, timeoutMs);
+    }
 
     // stdout and stderr are always available since we set them to 'pipe'
     if (!childProcess.stdout || !childProcess.stderr) {
@@ -98,12 +115,18 @@ export const runProcess = async (
     process.on('SIGTERM', cleanup);
 
     childProcess.on('error', (error) => {
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
       process.off('SIGINT', cleanup);
       process.off('SIGTERM', cleanup);
       reject(error);
     });
 
     childProcess.on('exit', (code, signal) => {
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
       process.off('SIGINT', cleanup);
       process.off('SIGTERM', cleanup);
       stdoutReader.close();
@@ -114,6 +137,7 @@ export const runProcess = async (
         signal,
         stdout: stdoutLines.join('\n'),
         stderr: stderrLines.join('\n'),
+        timedOut,
       });
     });
   });

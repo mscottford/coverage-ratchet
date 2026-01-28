@@ -105,6 +105,7 @@ export const runIteration = async (
         testScriptPath: options.testScriptPath,
         workingDirectory: options.workingDirectory,
         coverageReportPath: options.coverageReportPath,
+        timeoutMs: options.testTimeoutMinutes * 60 * 1000,
       });
 
       log.error('Claude failed');
@@ -120,6 +121,7 @@ export const runIteration = async (
       testScriptPath: options.testScriptPath,
       workingDirectory: options.workingDirectory,
       coverageReportPath: options.coverageReportPath,
+      timeoutMs: options.testTimeoutMinutes * 60 * 1000,
     });
 
     if (!verifyTestResult.success) {
@@ -132,6 +134,7 @@ export const runIteration = async (
         testScriptPath: options.testScriptPath,
         workingDirectory: options.workingDirectory,
         coverageReportPath: options.coverageReportPath,
+        timeoutMs: options.testTimeoutMinutes * 60 * 1000,
       });
 
       log.error('Tests failed after changes');

@@ -17,6 +17,7 @@ export interface RunCommandOptions {
   branchName?: string;
   continue?: boolean;
   failureThreshold?: number;
+  testTimeout?: number;
   createPullRequest?: boolean;
   logFile?: string;
 }
@@ -71,6 +72,12 @@ export const configureRunCommand = (
       5
     )
     .option(
+      '--test-timeout <minutes>',
+      'Timeout for test script execution in minutes',
+      (value: string) => Number.parseInt(value, 10),
+      5
+    )
+    .option(
       '--no-create-pull-request',
       'Do not create a PR (PR creation enabled by default)'
     )
@@ -92,6 +99,7 @@ export const configureRunCommand = (
         branchName: opts.branchName,
         continue: opts.continue,
         failureThreshold: opts.failureThreshold,
+        testTimeout: opts.testTimeout,
         createPullRequest: opts.createPullRequest,
         logFile: opts.logFile,
       });

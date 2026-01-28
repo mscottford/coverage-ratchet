@@ -204,6 +204,7 @@ export const collectInteractiveInputs = async (): Promise<ProjectOptions> => {
     branchName,
     continueExisting,
     failureThreshold: Number.parseInt(failureThreshold, 10),
+    testTimeoutMinutes: 5,
     createPullRequest,
   };
 };
