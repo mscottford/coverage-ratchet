@@ -1,5 +1,11 @@
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
+import {
+  logCommand,
+  logCommandComplete,
+  logStderr,
+  logStdout,
+} from '~/logging/index.js';
 
 export interface RunProcessOptions {
   command: string;
@@ -21,6 +27,9 @@ export const runProcess = async (
   options: RunProcessOptions
 ): Promise<RunProcessResult> => {
   const { command, args = [], cwd, env, onStdoutLine, onStderrLine } = options;
+
+  // Log command to file if logging is enabled
+  logCommand(command, args);
 
   return new Promise((resolve, reject) => {
     const childProcess = spawn(command, args, {
@@ -44,11 +53,13 @@ export const runProcess = async (
 
     stdoutReader.on('line', (line) => {
       stdoutLines.push(line);
+      logStdout(line);
       onStdoutLine?.(line);
     });
 
     stderrReader.on('line', (line) => {
       stderrLines.push(line);
+      logStderr(line);
       onStderrLine?.(line);
     });
 
@@ -72,6 +83,7 @@ export const runProcess = async (
       process.off('SIGTERM', cleanup);
       stdoutReader.close();
       stderrReader.close();
+      logCommandComplete(code);
       resolve({
         exitCode: code,
         signal,

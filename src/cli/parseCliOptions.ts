@@ -19,6 +19,7 @@ export interface CliOptions {
   continue?: boolean;
   failureThreshold?: number;
   createPullRequest?: boolean;
+  logFile?: string;
 }
 
 export interface ParseResult {
@@ -86,6 +87,10 @@ export const parseCliOptions = (args: string[]): ParseResult => {
       '--no-create-pull-request',
       'Do not create a PR (PR creation enabled by default)'
     )
+    .option(
+      '--log-file <path>',
+      'Path to a log file for CLI output (useful for debugging)'
+    )
     .action((opts) => {
       commandInvoked = true;
       parsedOptions = {
@@ -102,6 +107,7 @@ export const parseCliOptions = (args: string[]): ParseResult => {
         continue: opts.continue,
         failureThreshold: opts.failureThreshold,
         createPullRequest: opts.createPullRequest,
+        logFile: opts.logFile,
       };
     });
 
@@ -184,5 +190,6 @@ export const cliOptionsToProjectOptions = (
     continueExisting: options.continue ?? true,
     failureThreshold: options.failureThreshold ?? 5,
     createPullRequest: options.createPullRequest ?? true,
+    logFilePath: options.logFile,
   };
 };

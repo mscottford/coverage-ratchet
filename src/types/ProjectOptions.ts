@@ -80,4 +80,11 @@ export interface ProjectOptions {
    * @example ["Read", "Write", "Edit", "Bash(npm test*)", "Bash(pnpm test*)"]
    */
   allowedTools?: string[];
+
+  /**
+   * Optional path to a log file for CLI output.
+   * When specified, output from CLI commands will be written to this file.
+   * Useful for debugging.
+   */
+  logFilePath?: string;
 }

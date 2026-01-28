@@ -1,4 +1,5 @@
 import { runProcess } from '~/process/runProcess.js';
+import { type TaskLogFactory, noopTaskLogFactory } from '~/types/index.js';
 
 type ClaudeResult =
   | { success: true; output: string }
@@ -13,6 +14,8 @@ interface InvokeClaudeOptions {
   allowedTools?: string[];
   /** Optional path to a settings file with hook configuration */
   settingsPath?: string;
+  /** Optional factory for creating a TaskLog to stream Claude's output */
+  createTaskLog?: TaskLogFactory;
 }
 
 /**
@@ -24,7 +27,16 @@ interface InvokeClaudeOptions {
 export const invokeClaude = async (
   options: InvokeClaudeOptions
 ): Promise<ClaudeResult> => {
-  const { prompt, workingDirectory, allowedTools, settingsPath } = options;
+  const {
+    prompt,
+    workingDirectory,
+    allowedTools,
+    settingsPath,
+    createTaskLog,
+  } = options;
+
+  const taskLogFactory = createTaskLog ?? noopTaskLogFactory;
+  const claudeLog = taskLogFactory({ title: 'Claude' });
 
   try {
     const args = ['--print', prompt];
@@ -41,9 +53,12 @@ export const invokeClaude = async (
       command: 'claude',
       args,
       cwd: workingDirectory,
+      onStdoutLine: (line) => claudeLog.message(line),
+      onStderrLine: (line) => claudeLog.message(line),
     });
 
     if (result.signal) {
+      claudeLog.error('Claude terminated');
       return {
         success: false,
         errorMessage: `Claude was terminated by signal ${result.signal}.`,
@@ -51,6 +66,7 @@ export const invokeClaude = async (
     }
 
     if (result.exitCode !== 0) {
+      claudeLog.error('Claude failed');
       const stderrMessage = result.stderr ? `: ${result.stderr}` : '';
       return {
         success: false,
@@ -58,12 +74,14 @@ export const invokeClaude = async (
       };
     }
 
+    claudeLog.success('Claude completed');
     return {
       success: true,
       output: result.stdout,
     };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
+    claudeLog.error('Claude failed');
     return {
       success: false,
       errorMessage: `Failed to invoke Claude: ${message}`,

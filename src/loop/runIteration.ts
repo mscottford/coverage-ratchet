@@ -14,7 +14,7 @@ import {
 } from '~/coverage/index.js';
 import { gitClean, gitCommit, gitGetChangedFiles } from '~/git/index.js';
 import { runTestScript } from '~/preflight/runTestScript.js';
-import { noopTaskLog } from '~/types/index.js';
+import { noopLogger, noopTaskLogFactory } from '~/types/index.js';
 import type { IterationOptions, IterationResult } from './types.js';
 
 /**
@@ -33,8 +33,14 @@ import type { IterationOptions, IterationResult } from './types.js';
 export const runIteration = async (
   iterationOptions: IterationOptions
 ): Promise<IterationResult> => {
-  const { loopOptions: options, previousCoverage, taskLog } = iterationOptions;
-  const log = taskLog ?? noopTaskLog;
+  const {
+    loopOptions: options,
+    previousCoverage,
+    logger,
+    createTaskLog,
+  } = iterationOptions;
+  const log = logger ?? noopLogger;
+  const taskLogFactory = createTaskLog ?? noopTaskLogFactory;
 
   try {
     log.message('Running tests...');
@@ -97,6 +103,7 @@ export const runIteration = async (
       workingDirectory: options.workingDirectory,
       allowedTools: options.allowedTools,
       settingsPath,
+      createTaskLog: taskLogFactory,
     });
 
     if (!claudeResult.success) {

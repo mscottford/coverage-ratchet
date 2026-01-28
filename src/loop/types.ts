@@ -60,7 +60,7 @@ export interface LoopResult {
   errorMessage?: string;
 }
 
-import type { TaskLog, TaskLogFactory } from '~/types/index.js';
+import type { Logger, TaskLogFactory } from '~/types/index.js';
 
 /**
  * Options for running the improvement loop.
@@ -84,8 +84,10 @@ export interface LoopOptions {
   bootstrapScriptPath?: string;
   /** Optional list of Claude tools to allow */
   allowedTools?: string[];
-  /** Factory for creating TaskLog instances for each iteration */
+  /** Factory for creating TaskLog instances (used for Claude streaming output) */
   createTaskLog?: TaskLogFactory;
+  /** Logger for plain progress messages */
+  logger?: Logger;
 }
 
 /**
@@ -98,6 +100,8 @@ export interface IterationOptions {
   previousCoverage: number;
   /** Current iteration number */
   iterationNumber: number;
-  /** TaskLog for this iteration's output */
-  taskLog?: TaskLog;
+  /** Logger for progress messages */
+  logger?: Logger;
+  /** Factory for creating TaskLog instances (used for Claude streaming output) */
+  createTaskLog?: TaskLogFactory;
 }

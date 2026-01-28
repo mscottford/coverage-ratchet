@@ -6,8 +6,10 @@ import { generatePrDescription, generateRunSummary } from '~/output/index.js';
 import { runPreflightChecks } from '~/preflight/runPreflightChecks.js';
 import { setupEnvironment } from '~/setup/setupEnvironment.js';
 import {
+  type Logger,
   type ProjectOptions,
   type TaskLogFactory,
+  noopLogger,
   noopTaskLogFactory,
 } from '~/types/index.js';
 
@@ -23,6 +25,8 @@ interface RunCoverageRatchetOptions {
   projectOptions: ProjectOptions;
   /** Factory for creating TaskLog instances for progress output */
   createTaskLog?: TaskLogFactory;
+  /** Logger for plain progress messages */
+  logger?: Logger;
 }
 
 /**
@@ -42,8 +46,9 @@ interface RunCoverageRatchetOptions {
 export const runCoverageRatchet = async (
   options: RunCoverageRatchetOptions
 ): Promise<RunResult> => {
-  const { projectOptions, createTaskLog } = options;
+  const { projectOptions, createTaskLog, logger } = options;
   const taskLogFactory = createTaskLog ?? noopTaskLogFactory;
+  const log = logger ?? noopLogger;
 
   // Phase 1: Preflight checks
   const preflightLog = taskLogFactory({
@@ -107,6 +112,7 @@ export const runCoverageRatchet = async (
       : undefined,
     allowedTools: projectOptions.allowedTools,
     createTaskLog: taskLogFactory,
+    logger: log,
   });
 
   let prUrl: string | undefined;

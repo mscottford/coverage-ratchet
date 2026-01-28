@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { parseLcovReport } from '~/coverage/index.js';
 import { runTestScript } from '~/preflight/runTestScript.js';
-import { noopTaskLogFactory } from '~/types/index.js';
+import { noopLogger, noopTaskLogFactory } from '~/types/index.js';
 import {
   createInitialContext,
   incrementIteration,
@@ -24,6 +24,7 @@ export const runImprovementLoop = async (
   options: LoopOptions
 ): Promise<LoopResult> => {
   const createTaskLog = options.createTaskLog ?? noopTaskLogFactory;
+  const logger = options.logger ?? noopLogger;
 
   // Get starting coverage
   const initialLog = createTaskLog({
@@ -70,16 +71,14 @@ export const runImprovementLoop = async (
   while (true) {
     context = incrementIteration(context);
 
-    const taskLog = createTaskLog({
-      title: `Iteration ${context.iteration}`,
-      retainLog: true,
-    });
+    logger.step(`Iteration ${context.iteration}`);
 
     const iterationResult = await runIteration({
       loopOptions: options,
       previousCoverage: context.currentCoverage,
       iterationNumber: context.iteration,
-      taskLog,
+      logger,
+      createTaskLog,
     });
 
     const { state, context: newContext } = processIterationResult(

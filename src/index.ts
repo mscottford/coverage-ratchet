@@ -2,6 +2,7 @@
 import { intro, log, outro, taskLog } from '@clack/prompts';
 import { parseCliOptions } from '~/cli/parseCliOptions';
 import { collectInputs } from '~/inputs';
+import { initFileLogger } from '~/logging/index.js';
 import { runCoverageRatchet } from '~/runner';
 import type { TaskLogFactory, TaskLogOptions } from '~/types/index.js';
 
@@ -61,10 +62,14 @@ const main = async (): Promise<void> => {
   // Collect inputs (interactive or from CLI options)
   const projectOptions = await collectInputs(parseResult.options);
 
+  // Initialize file logger if specified
+  initFileLogger(projectOptions.logFilePath);
+
   // Run the coverage improvement workflow
   const result = await runCoverageRatchet({
     projectOptions,
     createTaskLog: createClackTaskLogFactory(),
+    logger: log,
   });
 
   // Exit with appropriate code
