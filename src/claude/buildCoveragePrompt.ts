@@ -66,7 +66,9 @@ export const buildCoveragePrompt = (
   lines.push(
     '- **IMPORTANT: Stop after creating or updating a single test file.** Do not continue to other files.'
   );
-  lines.push('- Focus on the files and lines with the lowest coverage first');
+  lines.push(
+    '- Select a random file from those with low coverage (do not always pick the lowest)'
+  );
   lines.push(
     '- Write meaningful tests that actually exercise the uncovered code paths'
   );
@@ -90,7 +92,7 @@ export const buildCoveragePrompt = (
   lines.push('## Instructions');
   lines.push('');
   lines.push(
-    'Analyze the coverage report above and identify the file with the lowest coverage that would benefit most from additional tests. Write tests for that ONE file only, then stop. Do not proceed to other files - the system will run your tests and call you again if more coverage is needed.'
+    'Analyze the coverage report above and randomly select ONE file from those with low coverage. Do not always pick the file with the absolute lowest coverage - vary your selection among files that need improvement. Write tests for that ONE file only, then stop. Do not proceed to other files - the system will run your tests and call you again if more coverage is needed.'
   );
 
   return lines.join('\n');
