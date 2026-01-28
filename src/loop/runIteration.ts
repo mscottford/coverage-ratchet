@@ -71,6 +71,8 @@ export const runIteration = async (
     const prompt = buildCoveragePrompt({
       coverageSummary,
       testFilePattern: options.testFilePattern,
+      testScriptPath: options.testScriptPath,
+      bootstrapScriptPath: options.bootstrapScriptPath,
       testingGuidelines: options.testingGuidelines,
     });
 
