@@ -21,10 +21,10 @@ import type { IterationOptions, IterationResult } from './types.js';
  * Runs a single iteration of the coverage improvement loop.
  *
  * Each iteration:
- * 1. Runs tests to get current coverage
+ * 1. Reads existing coverage report (from previous test run)
  * 2. Checks if threshold is already met
  * 3. Invokes Claude to generate/improve tests
- * 4. Runs tests again to verify changes
+ * 4. Runs tests to verify changes
  * 5. Commits if coverage improved, or reverts if not
  *
  * @param options - Configuration for the iteration
@@ -43,21 +43,7 @@ export const runIteration = async (
   const taskLogFactory = createTaskLog ?? noopTaskLogFactory;
 
   try {
-    log.message('Running tests...');
-    const initialTestResult = await runTestScript({
-      testScriptPath: options.testScriptPath,
-      workingDirectory: options.workingDirectory,
-      coverageReportPath: options.coverageReportPath,
-    });
-
-    if (!initialTestResult.success) {
-      log.error('Initial test run failed');
-      return {
-        outcome: 'error',
-        errorMessage: `Initial test run failed: ${initialTestResult.errorMessage}`,
-      };
-    }
-
+    // Read existing coverage report (from initial test run or previous iteration)
     const lcovContent = await readFile(options.coverageReportPath, 'utf-8');
     const coverageReport = parseLcovReport(lcovContent);
     const thresholdCheck = isCoverageThresholdMet(

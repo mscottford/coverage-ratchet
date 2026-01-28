@@ -70,7 +70,7 @@ describe('runIteration', () => {
   });
 
   it('should return threshold_met if coverage already meets threshold', async () => {
-    mockRunTestScript.mockResolvedValue({ success: true });
+    // Read existing coverage report (from previous test run)
     mockReadFile.mockResolvedValue('SF:src/file.ts\nend_of_record\n');
     mockParseLcovReport.mockReturnValue({
       files: [],
@@ -91,19 +91,29 @@ describe('runIteration', () => {
     if (result.outcome === 'threshold_met') {
       expect(result.coverage).toBe(85);
     }
+    // No test run should happen when threshold is already met
+    expect(mockRunTestScript).not.toHaveBeenCalled();
   });
 
   it('should invoke Claude to generate tests when coverage below threshold', async () => {
-    const coverageReport = {
+    const initialReport = {
       files: [
         { filePath: 'src/file.ts', lines: [], linesFound: 10, linesHit: 5 },
       ],
       summary: { totalLines: 10, coveredLines: 5, lineCoveragePercent: 50 },
     };
+    const improvedReport = {
+      files: [],
+      summary: { totalLines: 10, coveredLines: 6, lineCoveragePercent: 60 },
+    };
 
-    mockRunTestScript.mockResolvedValue({ success: true });
-    mockReadFile.mockResolvedValue('lcov content');
-    mockParseLcovReport.mockReturnValue(coverageReport);
+    // Read existing coverage report, then improved report after tests
+    mockReadFile
+      .mockResolvedValueOnce('lcov content')
+      .mockResolvedValueOnce('new lcov content');
+    mockParseLcovReport
+      .mockReturnValueOnce(initialReport)
+      .mockReturnValueOnce(improvedReport);
     mockIsCoverageThresholdMet.mockReturnValue({
       thresholdMet: false,
       currentCoverage: 50,
@@ -115,17 +125,11 @@ describe('runIteration', () => {
       success: true,
       output: 'Test generated',
     });
+    // Only one test run - after Claude's changes
     mockRunTestScript.mockResolvedValue({ success: true });
     mockGitGetChangedFiles.mockResolvedValue(['src/file.test.ts']);
     mockGenerateCommitMessage.mockReturnValue('Add tests');
     mockGitCommit.mockResolvedValue({ success: true, commitHash: 'abc123' });
-
-    // Second coverage check after Claude's changes
-    mockReadFile.mockResolvedValue('new lcov content');
-    mockParseLcovReport.mockReturnValue({
-      files: [],
-      summary: { totalLines: 10, coveredLines: 6, lineCoveragePercent: 60 },
-    });
 
     await runIteration({
       loopOptions: defaultOptions,
@@ -135,6 +139,8 @@ describe('runIteration', () => {
 
     expect(mockBuildCoveragePrompt).toHaveBeenCalled();
     expect(mockInvokeClaude).toHaveBeenCalled();
+    // Only one test run should happen (after Claude changes)
+    expect(mockRunTestScript).toHaveBeenCalledTimes(1);
   });
 
   it('should return test_failure when tests fail after Claude changes', async () => {
@@ -143,8 +149,7 @@ describe('runIteration', () => {
       summary: { totalLines: 10, coveredLines: 5, lineCoveragePercent: 50 },
     };
 
-    // Initial test run succeeds
-    mockRunTestScript.mockResolvedValueOnce({ success: true });
+    // Read existing coverage report
     mockReadFile.mockResolvedValue('lcov content');
     mockParseLcovReport.mockReturnValue(coverageReport);
     mockIsCoverageThresholdMet.mockReturnValue({
@@ -160,7 +165,7 @@ describe('runIteration', () => {
     });
 
     // Test run after Claude changes fails
-    mockRunTestScript.mockResolvedValueOnce({
+    mockRunTestScript.mockResolvedValue({
       success: false,
       errorMessage: 'Tests failed',
     });
@@ -185,7 +190,7 @@ describe('runIteration', () => {
       summary: { totalLines: 10, coveredLines: 5, lineCoveragePercent: 50 },
     };
 
-    mockRunTestScript.mockResolvedValue({ success: true });
+    // Read existing coverage report
     mockReadFile.mockResolvedValue('lcov content');
     mockParseLcovReport.mockReturnValue(coverageReport);
     mockIsCoverageThresholdMet.mockReturnValue({
@@ -211,6 +216,8 @@ describe('runIteration', () => {
     if (result.outcome === 'claude_failure') {
       expect(result.errorMessage).toContain('Claude failed');
     }
+    // No test run should happen when Claude fails
+    expect(mockRunTestScript).not.toHaveBeenCalled();
   });
 
   it('should commit changes and return success when coverage improves', async () => {
@@ -223,7 +230,7 @@ describe('runIteration', () => {
       summary: { totalLines: 10, coveredLines: 6, lineCoveragePercent: 60 },
     };
 
-    mockRunTestScript.mockResolvedValue({ success: true });
+    // Read existing coverage report, then improved report after tests
     mockReadFile
       .mockResolvedValueOnce('initial lcov')
       .mockResolvedValueOnce('improved lcov');
@@ -241,6 +248,8 @@ describe('runIteration', () => {
       success: true,
       output: 'Test generated',
     });
+    // Only one test run - after Claude's changes
+    mockRunTestScript.mockResolvedValue({ success: true });
     mockGitGetChangedFiles.mockResolvedValue(['src/file.test.ts']);
     mockGenerateCommitMessage.mockReturnValue('Add tests to increase coverage');
     mockGitCommit.mockResolvedValue({ success: true, commitHash: 'def456' });
@@ -256,6 +265,8 @@ describe('runIteration', () => {
       expect(result.coverageAfter).toBe(60);
       expect(result.commitHash).toBe('def456');
     }
+    // Only one test run should happen
+    expect(mockRunTestScript).toHaveBeenCalledTimes(1);
   });
 
   it('should revert and return error if no coverage improvement', async () => {
@@ -264,7 +275,7 @@ describe('runIteration', () => {
       summary: { totalLines: 10, coveredLines: 5, lineCoveragePercent: 50 },
     };
 
-    mockRunTestScript.mockResolvedValue({ success: true });
+    // Read existing coverage report (same coverage before and after)
     mockReadFile.mockResolvedValue('lcov content');
     mockParseLcovReport.mockReturnValue(coverageReport);
     mockIsCoverageThresholdMet.mockReturnValue({
@@ -278,6 +289,8 @@ describe('runIteration', () => {
       success: true,
       output: 'Test generated',
     });
+    // Test run succeeds but coverage doesn't improve
+    mockRunTestScript.mockResolvedValue({ success: true });
     mockGitClean.mockResolvedValue({ success: true });
 
     const result = await runIteration({

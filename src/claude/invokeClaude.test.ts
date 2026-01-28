@@ -16,7 +16,7 @@ describe('invokeClaude', () => {
     vi.restoreAllMocks();
   });
 
-  it('should invoke claude with the prompt', async () => {
+  it('should invoke claude with the prompt via stdin', async () => {
     mockRunProcess.mockResolvedValue({
       exitCode: 0,
       signal: null,
@@ -33,8 +33,14 @@ describe('invokeClaude', () => {
     expect(mockRunProcess).toHaveBeenCalledWith(
       expect.objectContaining({
         command: 'claude',
-        args: expect.arrayContaining(['--print', 'Write a test']),
+        args: expect.arrayContaining([
+          '--print',
+          '--verbose',
+          '--output-format',
+          'stream-json',
+        ]),
         cwd: '/path/to/project',
+        input: 'Write a test',
       })
     );
   });

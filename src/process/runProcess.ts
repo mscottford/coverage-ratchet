@@ -12,6 +12,8 @@ export interface RunProcessOptions {
   args?: string[];
   cwd?: string;
   env?: NodeJS.ProcessEnv;
+  /** Input to write to stdin (if provided, stdin will be piped instead of inherited) */
+  input?: string;
   onStdoutLine?: (line: string) => void;
   onStderrLine?: (line: string) => void;
 }
@@ -26,20 +28,43 @@ export interface RunProcessResult {
 export const runProcess = async (
   options: RunProcessOptions
 ): Promise<RunProcessResult> => {
-  const { command, args = [], cwd, env, onStdoutLine, onStderrLine } = options;
+  const {
+    command,
+    args = [],
+    cwd,
+    env,
+    input,
+    onStdoutLine,
+    onStderrLine,
+  } = options;
 
   // Log command to file if logging is enabled
   logCommand(command, args);
 
   return new Promise((resolve, reject) => {
+    // Use 'pipe' for stdin if input is provided, otherwise inherit
+    const stdinOption = input !== undefined ? 'pipe' : 'inherit';
+
     const childProcess = spawn(command, args, {
       cwd,
       env: env ?? process.env,
-      stdio: ['inherit', 'pipe', 'pipe'],
+      stdio: [stdinOption, 'pipe', 'pipe'],
     });
+
+    // Write input to stdin if provided
+    if (input !== undefined && childProcess.stdin) {
+      childProcess.stdin.write(input);
+      childProcess.stdin.end();
+    }
 
     const stdoutLines: string[] = [];
     const stderrLines: string[] = [];
+
+    // stdout and stderr are always available since we set them to 'pipe'
+    if (!childProcess.stdout || !childProcess.stderr) {
+      reject(new Error('stdout or stderr is not available'));
+      return;
+    }
 
     const stdoutReader = createInterface({
       input: childProcess.stdout,

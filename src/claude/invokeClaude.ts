@@ -39,7 +39,7 @@ export const invokeClaude = async (
   const claudeLog = taskLogFactory({ title: 'Claude' });
 
   try {
-    const args = ['--print', prompt];
+    const args = ['--print', '--verbose', '--output-format', 'stream-json'];
 
     if (allowedTools && allowedTools.length > 0) {
       args.push('--allowedTools', allowedTools.join(','));
@@ -49,11 +49,37 @@ export const invokeClaude = async (
       args.push('--settings', settingsPath);
     }
 
+    // Capture the final result from streaming output
+    let finalResult: string | undefined;
+
     const result = await runProcess({
       command: 'claude',
       args,
       cwd: workingDirectory,
-      onStdoutLine: (line) => claudeLog.message(line),
+      input: prompt,
+      onStdoutLine: (line) => {
+        // Parse streaming JSON and extract content to display
+        try {
+          const event = JSON.parse(line);
+          if (event.type === 'assistant' && event.message?.content) {
+            for (const block of event.message.content) {
+              if (block.type === 'text' && block.text) {
+                claudeLog.message(block.text);
+              } else if (block.type === 'tool_use' && block.name) {
+                claudeLog.message(`Using tool: ${block.name}`);
+              }
+            }
+          } else if (event.type === 'result') {
+            // Capture the final result
+            finalResult = event.result ?? '';
+          }
+        } catch {
+          // Not JSON or parse error - display raw line
+          if (line.trim()) {
+            claudeLog.message(line);
+          }
+        }
+      },
       onStderrLine: (line) => claudeLog.message(line),
     });
 
@@ -77,7 +103,7 @@ export const invokeClaude = async (
     claudeLog.success('Claude completed');
     return {
       success: true,
-      output: result.stdout,
+      output: finalResult ?? result.stdout,
     };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
