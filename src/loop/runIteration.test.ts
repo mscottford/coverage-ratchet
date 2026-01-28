@@ -57,6 +57,8 @@ const defaultOptions: LoopOptions = {
   failureThreshold: 3,
   testFilePattern: '**/*.test.ts',
   testTimeoutMinutes: 5,
+  commitAuthorName: 'Coverage Ratchet',
+  commitAuthorEmail: 'coverage-ratchet@jupiterone.com',
 };
 
 describe('runIteration', () => {

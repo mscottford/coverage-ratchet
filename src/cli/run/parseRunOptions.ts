@@ -142,6 +142,9 @@ export const cliOptionsToProjectOptions = (
     failureThreshold: options.failureThreshold ?? 5,
     testTimeoutMinutes: options.testTimeout ?? 5,
     createPullRequest: options.createPullRequest ?? true,
+    commitAuthorName: options.commitAuthorName ?? 'Coverage Ratchet',
+    commitAuthorEmail:
+      options.commitAuthorEmail ?? 'coverage-ratchet@jupiterone.com',
     logFilePath: options.logFile,
   };
 };

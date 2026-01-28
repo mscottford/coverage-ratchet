@@ -174,6 +174,8 @@ export const runIteration = async (
     const commitResult = await gitCommit({
       repoPath: options.workingDirectory,
       message: commitMessage,
+      authorName: options.commitAuthorName,
+      authorEmail: options.commitAuthorEmail,
     });
 
     if (!commitResult.success) {

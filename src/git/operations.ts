@@ -12,6 +12,8 @@ export type CommitResult =
 interface GitCommitOptions {
   repoPath: string;
   message: string;
+  authorName?: string;
+  authorEmail?: string;
 }
 
 /**
@@ -62,7 +64,7 @@ export const gitClean = async (repoPath: string): Promise<CleanResult> => {
 export const gitCommit = async (
   options: GitCommitOptions
 ): Promise<CommitResult> => {
-  const { repoPath, message } = options;
+  const { repoPath, message, authorName, authorEmail } = options;
 
   // Stage all changes
   const addResult = await runProcess({
@@ -78,10 +80,17 @@ export const gitCommit = async (
     };
   }
 
+  // Build commit args
+  const commitArgs = ['commit', '--no-gpg-sign'];
+  if (authorName && authorEmail) {
+    commitArgs.push('--author', `${authorName} <${authorEmail}>`);
+  }
+  commitArgs.push('-m', message);
+
   // Create commit (--no-gpg-sign to avoid requiring GPG key on target machine)
   const commitResult = await runProcess({
     command: 'git',
-    args: ['commit', '--no-gpg-sign', '-m', message],
+    args: commitArgs,
     cwd: repoPath,
   });
 

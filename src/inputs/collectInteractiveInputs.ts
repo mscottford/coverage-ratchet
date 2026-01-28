@@ -206,5 +206,7 @@ export const collectInteractiveInputs = async (): Promise<ProjectOptions> => {
     failureThreshold: Number.parseInt(failureThreshold, 10),
     testTimeoutMinutes: 5,
     createPullRequest,
+    commitAuthorName: 'Coverage Ratchet',
+    commitAuthorEmail: 'coverage-ratchet@jupiterone.com',
   };
 };

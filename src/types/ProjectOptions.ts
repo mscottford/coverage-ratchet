@@ -82,6 +82,18 @@ export interface ProjectOptions {
   createPullRequest: boolean;
 
   /**
+   * Name to use as the commit author.
+   * @default "Coverage Ratchet"
+   */
+  commitAuthorName: string;
+
+  /**
+   * Email to use as the commit author.
+   * @default "coverage-ratchet@jupiterone.com"
+   */
+  commitAuthorEmail: string;
+
+  /**
    * Optional list of Claude tools to allow during test generation.
    * If not specified, a sensible default set of tools will be used.
    * @example ["Read", "Write", "Edit", "Bash(npm test*)", "Bash(pnpm test*)"]

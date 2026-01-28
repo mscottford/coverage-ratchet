@@ -19,6 +19,8 @@ export interface RunCommandOptions {
   failureThreshold?: number;
   testTimeout?: number;
   createPullRequest?: boolean;
+  commitAuthorName?: string;
+  commitAuthorEmail?: string;
   logFile?: string;
 }
 
@@ -82,6 +84,16 @@ export const configureRunCommand = (
       'Do not create a PR (PR creation enabled by default)'
     )
     .option(
+      '--commit-author-name <name>',
+      'Name to use as the commit author',
+      'Coverage Ratchet'
+    )
+    .option(
+      '--commit-author-email <email>',
+      'Email to use as the commit author',
+      'coverage-ratchet@jupiterone.com'
+    )
+    .option(
       '--log-file <path>',
       'Path to a log file for CLI output (useful for debugging)'
     )
@@ -101,6 +113,8 @@ export const configureRunCommand = (
         failureThreshold: opts.failureThreshold,
         testTimeout: opts.testTimeout,
         createPullRequest: opts.createPullRequest,
+        commitAuthorName: opts.commitAuthorName,
+        commitAuthorEmail: opts.commitAuthorEmail,
         logFile: opts.logFile,
       });
     });
