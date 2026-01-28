@@ -63,12 +63,12 @@ export const buildCoveragePrompt = (
   );
   lines.push('- Do NOT modify any source code files, only test files');
   lines.push('- Do NOT run the test or bootstrap scripts yourself');
+  lines.push(
+    '- **IMPORTANT: Stop after creating or updating a single test file.** Do not continue to other files.'
+  );
   lines.push('- Focus on the files and lines with the lowest coverage first');
   lines.push(
     '- Write meaningful tests that actually exercise the uncovered code paths'
-  );
-  lines.push(
-    '- After writing tests, commit your changes with a descriptive message'
   );
   lines.push('');
 
@@ -90,7 +90,7 @@ export const buildCoveragePrompt = (
   lines.push('## Instructions');
   lines.push('');
   lines.push(
-    'Analyze the coverage report above and write tests to improve coverage for the files with the lowest coverage. Start with the most impactful changes that will increase the overall coverage percentage.'
+    'Analyze the coverage report above and identify the file with the lowest coverage that would benefit most from additional tests. Write tests for that ONE file only, then stop. Do not proceed to other files - the system will run your tests and call you again if more coverage is needed.'
   );
 
   return lines.join('\n');

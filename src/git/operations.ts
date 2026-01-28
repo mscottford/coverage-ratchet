@@ -78,10 +78,10 @@ export const gitCommit = async (
     };
   }
 
-  // Create commit
+  // Create commit (--no-gpg-sign to avoid requiring GPG key on target machine)
   const commitResult = await runProcess({
     command: 'git',
-    args: ['commit', '-m', message],
+    args: ['commit', '--no-gpg-sign', '-m', message],
     cwd: repoPath,
   });
 

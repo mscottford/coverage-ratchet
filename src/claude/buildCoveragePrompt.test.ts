@@ -63,10 +63,11 @@ describe.concurrent('buildCoveragePrompt', () => {
     expect(prompt).toContain('test');
   });
 
-  it('should include instruction to commit changes', () => {
+  it('should include instruction to stop after single file', () => {
     const prompt = buildCoveragePrompt(defaultOptions);
 
-    expect(prompt.toLowerCase()).toContain('commit');
+    expect(prompt.toLowerCase()).toContain('single test file');
+    expect(prompt.toLowerCase()).toContain('stop');
   });
 
   describe('test execution section', () => {

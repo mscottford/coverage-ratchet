@@ -99,7 +99,7 @@ describe('gitCommit', () => {
     expect(mockRunProcess).toHaveBeenCalledWith(
       expect.objectContaining({
         command: 'git',
-        args: ['commit', '-m', 'Add tests'],
+        args: ['commit', '--no-gpg-sign', '-m', 'Add tests'],
       })
     );
   });
