@@ -1,41 +1,25 @@
 import { Command } from 'commander';
 import type { ProjectOptions } from '~/types';
-
-/**
- * Options parsed from CLI arguments.
- * All fields are optional since they may come from interactive prompts instead.
- */
-export interface CliOptions {
-  interactive?: boolean;
-  project?: string;
-  testScript?: string;
-  coverageReport?: string;
-  bootstrapScript?: string;
-  coverageThreshold?: number;
-  testingGuidelines?: string;
-  testfilePattern?: string;
-  worktree?: boolean;
-  branchName?: string;
-  continue?: boolean;
-  failureThreshold?: number;
-  createPullRequest?: boolean;
-  logFile?: string;
-}
+import { matchPattern } from '../internal/match-pattern/index.js';
+import {
+  type RunCommandOptions,
+  configureRunCommand,
+} from './configureRunCommand.js';
 
 export interface ParseResult {
   /** Whether a command was invoked (vs help/version shown) */
   commandInvoked: boolean;
   /** The parsed options if a command was invoked */
-  options: CliOptions;
+  options: RunCommandOptions;
 }
 
 /**
- * Parses command line arguments and returns CLI options.
+ * Parses command line arguments and returns run command options.
  * Returns commandInvoked: false if help/version was shown or no command given.
  */
-export const parseCliOptions = (args: string[]): ParseResult => {
+export const parseRunOptions = (args: string[]): ParseResult => {
   const program = new Command();
-  let parsedOptions: CliOptions = {};
+  let parsedOptions: RunCommandOptions = {};
   let commandInvoked = false;
 
   program
@@ -44,71 +28,29 @@ export const parseCliOptions = (args: string[]): ParseResult => {
     .version('1.0.0')
     .exitOverride();
 
-  program
-    .command('run')
+  configureRunCommand(program, (opts) => {
+    commandInvoked = true;
+    parsedOptions = opts;
+  });
+
+  // Internal commands - utilities invoked by coverage-ratchet, not for direct use
+  const internalCommand = program
+    .command('internal')
     .description(
-      'Run a code coverage improvement loop until a specified coverage threshold is met'
+      'Internal utilities used by coverage-ratchet. These are invoked automatically and are not intended for direct use.'
+    );
+
+  internalCommand
+    .command('match-pattern')
+    .description(
+      'Check if a file path matches a glob pattern. Exits 0 if match, 2 if no match.'
     )
-    .option('--no-interactive', 'Run in non-interactive mode')
-    .option('--project <path>', 'Path to the project directory', process.cwd())
-    .option('--test-script <path>', 'Path to the test script')
-    .option('--coverage-report <path>', 'Path to the LCOV coverage report')
-    .option(
-      '--bootstrap-script <path>',
-      'Path to the bootstrap script (optional)'
-    )
-    .option(
-      '--coverage-threshold <percentage>',
-      'Target coverage percentage (0-100)',
-      Number.parseFloat
-    )
-    .option(
-      '--testing-guidelines <path>',
-      'Path to testing guidelines file (optional)'
-    )
-    .option('--testfile-pattern <pattern>', 'Glob pattern for test files')
-    .option(
-      '--no-worktree',
-      'Do not use a Git worktree (worktree enabled by default)'
-    )
-    .option(
-      '--branch-name <name>',
-      'Branch name for coverage improvements',
-      'coverage-ratchet'
-    )
-    .option('--no-continue', 'Start fresh instead of continuing previous run')
-    .option(
-      '--failure-threshold <number>',
-      'Number of consecutive failures before stopping',
-      (value: string) => Number.parseInt(value, 10),
-      5
-    )
-    .option(
-      '--no-create-pull-request',
-      'Do not create a PR (PR creation enabled by default)'
-    )
-    .option(
-      '--log-file <path>',
-      'Path to a log file for CLI output (useful for debugging)'
-    )
-    .action((opts) => {
-      commandInvoked = true;
-      parsedOptions = {
-        interactive: opts.interactive,
-        project: opts.project,
-        testScript: opts.testScript,
-        coverageReport: opts.coverageReport,
-        bootstrapScript: opts.bootstrapScript,
-        coverageThreshold: opts.coverageThreshold,
-        testingGuidelines: opts.testingGuidelines,
-        testfilePattern: opts.testfilePattern,
-        worktree: opts.worktree,
-        branchName: opts.branchName,
-        continue: opts.continue,
-        failureThreshold: opts.failureThreshold,
-        createPullRequest: opts.createPullRequest,
-        logFile: opts.logFile,
-      };
+    .argument('<file-path>', 'The file path to check')
+    .argument('<pattern>', 'The glob pattern to match against')
+    .action((filePath: string, pattern: string) => {
+      // Execute match-pattern directly and exit - no need to return to main
+      const result = matchPattern({ filePath, pattern });
+      process.exit(result.exitCode);
     });
 
   try {
@@ -140,7 +82,9 @@ export const parseCliOptions = (args: string[]): ParseResult => {
  * Validates that all required options are provided for non-interactive mode.
  * Returns an array of missing option names, or empty array if all are provided.
  */
-export const validateRequiredOptions = (options: CliOptions): string[] => {
+export const validateRequiredOptions = (
+  options: RunCommandOptions
+): string[] => {
   const missing: string[] = [];
 
   if (!options.project) {
@@ -164,7 +108,7 @@ export const validateRequiredOptions = (options: CliOptions): string[] => {
  * Should only be called after validateRequiredOptions returns empty array.
  */
 export const cliOptionsToProjectOptions = (
-  options: CliOptions
+  options: RunCommandOptions
 ): ProjectOptions => {
   if (
     !options.project ||

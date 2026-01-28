@@ -1,5 +1,9 @@
 export { checkClaudeCli, type ClaudeCliCheckResult } from './checkClaudeCli.js';
 export {
+  checkCoverageRatchetCli,
+  type CoverageRatchetCliCheckResult,
+} from './checkCoverageRatchetCli.js';
+export {
   checkGhAuth,
   checkGhCli,
   type GhAuthCheckResult,

@@ -1,4 +1,4 @@
-import type { CliOptions } from '~/cli/parseCliOptions';
+import type { RunCommandOptions } from '~/cli/run/index.js';
 import type { ProjectOptions } from '~/types';
 import { collectCliInputs } from './collectCliInputs.js';
 import { collectInteractiveInputs } from './collectInteractiveInputs.js';
@@ -12,7 +12,7 @@ export { collectInteractiveInputs } from './collectInteractiveInputs.js';
  * otherwise collects from CLI arguments.
  */
 export const collectInputs = async (
-  options: CliOptions
+  options: RunCommandOptions
 ): Promise<ProjectOptions> => {
   if (options.interactive !== false) {
     return collectInteractiveInputs();

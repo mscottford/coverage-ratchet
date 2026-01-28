@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { intro, log, outro, taskLog } from '@clack/prompts';
-import { parseCliOptions } from '~/cli/parseCliOptions';
+import { parseRunOptions } from '~/cli/run/index.js';
 import { collectInputs } from '~/inputs';
 import { initFileLogger } from '~/logging/index.js';
 import { runCoverageRatchet } from '~/runner';
@@ -47,7 +47,7 @@ process.on('SIGTERM', () => handleShutdown('SIGTERM'));
  * Main entry point for coverage-ratchet CLI
  */
 const main = async (): Promise<void> => {
-  const parseResult = parseCliOptions(process.argv.slice(2));
+  const parseResult = parseRunOptions(process.argv.slice(2));
 
   // If no command was invoked (help/version shown, or no args), exit cleanly
   if (!parseResult.commandInvoked) {

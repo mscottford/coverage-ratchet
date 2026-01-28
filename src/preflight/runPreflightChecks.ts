@@ -1,6 +1,10 @@
 import { type TaskLog, noopTaskLog } from '~/types/index.js';
 import { type ClaudeCliCheckResult, checkClaudeCli } from './checkClaudeCli';
 import {
+  type CoverageRatchetCliCheckResult,
+  checkCoverageRatchetCli,
+} from './checkCoverageRatchetCli';
+import {
   type GhAuthCheckResult,
   type GhCliCheckResult,
   checkGhAuth,
@@ -21,6 +25,7 @@ export interface PreflightCheckOptions {
 
 export interface PreflightCheckResults {
   claudeCli: ClaudeCliCheckResult;
+  coverageRatchetCli: CoverageRatchetCliCheckResult;
   gitCli: GitCliCheckResult;
   gitState: GitStateCheckResult;
   ghCli?: GhCliCheckResult;
@@ -51,6 +56,15 @@ export const runPreflightChecks = async (
   } else {
     log.message('✗ Claude CLI not available');
     errors.push(claudeCliResult.errorMessage);
+  }
+
+  log.message('Checking coverage-ratchet CLI...');
+  const coverageRatchetCliResult = await checkCoverageRatchetCli();
+  if (coverageRatchetCliResult.success) {
+    log.message('✓ coverage-ratchet CLI available');
+  } else {
+    log.message('✗ coverage-ratchet CLI not available');
+    errors.push(coverageRatchetCliResult.errorMessage);
   }
 
   log.message('Checking Git CLI...');
@@ -105,6 +119,7 @@ export const runPreflightChecks = async (
     errors,
     checkResults: {
       claudeCli: claudeCliResult,
+      coverageRatchetCli: coverageRatchetCliResult,
       gitCli: gitCliResult,
       gitState: gitStateResult,
       ghCli: ghCliResult,

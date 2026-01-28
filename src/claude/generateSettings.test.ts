@@ -28,7 +28,7 @@ describe('generateSettings', () => {
       expect(editHook).toBeDefined();
     });
 
-    it('uses shell command with extracted suffix pattern', () => {
+    it('uses coverage-ratchet internal match-pattern subcommand', () => {
       const settings = generateSettings({
         testFilePattern: 'src/**/*.spec.tsx',
       });
@@ -37,8 +37,10 @@ describe('generateSettings', () => {
       );
 
       expect(editHook?.hooks[0].type).toBe('command');
-      // The command extracts the suffix pattern for bash matching
-      expect(editHook?.hooks[0].command).toContain('*.spec.tsx');
+      expect(editHook?.hooks[0].command).toContain(
+        'coverage-ratchet internal match-pattern'
+      );
+      expect(editHook?.hooks[0].command).toContain('src/**/*.spec.tsx');
     });
   });
 
@@ -52,31 +54,21 @@ describe('generateSettings', () => {
       expect(writeHook).toBeDefined();
     });
 
-    it('uses shell command with extracted suffix pattern', () => {
+    it('uses coverage-ratchet internal match-pattern subcommand', () => {
       const settings = generateSettings({ testFilePattern: '**/*.test.js' });
       const writeHook = settings.hooks.PreToolUse.find(
         (h) => h.matcher === 'Write'
       );
 
       expect(writeHook?.hooks[0].type).toBe('command');
-      // The command extracts the suffix pattern for bash matching
-      expect(writeHook?.hooks[0].command).toContain('*.test.js');
+      expect(writeHook?.hooks[0].command).toContain(
+        'coverage-ratchet internal match-pattern'
+      );
+      expect(writeHook?.hooks[0].command).toContain('**/*.test.js');
     });
   });
 
   describe('hook command behavior', () => {
-    it('hook command exits 0 when file matches pattern', () => {
-      const settings = generateSettings({ testFilePattern: '**/*.test.ts' });
-      const editHook = settings.hooks.PreToolUse.find(
-        (h) => h.matcher === 'Edit'
-      );
-
-      // The command should use a pattern matching approach
-      // that returns exit 0 for matches (allow) and exit 2 for non-matches (block)
-      expect(editHook?.hooks[0].command).toContain('exit 0');
-      expect(editHook?.hooks[0].command).toContain('exit 2');
-    });
-
     it('hook command uses file_path from tool input', () => {
       const settings = generateSettings({ testFilePattern: '**/*.test.ts' });
       const editHook = settings.hooks.PreToolUse.find(
@@ -86,6 +78,15 @@ describe('generateSettings', () => {
       expect(editHook?.hooks[0].command).toContain(
         '$CLAUDE_TOOL_INPUT_FILE_PATH'
       );
+    });
+
+    it('hook command includes the full pattern', () => {
+      const settings = generateSettings({ testFilePattern: '**/*.test.ts' });
+      const editHook = settings.hooks.PreToolUse.find(
+        (h) => h.matcher === 'Edit'
+      );
+
+      expect(editHook?.hooks[0].command).toContain('**/*.test.ts');
     });
   });
 
@@ -97,8 +98,8 @@ describe('generateSettings', () => {
     });
   });
 
-  describe('pattern escaping', () => {
-    it('handles patterns with special characters', () => {
+  describe('pattern handling', () => {
+    it('preserves patterns with brace expansion', () => {
       const settings = generateSettings({
         testFilePattern: 'src/**/*.{test,spec}.ts',
       });
@@ -106,8 +107,19 @@ describe('generateSettings', () => {
         (h) => h.matcher === 'Edit'
       );
 
-      // The suffix pattern is extracted for bash matching
-      expect(editHook?.hooks[0].command).toContain('*.{test,spec}.ts');
+      // The full pattern is passed to match-pattern subcommand
+      expect(editHook?.hooks[0].command).toContain('src/**/*.{test,spec}.ts');
+    });
+
+    it('preserves directory-specific patterns', () => {
+      const settings = generateSettings({
+        testFilePattern: 'tests/**/*.test.ts',
+      });
+      const editHook = settings.hooks.PreToolUse.find(
+        (h) => h.matcher === 'Edit'
+      );
+
+      expect(editHook?.hooks[0].command).toContain('tests/**/*.test.ts');
     });
   });
 });

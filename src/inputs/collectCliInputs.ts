@@ -1,9 +1,9 @@
 import { log } from '@clack/prompts';
 import {
-  type CliOptions,
+  type RunCommandOptions,
   cliOptionsToProjectOptions,
   validateRequiredOptions,
-} from '~/cli/parseCliOptions';
+} from '~/cli/run/index.js';
 import type { ProjectOptions } from '~/types';
 
 /**
@@ -11,7 +11,9 @@ import type { ProjectOptions } from '~/types';
  * Validates that all required options are present and exits with helpful
  * error messages if any are missing.
  */
-export const collectCliInputs = (options: CliOptions): ProjectOptions => {
+export const collectCliInputs = (
+  options: RunCommandOptions
+): ProjectOptions => {
   const missingOptions = validateRequiredOptions(options);
 
   if (missingOptions.length > 0) {
