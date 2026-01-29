@@ -67,6 +67,10 @@ You can also provide extra testing guidelines to help `claude` write better test
 
 If you want to see more detailed logs of what `coverage-ratchet` is doing, you can pass the `--log-file` option with a path to a log file. This can be helpful for debugging issues or understanding the tool's behavior. It displays the raw results of every CLI command that `coverage-ratchet` runs directly, including the `json` formatted output from the `claude` CLI.
 
+## Roadmap
+
+Plans for future releases are documented in the [Roadmap](docs/roadmap.md) file.
+
 ## Command Line Interface (CLI)
 
 ### `run` command
