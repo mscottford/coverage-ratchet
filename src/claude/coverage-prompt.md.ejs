@@ -19,12 +19,6 @@ If you need to set up the environment first, run: `<%= bootstrapScriptPath %>`
 - Write meaningful tests that actually exercise the uncovered code paths
 - After writing tests, run the test script to verify they pass. If tests fail, fix them before stopping.
 
-<% if (testingGuidelines) { -%>
-## Testing Guidelines
-
-<%= testingGuidelines %>
-
-<% } -%>
 ## Current Coverage Status
 
 <%= coverageSummary %>
@@ -32,3 +26,12 @@ If you need to set up the environment first, run: `<%= bootstrapScriptPath %>`
 ## Instructions
 
 Analyze the coverage report above and randomly select ONE file from those with low coverage. Do not always pick the file with the absolute lowest coverage - vary your selection among files that need improvement. Write tests for that ONE file only, then stop. Do not proceed to other files - the system will run your tests and call you again if more coverage is needed.
+<% if (testingGuidelines) { -%>
+
+---
+
+# Testing Guidelines
+
+<%= testingGuidelines %>
+
+<% } -%>
