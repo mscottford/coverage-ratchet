@@ -2,6 +2,71 @@
 
 A tool to help you incrementally increase your project's code coverage using Claude Code.
 
+## Getting Started
+
+Ready to use `coverage-ratchet` to create some tests? Follow these steps to get started:
+
+### 1. Install the CLI
+
+Make sure you have Node.js installed, then run:
+   
+```bash
+ npm install -g @jupiterone/coverage-ratchet
+ ```
+
+### 2. Prepare Your Project
+
+You need to create two scripts that `coverage-ratchet` will use:
+* a **test script** that runs your project's tests and generates a coverage report
+* an optional **bootstrap script** that sets up your project environment before running tests (e.g installing dependencies)
+
+#### 2.1 Test Script
+
+Your test script should be a shell script that runs your tests and generates a coverage report in LCOV format. The script should:
+  * return a zero exit code on test run success and a non-zero exit code on failure
+  * ensure that coverage data is generated and available in LCOV format at a known location (e.g. `coverage/lcov.info`)
+  * generate minimal output to STDOUT - the more information that you include, the more difficult it will be for Claude to parse the results, but if you don't provide anything at all, then Claude can get confused as well. As a general guide, include the following information:
+    * Report whether the tests passed or failed
+    * Report the overall coverage percentage
+    * Report the location of the generated coverage report
+  * be marked as executable (e.g. `chmod +x test.sh`)
+  * be checked into your project's repository - `coverage-ratchet` will occasionally run a `git clean -fxd` command in your project directory, which will remove any untracked files
+
+#### 2.2 Bootstrap Script (Optional)
+
+While the bootstrap script is technically optional, it is highly recommended that you provide one. The bootstrap script should be a shell script that sets up your project environment before running tests. This may include tasks such as installing dependencies or setting environment variables.
+
+The bootstrap script should:
+  * prepare the project to run the "test script" above
+  * return a zero exit code on success and a non-zero exit code on failure
+  * be marked as executable (e.g. `chmod +x bootstrap.sh`)
+  * be checked into your project's repository - `coverage-ratchet` will occasionally run a `git clean -fxd` command in your project directory, which will remove any untracked files
+  * stop any processes that might have been orphaned by a previous run of the "test script" (e.g. development servers or docker containers)
+
+### 3. Run Coverage Ratchet
+
+You can now run `coverage-ratchet` using the `run` command. You can provide options via command line arguments or run in interactive mode to be prompted for inputs.
+
+### 4. Sit Back and Relax
+
+`coverage-ratchet` will take care of the rest, incrementally improving your project's code coverage until the specified threshold is met. It generates meaningful output so that you can track its progress and observe the work that `claude` is doing on your behalf. 
+
+## Troubleshooting and Tips
+
+Sometimes `coverage-ratchet` might run into issues or you might want to customize its behavior. Here are some tips to help you troubleshoot and optimize your experience:
+
+### Additional Tools
+
+Sometimes you might notice where `claude` is frequently getting stuck, such as having trouble running a command or your behalf. This might be an indication that you need to add another tool to the allowed tools list with the `--additional-allowed-tools` option. The default allowed tools list can be reviewed by [examining](src/claude/defaultAllowedTools.ts) the `defaultAllowedTools.ts` file in this repository. 
+
+### Testing Guidelines
+
+You can also provide extra testing guidelines to help `claude` write better tests using the `--testing-guidelines` option. You can review the instructions that are given to `claude` by [inspecting](src/claude/coverage-prompt.md.ejs) the `coverage-prompt.md.ejs` file in this repository.
+
+### View Detailed Logs
+
+If you want to see more detailed logs of what `coverage-ratchet` is doing, you can pass the `--log-file` option with a path to a log file. This can be helpful for debugging issues or understanding the tool's behavior. It displays the raw results of every CLI command that `coverage-ratchet` runs directly, including the `json` formatted output from the `claude` CLI.
+
 ## Command Line Interface (CLI)
 
 ### `run` command
@@ -24,9 +89,11 @@ Runs a code coverage improvement loop until a specified coverage threshold is me
 - `--failure-threshold <number>`: The number of consecutive failed attempts to improve coverage before the tool gives up (default: 5).
 - `--create-pull-request` : Whether to create a pull request with the coverage improvements after completion (default: true).
 
-### How it works
+## How it works
 
-#### Step 0: Collecting Inputs
+Curious about what happens under the hood when you run `coverage-ratchet`? Here's a breakdown of the main steps involved in the process:
+
+### Step 0: Collecting Inputs
 
 If the tool is run in interactive mode, it will prompt the user for the following inputs:
 
@@ -44,7 +111,7 @@ If the tool is run in interactive mode, it will prompt the user for the followin
 
 Each input will be validated to ensure correctness. For example, paths will be checked for existence, and the coverage threshold will be validated to be a number between 0 and 100.
 
-#### Step 1: Preflight Checks
+### Step 1: Preflight Checks
 
 The tool performs preflight checks to ensure that:
 
@@ -65,7 +132,7 @@ The tool performs preflight checks to ensure that:
   - the `gh` CLI needs to be accessible via the path
   - the user must be authenticated with `gh`
 
-#### Step 2: Setting Up the Environment
+### Step 2: Setting Up the Environment
 
 The tool sets up the environment for analysis by:
 
@@ -77,7 +144,7 @@ The tool sets up the environment for analysis by:
   - and a worktree is not being used, then creating and checking out a new branch using the current branch as a base
 - Runs the bootstrap script
 
-#### Step 3: Improvement Loop
+### Step 3: Improvement Loop
 
 The tool enters an improvement loop that continues until the coverage threshold is met. In each iteration:
 
@@ -96,7 +163,7 @@ The tool enters an improvement loop that continues until the coverage threshold 
    1. prompt `claude` to create a commit message summarizing the changes made
    2. Create a commit with the changes and the generated commit message
 
-#### Step 4: Finalization
+### Step 4: Finalization
 
 After exiting the improvement loop, the tool finalizes the process by:
 
@@ -105,3 +172,17 @@ After exiting the improvement loop, the tool finalizes the process by:
   - prompt `claude` to generate a pull request description
   - creating a pull request using the `gh` CLI with a summary of the changes made
 - Outputting a summary of the coverage improvements made during the run
+
+## Contributing
+
+Looking to make some improvements to `coverage-ratchet`? Here are some guidelines to help you get started:
+
+1. Use `mise install` to make sure you have the correct version of `node` and `pnpm` installed.
+2. Use `pnpm` it install dependencies and run scripts.
+   * `pnpm build` - builds the project
+   * `pnpm lint` - lints the project
+   * `pnpm test` - runs tests
+   * `pnpm test:coverage` - runs tests with coverage
+   * `pnpm validate` - runs lint and tests
+   * `pnpm dev` - builds and then runs the CLI. Example `pnpm dev --help` will should the CLI help output.
+3. `pnpm link -g` to link the CLI globally for testing against other projects. This will allow you to run the `coverage-ratchet` command from anywhere on your system.
