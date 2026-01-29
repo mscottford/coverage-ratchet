@@ -78,7 +78,7 @@ describe.concurrent('buildCoveragePrompt', () => {
       });
 
       expect(prompt).toContain('./run-tests.sh');
-      expect(prompt).toContain('Test script');
+      expect(prompt).toContain('Run the test script');
     });
 
     it('should include bootstrap script when provided', () => {
@@ -88,20 +88,20 @@ describe.concurrent('buildCoveragePrompt', () => {
       });
 
       expect(prompt).toContain('./bootstrap.sh');
-      expect(prompt).toContain('Bootstrap script');
+      expect(prompt).toContain('set up the environment');
     });
 
     it('should not include bootstrap script section when not provided', () => {
       const prompt = buildCoveragePrompt(defaultOptions);
 
-      expect(prompt).not.toContain('Bootstrap script');
+      expect(prompt).not.toContain('set up the environment');
     });
 
-    it('should instruct not to run scripts directly', () => {
+    it('should instruct to run tests and fix failures', () => {
       const prompt = buildCoveragePrompt(defaultOptions);
 
-      expect(prompt).toContain('Do NOT run');
-      expect(prompt).toContain('automatically');
+      expect(prompt).toContain('run the test script');
+      expect(prompt).toContain('fix them');
     });
   });
 });

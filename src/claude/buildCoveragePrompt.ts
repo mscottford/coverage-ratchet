@@ -42,18 +42,15 @@ export const buildCoveragePrompt = (
   lines.push('## Test Execution');
   lines.push('');
   lines.push(
-    'Tests are run using the following scripts. Do NOT run these scripts directly - they are executed automatically after you make changes.'
+    `Run the test script to verify your changes: \`${testScriptPath}\``
   );
   lines.push('');
   if (bootstrapScriptPath) {
     lines.push(
-      `- **Bootstrap script**: \`${bootstrapScriptPath}\` - Sets up the environment before running tests`
+      `If you need to set up the environment first, run: \`${bootstrapScriptPath}\``
     );
+    lines.push('');
   }
-  lines.push(
-    `- **Test script**: \`${testScriptPath}\` - Runs tests and generates coverage reports`
-  );
-  lines.push('');
 
   // Constraints
   lines.push('## Constraints');
@@ -62,7 +59,6 @@ export const buildCoveragePrompt = (
     `- You may ONLY create or modify files matching the pattern: \`${testFilePattern}\``
   );
   lines.push('- Do NOT modify any source code files, only test files');
-  lines.push('- Do NOT run the test or bootstrap scripts yourself');
   lines.push(
     '- **IMPORTANT: Stop after creating or updating a single test file.** Do not continue to other files.'
   );
@@ -71,6 +67,9 @@ export const buildCoveragePrompt = (
   );
   lines.push(
     '- Write meaningful tests that actually exercise the uncovered code paths'
+  );
+  lines.push(
+    '- After writing tests, run the test script to verify they pass. If tests fail, fix them before stopping.'
   );
   lines.push('');
 
