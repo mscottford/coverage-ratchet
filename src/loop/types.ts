@@ -90,8 +90,10 @@ export interface LoopOptions {
   testingGuidelines?: string;
   /** Optional bootstrap script path */
   bootstrapScriptPath?: string;
-  /** Optional list of Claude tools to allow */
+  /** Optional list of Claude tools to allow (replaces defaults) */
   allowedTools?: string[];
+  /** Optional list of additional Claude tools to allow (appends to defaults) */
+  additionalAllowedTools?: string[];
   /** Factory for creating TaskLog instances (used for Claude streaming output) */
   createTaskLog?: TaskLogFactory;
   /** Logger for plain progress messages */

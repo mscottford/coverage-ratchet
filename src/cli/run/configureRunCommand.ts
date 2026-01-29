@@ -22,6 +22,7 @@ export interface RunCommandOptions {
   createPullRequest?: boolean;
   commitAuthorName?: string;
   commitAuthorEmail?: string;
+  additionalAllowedTools?: string[];
   logFile?: string;
 }
 
@@ -101,6 +102,11 @@ export const configureRunCommand = (
       'coverage-ratchet@jupiterone.com'
     )
     .option(
+      '--additional-allowed-tools <tools>',
+      'Comma-separated list of additional Claude tools to allow (appends to defaults)',
+      (value: string) => value.split(',').map((t) => t.trim())
+    )
+    .option(
       '--log-file <path>',
       'Path to a log file for CLI output (useful for debugging)'
     )
@@ -123,6 +129,7 @@ export const configureRunCommand = (
         createPullRequest: opts.createPullRequest,
         commitAuthorName: opts.commitAuthorName,
         commitAuthorEmail: opts.commitAuthorEmail,
+        additionalAllowedTools: opts.additionalAllowedTools,
         logFile: opts.logFile,
       });
     });

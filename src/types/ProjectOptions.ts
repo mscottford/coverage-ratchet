@@ -102,10 +102,18 @@ export interface ProjectOptions {
 
   /**
    * Optional list of Claude tools to allow during test generation.
-   * If not specified, a sensible default set of tools will be used.
+   * If specified, this REPLACES the default set of tools.
+   * Use `additionalAllowedTools` to ADD to the defaults instead.
    * @example ["Read", "Write", "Edit", "Bash(npm test*)", "Bash(pnpm test*)"]
    */
   allowedTools?: string[];
+
+  /**
+   * Optional list of additional Claude tools to allow during test generation.
+   * These are ADDED to the default set of tools (unlike `allowedTools` which replaces them).
+   * @example ["Bash(make test*)", "Bash(cargo test*)"]
+   */
+  additionalAllowedTools?: string[];
 
   /**
    * Optional path to a log file for CLI output.

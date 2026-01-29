@@ -88,7 +88,12 @@ export const runIteration = async (
     await writeFile(settingsPath, JSON.stringify(settings, null, 2));
 
     // Build allowed tools list, including the test script
-    const baseTools = options.allowedTools ?? [...DEFAULT_ALLOWED_TOOLS];
+    // If allowedTools is specified, use it (replaces defaults)
+    // Otherwise use defaults plus any additionalAllowedTools
+    const baseTools = options.allowedTools ?? [
+      ...DEFAULT_ALLOWED_TOOLS,
+      ...(options.additionalAllowedTools ?? []),
+    ];
     const allowedTools = [...baseTools, `Bash(${options.testScriptPath})`];
 
     log.message('Invoking Claude to improve test coverage...');

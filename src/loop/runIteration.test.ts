@@ -279,6 +279,115 @@ describe('runIteration', () => {
     expect(mockRunTestScript).toHaveBeenCalledTimes(1);
   });
 
+  describe('allowed tools', () => {
+    beforeEach(() => {
+      // Set up common mocks for allowed tools tests
+      const coverageReport = {
+        files: [],
+        summary: { totalLines: 10, coveredLines: 5, lineCoveragePercent: 50 },
+      };
+      mockReadFile.mockResolvedValue('lcov content');
+      mockParseLcovReport.mockReturnValue(coverageReport);
+      mockIsCoverageThresholdMet.mockReturnValue({
+        thresholdMet: false,
+        currentCoverage: 50,
+        gap: 30,
+      });
+      mockGenerateCoverageSummary.mockReturnValue('Coverage summary text');
+      mockBuildCoveragePrompt.mockReturnValue('Prompt text');
+      mockInvokeClaude.mockResolvedValue({
+        success: true,
+        output: 'Test generated',
+      });
+      mockRunTestScript.mockResolvedValue({ success: true });
+      mockGitGetChangedFiles.mockResolvedValue(['src/file.test.ts']);
+      mockGenerateCommitMessage.mockReturnValue('Add tests');
+      mockGitCommit.mockResolvedValue({ success: true, commitHash: 'abc123' });
+    });
+
+    it('should use default tools when neither allowedTools nor additionalAllowedTools is specified', async () => {
+      await runIteration({
+        loopOptions: defaultOptions,
+        iterationNumber: 1,
+        previousCoverage: 50,
+      });
+
+      const invokeCall = mockInvokeClaude.mock.calls[0][0];
+      // Should include defaults plus the test script
+      expect(invokeCall.allowedTools).toContain('Read');
+      expect(invokeCall.allowedTools).toContain('Write');
+      expect(invokeCall.allowedTools).toContain('Edit');
+      expect(invokeCall.allowedTools).toContain(
+        `Bash(${defaultOptions.testScriptPath})`
+      );
+    });
+
+    it('should append additionalAllowedTools to defaults', async () => {
+      await runIteration({
+        loopOptions: {
+          ...defaultOptions,
+          additionalAllowedTools: ['Bash(make test*)', 'Bash(cargo test*)'],
+        },
+        iterationNumber: 1,
+        previousCoverage: 50,
+      });
+
+      const invokeCall = mockInvokeClaude.mock.calls[0][0];
+      // Should include defaults
+      expect(invokeCall.allowedTools).toContain('Read');
+      expect(invokeCall.allowedTools).toContain('Write');
+      // Should include additional tools
+      expect(invokeCall.allowedTools).toContain('Bash(make test*)');
+      expect(invokeCall.allowedTools).toContain('Bash(cargo test*)');
+      // Should include test script
+      expect(invokeCall.allowedTools).toContain(
+        `Bash(${defaultOptions.testScriptPath})`
+      );
+    });
+
+    it('should replace defaults when allowedTools is specified', async () => {
+      await runIteration({
+        loopOptions: {
+          ...defaultOptions,
+          allowedTools: ['Read', 'CustomTool'],
+        },
+        iterationNumber: 1,
+        previousCoverage: 50,
+      });
+
+      const invokeCall = mockInvokeClaude.mock.calls[0][0];
+      // Should include specified tools
+      expect(invokeCall.allowedTools).toContain('Read');
+      expect(invokeCall.allowedTools).toContain('CustomTool');
+      // Should NOT include defaults that weren't specified
+      expect(invokeCall.allowedTools).not.toContain('Write');
+      expect(invokeCall.allowedTools).not.toContain('Glob');
+      // Should still include test script
+      expect(invokeCall.allowedTools).toContain(
+        `Bash(${defaultOptions.testScriptPath})`
+      );
+    });
+
+    it('should ignore additionalAllowedTools when allowedTools is specified', async () => {
+      await runIteration({
+        loopOptions: {
+          ...defaultOptions,
+          allowedTools: ['Read', 'CustomTool'],
+          additionalAllowedTools: ['Bash(make test*)'],
+        },
+        iterationNumber: 1,
+        previousCoverage: 50,
+      });
+
+      const invokeCall = mockInvokeClaude.mock.calls[0][0];
+      // Should include specified allowedTools
+      expect(invokeCall.allowedTools).toContain('Read');
+      expect(invokeCall.allowedTools).toContain('CustomTool');
+      // Should NOT include additionalAllowedTools when allowedTools is specified
+      expect(invokeCall.allowedTools).not.toContain('Bash(make test*)');
+    });
+  });
+
   it('should commit even if coverage does not improve (tests pass)', async () => {
     const coverageReport = {
       files: [],

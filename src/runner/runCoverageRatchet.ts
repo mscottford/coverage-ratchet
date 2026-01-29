@@ -116,6 +116,7 @@ export const runCoverageRatchet = async (
       ? undefined // TODO: Read file content
       : undefined,
     allowedTools: projectOptions.allowedTools,
+    additionalAllowedTools: projectOptions.additionalAllowedTools,
     createTaskLog: taskLogFactory,
     logger: log,
   });

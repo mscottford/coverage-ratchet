@@ -146,6 +146,7 @@ export const cliOptionsToProjectOptions = (
     commitAuthorName: options.commitAuthorName ?? 'Coverage Ratchet',
     commitAuthorEmail:
       options.commitAuthorEmail ?? 'coverage-ratchet@jupiterone.com',
+    additionalAllowedTools: options.additionalAllowedTools,
     logFilePath: options.logFile,
   };
 };
