@@ -108,6 +108,7 @@ export const runCoverageRatchet = async (
     failureThreshold: projectOptions.failureThreshold,
     testFilePattern: projectOptions.testFilePattern,
     testTimeoutMinutes: projectOptions.testTimeoutMinutes,
+    claudeTimeoutMinutes: projectOptions.claudeTimeoutMinutes,
     commitAuthorName: projectOptions.commitAuthorName,
     commitAuthorEmail: projectOptions.commitAuthorEmail,
     bootstrapScriptPath: projectOptions.bootstrapScriptPath,

@@ -141,6 +141,7 @@ export const cliOptionsToProjectOptions = (
     continueExisting: options.continue ?? true,
     failureThreshold: options.failureThreshold ?? 5,
     testTimeoutMinutes: options.testTimeout ?? 5,
+    claudeTimeoutMinutes: options.claudeTimeout ?? 20,
     createPullRequest: options.createPullRequest ?? true,
     commitAuthorName: options.commitAuthorName ?? 'Coverage Ratchet',
     commitAuthorEmail:

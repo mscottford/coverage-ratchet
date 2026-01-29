@@ -84,6 +84,8 @@ interface InvokeClaudeOptions {
   allowedTools?: string[];
   /** Optional path to a settings file with hook configuration */
   settingsPath?: string;
+  /** Optional timeout in milliseconds */
+  timeoutMs?: number;
   /** Optional factory for creating a TaskLog to stream Claude's output */
   createTaskLog?: TaskLogFactory;
 }
@@ -102,6 +104,7 @@ export const invokeClaude = async (
     workingDirectory,
     allowedTools,
     settingsPath,
+    timeoutMs,
     createTaskLog,
   } = options;
 
@@ -127,6 +130,7 @@ export const invokeClaude = async (
       args,
       cwd: workingDirectory,
       input: prompt,
+      timeoutMs,
       onStdoutLine: (line) => {
         // Parse streaming JSON and extract content to display
         try {
@@ -153,6 +157,15 @@ export const invokeClaude = async (
       },
       onStderrLine: (line) => claudeLog.message(line),
     });
+
+    if (result.timedOut) {
+      const timeoutMinutes = timeoutMs ? Math.round(timeoutMs / 60000) : 0;
+      claudeLog.error('Claude timed out');
+      return {
+        success: false,
+        errorMessage: `Claude timed out after ${timeoutMinutes} minute(s).`,
+      };
+    }
 
     if (result.signal) {
       claudeLog.error('Claude terminated');

@@ -97,6 +97,7 @@ export const runIteration = async (
       workingDirectory: options.workingDirectory,
       allowedTools,
       settingsPath,
+      timeoutMs: options.claudeTimeoutMinutes * 60 * 1000,
       createTaskLog: taskLogFactory,
     });
 

@@ -18,6 +18,7 @@ export interface RunCommandOptions {
   continue?: boolean;
   failureThreshold?: number;
   testTimeout?: number;
+  claudeTimeout?: number;
   createPullRequest?: boolean;
   commitAuthorName?: string;
   commitAuthorEmail?: string;
@@ -80,6 +81,12 @@ export const configureRunCommand = (
       5
     )
     .option(
+      '--claude-timeout <minutes>',
+      'Timeout for Claude process execution in minutes',
+      (value: string) => Number.parseInt(value, 10),
+      20
+    )
+    .option(
       '--no-create-pull-request',
       'Do not create a PR (PR creation enabled by default)'
     )
@@ -112,6 +119,7 @@ export const configureRunCommand = (
         continue: opts.continue,
         failureThreshold: opts.failureThreshold,
         testTimeout: opts.testTimeout,
+        claudeTimeout: opts.claudeTimeout,
         createPullRequest: opts.createPullRequest,
         commitAuthorName: opts.commitAuthorName,
         commitAuthorEmail: opts.commitAuthorEmail,

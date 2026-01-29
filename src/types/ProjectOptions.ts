@@ -76,6 +76,13 @@ export interface ProjectOptions {
   testTimeoutMinutes: number;
 
   /**
+   * Timeout for Claude process execution in minutes.
+   * If Claude takes longer than this, it will be killed and treated as a failure.
+   * @default 20
+   */
+  claudeTimeoutMinutes: number;
+
+  /**
    * Whether to create a pull request when the run is complete.
    * Requires the GitHub CLI (gh) to be installed and authenticated.
    */

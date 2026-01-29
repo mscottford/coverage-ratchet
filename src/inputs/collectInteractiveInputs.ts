@@ -205,6 +205,7 @@ export const collectInteractiveInputs = async (): Promise<ProjectOptions> => {
     continueExisting,
     failureThreshold: Number.parseInt(failureThreshold, 10),
     testTimeoutMinutes: 5,
+    claudeTimeoutMinutes: 20,
     createPullRequest,
     commitAuthorName: 'Coverage Ratchet',
     commitAuthorEmail: 'coverage-ratchet@jupiterone.com',

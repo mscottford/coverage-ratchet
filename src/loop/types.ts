@@ -80,6 +80,8 @@ export interface LoopOptions {
   testFilePattern: string;
   /** Timeout for test script execution in minutes */
   testTimeoutMinutes: number;
+  /** Timeout for Claude process execution in minutes */
+  claudeTimeoutMinutes: number;
   /** Name to use as the commit author */
   commitAuthorName: string;
   /** Email to use as the commit author */
