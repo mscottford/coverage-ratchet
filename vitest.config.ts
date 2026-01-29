@@ -5,5 +5,17 @@ export default defineConfig({
     alias: {
       '~/': new URL('./src/', import.meta.url).pathname,
     },
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'lcov'],
+      reportsDirectory: './coverage',
+      exclude: [
+        'node_modules/**',
+        'dist/**',
+        '**/*.test.ts',
+        '**/*.config.ts',
+        '**/types/**',
+      ],
+    },
   },
 });
