@@ -146,4 +146,66 @@ describe('runTestScript', () => {
 
     expect(mockExistsSync).toHaveBeenCalledWith('/custom/path/coverage.info');
   });
+
+  it('should return error when test script times out', async () => {
+    mockRunProcess.mockResolvedValue({
+      exitCode: null,
+      signal: null,
+      stdout: '',
+      stderr: '',
+      timedOut: true,
+    });
+
+    const result = await runTestScript({
+      testScriptPath: '/path/to/test.sh',
+      coverageReportPath: '/path/to/coverage/lcov.info',
+      workingDirectory: '/path/to/project',
+      timeoutMs: 300000, // 5 minutes
+    });
+
+    expect(result).toBeFailureContaining('timed out');
+    expect(result).toBeFailureContaining('5 minute');
+  });
+
+  it('should return error with 0 minutes when timeout not specified', async () => {
+    mockRunProcess.mockResolvedValue({
+      exitCode: null,
+      signal: null,
+      stdout: '',
+      stderr: '',
+      timedOut: true,
+    });
+
+    const result = await runTestScript({
+      testScriptPath: '/path/to/test.sh',
+      coverageReportPath: '/path/to/coverage/lcov.info',
+      workingDirectory: '/path/to/project',
+    });
+
+    expect(result).toBeFailureContaining('timed out');
+    expect(result).toBeFailureContaining('0 minute');
+  });
+
+  it('should pass timeout to runProcess', async () => {
+    mockRunProcess.mockResolvedValue({
+      exitCode: 0,
+      signal: null,
+      stdout: '',
+      stderr: '',
+    });
+    mockExistsSync.mockReturnValue(true);
+
+    await runTestScript({
+      testScriptPath: '/path/to/test.sh',
+      coverageReportPath: '/path/to/coverage/lcov.info',
+      workingDirectory: '/path/to/project',
+      timeoutMs: 600000,
+    });
+
+    expect(mockRunProcess).toHaveBeenCalledWith(
+      expect.objectContaining({
+        timeoutMs: 600000,
+      })
+    );
+  });
 });

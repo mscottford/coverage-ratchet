@@ -88,6 +88,83 @@ describe.concurrent('generateCommitMessage', () => {
     expect(firstLine.length).toBeLessThanOrEqual(72);
   });
 
+  it('should truncate long subject lines', () => {
+    // Create a scenario where the default subject would exceed 72 chars
+    // "Add tests to increase coverage from X% to Y%" is the format
+    // With long decimal numbers, it exceeds 72 characters
+    // "Add tests to increase coverage from 12.3456789012345% to 98.7654321098765%" = 74 chars
+    const message = generateCommitMessage({
+      previousCoverage: 12.3456789012345,
+      currentCoverage: 98.7654321098765,
+      filesChanged: ['test.ts'],
+    });
+
+    const firstLine = message.split('\n')[0];
+    expect(firstLine.length).toBeLessThanOrEqual(72);
+    // When truncated, it should use the shorter format with just the improvement
+    expect(firstLine).toContain('increase coverage by');
+  });
+
+  it('should show negative coverage change in body when coverage decreases', () => {
+    const message = generateCommitMessage({
+      previousCoverage: 75,
+      currentCoverage: 70,
+      filesChanged: ['test.ts'],
+    });
+
+    // Check the body contains the negative change message
+    expect(message).toContain('Coverage change:');
+    expect(message).toContain('-5');
+  });
+
+  it('should show coverage maintained message when coverage is unchanged', () => {
+    const message = generateCommitMessage({
+      previousCoverage: 70,
+      currentCoverage: 70,
+      filesChanged: ['test.ts'],
+    });
+
+    expect(message).toContain('maintained');
+    expect(message).toContain('current level');
+  });
+
+  it('should truncate file list when more than 10 files changed', () => {
+    const manyFiles = Array.from(
+      { length: 15 },
+      (_, i) => `src/file${i}.test.ts`
+    );
+
+    const message = generateCommitMessage({
+      previousCoverage: 70,
+      currentCoverage: 80,
+      filesChanged: manyFiles,
+    });
+
+    // Should show "... and X more" message
+    expect(message).toContain('... and 5 more');
+    // Should include the file count
+    expect(message).toContain('15 test files');
+  });
+
+  it('should handle more than 10 files in the list', () => {
+    const files = Array.from(
+      { length: 12 },
+      (_, i) => `src/module${i}.test.ts`
+    );
+
+    const message = generateCommitMessage({
+      previousCoverage: 50,
+      currentCoverage: 60,
+      filesChanged: files,
+    });
+
+    // Should show first 10 files
+    expect(message).toContain('module0.test.ts');
+    expect(message).toContain('module9.test.ts');
+    // Should indicate there are more
+    expect(message).toContain('... and 2 more');
+  });
+
   it('should have a subject line and body', () => {
     const message = generateCommitMessage({
       previousCoverage: 70,

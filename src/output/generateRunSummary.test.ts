@@ -103,4 +103,81 @@ describe.concurrent('generateRunSummary', () => {
     expect(summary).toBeDefined();
     expect(summary.length).toBeGreaterThan(0);
   });
+
+  it('should show "Complete" message when success but not threshold_met', () => {
+    const summary = generateRunSummary({
+      startingCoverage: 50,
+      finalCoverage: 70,
+      commits: [{ hash: 'abc123', message: 'Add tests', coverageAfter: 70 }],
+      success: true,
+      terminationReason: 'failure_threshold_reached',
+    });
+
+    expect(summary).toContain('Complete');
+    expect(summary).toContain('improved');
+  });
+
+  it('should show "Failed" message for error termination reason', () => {
+    const summary = generateRunSummary({
+      startingCoverage: 50,
+      finalCoverage: 50,
+      commits: [],
+      success: false,
+      terminationReason: 'error',
+    });
+
+    expect(summary).toContain('Failed');
+    expect(summary).toContain('error');
+  });
+
+  it('should show "No commits made" when commits array is empty', () => {
+    const summary = generateRunSummary({
+      startingCoverage: 50,
+      finalCoverage: 50,
+      commits: [],
+      success: false,
+      terminationReason: 'failure_threshold_reached',
+    });
+
+    expect(summary).toContain('No commits made');
+  });
+
+  it('should format commit hashes to 7 characters', () => {
+    const summary = generateRunSummary({
+      startingCoverage: 50,
+      finalCoverage: 75,
+      commits: [
+        {
+          hash: 'abc123def456789',
+          message: 'Add tests',
+          coverageAfter: 60,
+        },
+      ],
+      success: true,
+      terminationReason: 'threshold_met',
+    });
+
+    // Should show truncated hash
+    expect(summary).toContain('abc123d');
+    // Should not show full hash
+    expect(summary).not.toContain('abc123def456789');
+  });
+
+  it('should show coverage after each commit', () => {
+    const summary = generateRunSummary({
+      startingCoverage: 50,
+      finalCoverage: 75,
+      commits: [
+        { hash: 'commit1', message: 'First', coverageAfter: 60 },
+        { hash: 'commit2', message: 'Second', coverageAfter: 70 },
+        { hash: 'commit3', message: 'Third', coverageAfter: 75 },
+      ],
+      success: true,
+      terminationReason: 'threshold_met',
+    });
+
+    expect(summary).toContain('60%');
+    expect(summary).toContain('70%');
+    expect(summary).toContain('75%');
+  });
 });

@@ -228,4 +228,62 @@ describe('runImprovementLoop', () => {
 
     expect(result.terminationReason).toBe('failure_threshold_reached');
   });
+
+  it('should return error when initial test run fails', async () => {
+    mockRunTestScript.mockResolvedValue({
+      success: false,
+      errorMessage: 'Initial tests failed: syntax error in test file',
+    });
+
+    const result = await runImprovementLoop(defaultOptions);
+
+    expect(result.success).toBe(false);
+    expect(result.terminationReason).toBe('error');
+    expect(result.errorMessage).toContain('Initial test run failed');
+    expect(result.errorMessage).toContain('syntax error');
+    expect(result.finalCoverage).toBe(0);
+    expect(result.startingCoverage).toBe(0);
+    expect(result.totalIterations).toBe(0);
+    expect(result.commits).toHaveLength(0);
+    // Should not invoke any iterations when initial test fails
+    expect(mockRunIteration).not.toHaveBeenCalled();
+  });
+
+  it('should call createTaskLog with correct options when provided', async () => {
+    const mockTaskLog = {
+      message: vi.fn(),
+      success: vi.fn(),
+      error: vi.fn(),
+    };
+    const mockCreateTaskLog = vi.fn().mockReturnValue(mockTaskLog);
+
+    mockRunIteration.mockResolvedValue({
+      outcome: 'threshold_met',
+      coverage: 85,
+    });
+
+    await runImprovementLoop({
+      ...defaultOptions,
+      createTaskLog: mockCreateTaskLog,
+    });
+
+    expect(mockCreateTaskLog).toHaveBeenCalledWith({
+      title: 'Getting starting coverage',
+      retainLog: true,
+    });
+    expect(mockTaskLog.message).toHaveBeenCalled();
+    expect(mockTaskLog.success).toHaveBeenCalled();
+  });
+
+  it('should use noopLogger when logger not provided', async () => {
+    mockRunIteration.mockResolvedValue({
+      outcome: 'threshold_met',
+      coverage: 85,
+    });
+
+    // Should not throw when no logger is provided
+    const result = await runImprovementLoop(defaultOptions);
+
+    expect(result.terminationReason).toBe('threshold_met');
+  });
 });

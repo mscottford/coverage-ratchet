@@ -64,6 +64,51 @@ describe('gitClean', () => {
 
     expect(result.success).toBe(false);
   });
+
+  it('should return error when git checkout fails after clean succeeds', async () => {
+    mockRunProcess
+      .mockResolvedValueOnce({ exitCode: 0, stdout: '', stderr: '' }) // git clean succeeds
+      .mockResolvedValueOnce({
+        exitCode: 1,
+        stdout: '',
+        stderr: 'error: pathspec did not match any file',
+      }); // git checkout fails
+
+    const result = await gitClean('/path/to/repo');
+
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.errorMessage).toContain('pathspec');
+    }
+  });
+
+  it('should use default error message when git checkout fails without stderr', async () => {
+    mockRunProcess
+      .mockResolvedValueOnce({ exitCode: 0, stdout: '', stderr: '' }) // git clean succeeds
+      .mockResolvedValueOnce({ exitCode: 1, stdout: '', stderr: '' }); // git checkout fails without stderr
+
+    const result = await gitClean('/path/to/repo');
+
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.errorMessage).toBe('git checkout failed');
+    }
+  });
+
+  it('should use default error message when git clean fails without stderr', async () => {
+    mockRunProcess.mockResolvedValue({
+      exitCode: 1,
+      stdout: '',
+      stderr: '',
+    });
+
+    const result = await gitClean('/path/to/repo');
+
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.errorMessage).toBe('git clean failed');
+    }
+  });
 });
 
 describe('gitCommit', () => {
@@ -136,6 +181,69 @@ describe('gitCommit', () => {
     expect(result.success).toBe(false);
     if (!result.success) {
       expect(result.errorMessage).toContain('nothing to commit');
+    }
+  });
+
+  it('should include author info when provided', async () => {
+    mockRunProcess
+      .mockResolvedValueOnce({ exitCode: 0, stdout: '', stderr: '' }) // git add
+      .mockResolvedValueOnce({ exitCode: 0, stdout: '', stderr: '' }) // git commit
+      .mockResolvedValueOnce({ exitCode: 0, stdout: 'xyz789\n', stderr: '' }); // git rev-parse
+
+    const result = await gitCommit({
+      repoPath: '/path/to/repo',
+      message: 'Add tests',
+      authorName: 'Coverage Bot',
+      authorEmail: 'bot@example.com',
+    });
+
+    expect(result.success).toBe(true);
+    expect(mockRunProcess).toHaveBeenCalledWith(
+      expect.objectContaining({
+        command: 'git',
+        args: [
+          'commit',
+          '--no-gpg-sign',
+          '--author',
+          'Coverage Bot <bot@example.com>',
+          '-m',
+          'Add tests',
+        ],
+      })
+    );
+  });
+
+  it('should use default error message when git add fails without stderr', async () => {
+    mockRunProcess.mockResolvedValueOnce({
+      exitCode: 1,
+      stdout: '',
+      stderr: '',
+    });
+
+    const result = await gitCommit({
+      repoPath: '/path/to/repo',
+      message: 'Add tests',
+    });
+
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.errorMessage).toBe('git add failed');
+    }
+  });
+
+  it('should use default error message when git commit fails without stderr', async () => {
+    mockRunProcess
+      .mockResolvedValueOnce({ exitCode: 0, stdout: '', stderr: '' }) // git add
+      .mockResolvedValueOnce({ exitCode: 1, stdout: '', stderr: '' }); // git commit without stderr
+
+    const result = await gitCommit({
+      repoPath: '/path/to/repo',
+      message: 'Add tests',
+    });
+
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.errorMessage).toBe('git commit failed');
     }
   });
 });
