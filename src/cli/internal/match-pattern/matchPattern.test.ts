@@ -124,7 +124,7 @@ describe('matchPattern', () => {
     it('handles full absolute paths in monorepo structure', () => {
       const result = matchPattern({
         filePath:
-          '/Users/mscottford/code/jupiterone/rate-limiter/packages/rate-limiter-client/test/rateLimitError.test.ts',
+          '/home/user/code/monorepo/packages/client/test/rateLimitError.test.ts',
         pattern: '**/*.test.ts',
       });
 
@@ -327,7 +327,7 @@ describe('matchPattern', () => {
       it('handles long absolute paths in monorepo structure', () => {
         const result = runWithEnvVar(
           '**/*.test.ts',
-          '/Users/mscottford/code/jupiterone/rate-limiter/packages/rate-limiter-client/test/rateLimitError.test.ts'
+          '/home/user/code/monorepo/packages/client/test/rateLimitError.test.ts'
         );
         expect(result.exitCode).toBe(0);
       });
