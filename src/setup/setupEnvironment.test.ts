@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { setupEnvironment } from './setupEnvironment.js';
+import { setupEnvironment } from './setupEnvironment';
 
 const mockCreateWorktree = vi.fn();
 const mockGetWorktreePath = vi.fn();

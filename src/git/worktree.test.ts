@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createWorktree, getWorktreePath, removeWorktree } from './worktree.js';
+import { createWorktree, getWorktreePath, removeWorktree } from './worktree';
 
 const mockRunProcess = vi.fn();
 

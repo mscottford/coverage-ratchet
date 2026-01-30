@@ -1,5 +1,5 @@
 import { expect } from 'vitest';
-import type { ValidationResult } from '../../validation/ValidationResult.js';
+import type { ValidationResult } from '../../validation/ValidationResult';
 
 interface CustomMatchers<R = unknown> {
   toBeValid(): R;

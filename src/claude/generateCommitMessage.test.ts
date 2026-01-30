@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { generateCommitMessage } from './generateCommitMessage.js';
+import { generateCommitMessage } from './generateCommitMessage';
 
 describe.concurrent('generateCommitMessage', () => {
   it('should include coverage improvement in message', () => {

@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 import { intro, log, outro, taskLog } from '@clack/prompts';
-import { parseRunOptions } from '~/cli/run/index.js';
+import { parseRunOptions } from '~/cli/run/index';
 import { collectInputs } from '~/inputs';
-import { initFileLogger } from '~/logging/index.js';
+import { initFileLogger } from '~/logging/index';
 import { runCoverageRatchet } from '~/runner';
-import type { TaskLogFactory, TaskLogOptions } from '~/types/index.js';
+import type { TaskLogFactory, TaskLogOptions } from '~/types/index';
 
 // Track if we're shutting down to prevent multiple cleanup attempts
 let isShuttingDown = false;

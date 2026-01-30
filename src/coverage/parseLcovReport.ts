@@ -3,7 +3,7 @@ import type {
   CoverageSummary,
   FileCoverage,
   LineCoverage,
-} from './types.js';
+} from './types';
 
 /**
  * Parses an LCOV format coverage report string into a structured CoverageReport.

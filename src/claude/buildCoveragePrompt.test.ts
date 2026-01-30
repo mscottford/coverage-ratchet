@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildCoveragePrompt } from './buildCoveragePrompt.js';
+import { buildCoveragePrompt } from './buildCoveragePrompt';
 
 const defaultOptions = {
   coverageSummary: 'Coverage: 50%',

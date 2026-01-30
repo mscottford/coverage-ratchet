@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { checkoutBranch, createBranch } from './branch.js';
+import { checkoutBranch, createBranch } from './branch';
 
 const mockRunProcess = vi.fn();
 

@@ -3,7 +3,7 @@ import {
   cliOptionsToProjectOptions,
   parseRunOptions,
   validateRequiredOptions,
-} from './parseRunOptions.js';
+} from './parseRunOptions';
 
 describe.concurrent('parseRunOptions', () => {
   it('should parse --project option', () => {

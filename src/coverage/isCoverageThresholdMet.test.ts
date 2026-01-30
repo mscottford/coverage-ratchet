@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { isCoverageThresholdMet } from './isCoverageThresholdMet.js';
-import type { CoverageReport } from './types.js';
+import { isCoverageThresholdMet } from './isCoverageThresholdMet';
+import type { CoverageReport } from './types';
 
 describe.concurrent('isCoverageThresholdMet', () => {
   const createReport = (lineCoveragePercent: number): CoverageReport => ({

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { checkClaudeCli } from './checkClaudeCli.js';
+import { checkClaudeCli } from './checkClaudeCli';
 
 const mockRunProcess = vi.fn();
 

@@ -1,6 +1,6 @@
 import { vol } from 'memfs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { validateLcovFormat } from './validateLcovFormat.js';
+import { validateLcovFormat } from './validateLcovFormat';
 
 vi.mock('node:fs', (await import('~/test/mocks/memfs')).usingMemfs);
 

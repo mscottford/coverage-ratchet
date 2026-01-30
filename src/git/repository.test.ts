@@ -5,7 +5,7 @@ import {
   isGitRepository,
   isWorkingDirectoryClean,
   worktreeExists,
-} from './repository.js';
+} from './repository';
 
 const mockRunProcess = vi.fn();
 

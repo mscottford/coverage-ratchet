@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { runIteration } from './runIteration.js';
-import type { LoopOptions } from './types.js';
+import { runIteration } from './runIteration';
+import type { LoopOptions } from './types';
 
 const mockInvokeClaude = vi.fn();
 const mockBuildCoveragePrompt = vi.fn();

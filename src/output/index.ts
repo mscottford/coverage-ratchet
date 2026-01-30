@@ -1,2 +1,2 @@
-export { generatePrDescription } from './generatePrDescription.js';
-export { generateRunSummary } from './generateRunSummary.js';
+export { generatePrDescription } from './generatePrDescription';
+export { generateRunSummary } from './generateRunSummary';

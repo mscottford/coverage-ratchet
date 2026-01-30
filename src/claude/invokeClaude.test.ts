@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { TaskLog, TaskLogFactory } from '~/types/index.js';
-import { invokeClaude } from './invokeClaude.js';
+import type { TaskLog, TaskLogFactory } from '~/types/index';
+import { invokeClaude } from './invokeClaude';
 
 const mockRunProcess = vi.fn();
 

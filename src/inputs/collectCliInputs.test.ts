@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { RunCommandOptions } from '~/cli/run/index.js';
-import { collectCliInputs } from './collectCliInputs.js';
+import type { RunCommandOptions } from '~/cli/run/index';
+import { collectCliInputs } from './collectCliInputs';
 
 // Mock @clack/prompts
 const mockLogError = vi.fn();

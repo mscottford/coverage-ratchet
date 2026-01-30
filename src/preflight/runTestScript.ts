@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { runProcess } from '~/process/runProcess.js';
+import { runProcess } from '~/process/runProcess';
 
 type TestScriptResult =
   | { success: true }

@@ -1,4 +1,4 @@
-import type { CommitInfo, IterationResult, LoopResult } from './types.js';
+import type { CommitInfo, IterationResult, LoopResult } from './types';
 
 /**
  * Possible states of the improvement loop.

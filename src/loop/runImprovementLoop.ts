@@ -1,14 +1,14 @@
 import { readFile } from 'node:fs/promises';
-import { parseLcovReport } from '~/coverage/index.js';
-import { runTestScript } from '~/preflight/runTestScript.js';
-import { noopLogger, noopTaskLogFactory } from '~/types/index.js';
+import { parseLcovReport } from '~/coverage/index';
+import { runTestScript } from '~/preflight/runTestScript';
+import { noopLogger, noopTaskLogFactory } from '~/types/index';
 import {
   createInitialContext,
   incrementIteration,
   processIterationResult,
-} from './loopStateMachine.js';
-import { runIteration } from './runIteration.js';
-import type { LoopOptions, LoopResult } from './types.js';
+} from './loopStateMachine';
+import { runIteration } from './runIteration';
+import type { LoopOptions, LoopResult } from './types';
 
 /**
  * Runs the main coverage improvement loop.

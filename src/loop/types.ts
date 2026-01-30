@@ -60,7 +60,7 @@ export interface LoopResult {
   errorMessage?: string;
 }
 
-import type { Logger, TaskLogFactory } from '~/types/index.js';
+import type { Logger, TaskLogFactory } from '~/types/index';
 
 /**
  * Options for running the improvement loop.

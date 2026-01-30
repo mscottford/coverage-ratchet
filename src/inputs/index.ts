@@ -1,10 +1,10 @@
-import type { RunCommandOptions } from '~/cli/run/index.js';
+import type { RunCommandOptions } from '~/cli/run/index';
 import type { ProjectOptions } from '~/types';
-import { collectCliInputs } from './collectCliInputs.js';
-import { collectInteractiveInputs } from './collectInteractiveInputs.js';
+import { collectCliInputs } from './collectCliInputs';
+import { collectInteractiveInputs } from './collectInteractiveInputs';
 
-export { collectCliInputs } from './collectCliInputs.js';
-export { collectInteractiveInputs } from './collectInteractiveInputs.js';
+export { collectCliInputs } from './collectCliInputs';
+export { collectInteractiveInputs } from './collectInteractiveInputs';
 
 /**
  * Collects project options based on the mode specified in CLI options.

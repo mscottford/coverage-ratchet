@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { checkGitState } from './checkGitState.js';
+import { checkGitState } from './checkGitState';
 
 const mockIsGitRepository = vi.fn();
 const mockIsWorkingDirectoryClean = vi.fn();

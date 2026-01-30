@@ -6,7 +6,7 @@ import {
   handleThresholdMet,
   incrementIteration,
   processIterationResult,
-} from './loopStateMachine.js';
+} from './loopStateMachine';
 
 describe.concurrent('createInitialContext', () => {
   it('should create context with correct starting values', () => {

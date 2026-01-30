@@ -1,4 +1,4 @@
-import type { CoverageReport } from './types.js';
+import type { CoverageReport } from './types';
 
 /**
  * Information about uncovered lines in a single file.

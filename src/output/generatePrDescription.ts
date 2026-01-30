@@ -1,4 +1,4 @@
-import type { CommitInfo } from '~/loop/types.js';
+import type { CommitInfo } from '~/loop/types';
 
 interface GeneratePrDescriptionOptions {
   /** Starting coverage percentage before improvements */

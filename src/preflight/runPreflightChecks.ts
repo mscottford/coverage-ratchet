@@ -1,4 +1,4 @@
-import { noopTaskLog, type TaskLog } from '~/types/index.js';
+import { noopTaskLog, type TaskLog } from '~/types/index';
 import { type ClaudeCliCheckResult, checkClaudeCli } from './checkClaudeCli';
 import {
   type CoverageRatchetCliCheckResult,

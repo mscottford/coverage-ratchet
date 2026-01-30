@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { checkGhAuth, checkGhCli } from './checkGhCli.js';
+import { checkGhAuth, checkGhCli } from './checkGhCli';
 
 const mockRunProcess = vi.fn();
 

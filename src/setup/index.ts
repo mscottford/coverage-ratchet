@@ -1,1 +1,1 @@
-export { setupEnvironment } from './setupEnvironment.js';
+export { setupEnvironment } from './setupEnvironment';

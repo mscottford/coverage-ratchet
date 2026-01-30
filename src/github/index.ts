@@ -1,1 +1,1 @@
-export { createPullRequest } from './createPullRequest.js';
+export { createPullRequest } from './createPullRequest';

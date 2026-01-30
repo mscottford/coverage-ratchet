@@ -1,5 +1,5 @@
-export { buildCoveragePrompt } from './buildCoveragePrompt.js';
-export { DEFAULT_ALLOWED_TOOLS } from './defaultAllowedTools.js';
-export { generateCommitMessage } from './generateCommitMessage.js';
-export { type ClaudeSettings, generateSettings } from './generateSettings.js';
-export { invokeClaude } from './invokeClaude.js';
+export { buildCoveragePrompt } from './buildCoveragePrompt';
+export { DEFAULT_ALLOWED_TOOLS } from './defaultAllowedTools';
+export { generateCommitMessage } from './generateCommitMessage';
+export { type ClaudeSettings, generateSettings } from './generateSettings';
+export { invokeClaude } from './invokeClaude';

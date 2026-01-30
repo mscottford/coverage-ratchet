@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { getUncoveredLines } from './getUncoveredLines.js';
-import type { CoverageReport, FileCoverage } from './types.js';
+import { getUncoveredLines } from './getUncoveredLines';
+import type { CoverageReport, FileCoverage } from './types';
 
 describe.concurrent('getUncoveredLines', () => {
   const createFile = (

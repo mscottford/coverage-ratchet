@@ -1,7 +1,7 @@
 import fs from 'node:fs';
-import { isDirectory } from '../fileSystem/isDirectory.js';
-import { isReadableWritableDirectory } from '../fileSystem/isReadableWritableDirectory.js';
-import { error, ok, type ValidationResult } from './ValidationResult.js';
+import { isDirectory } from '../fileSystem/isDirectory';
+import { isReadableWritableDirectory } from '../fileSystem/isReadableWritableDirectory';
+import { error, ok, type ValidationResult } from './ValidationResult';
 
 export const validateProjectPath = (
   value: string | undefined

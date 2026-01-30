@@ -1,6 +1,6 @@
 import os from 'node:os';
 import { describe, expect, it } from 'vitest';
-import { runProcess } from './runProcess.js';
+import { runProcess } from './runProcess';
 
 describe('runProcess', () => {
   it('should run a simple command and return exit code 0', async () => {

@@ -1,9 +1,9 @@
 import path from 'node:path';
-import { checkoutBranch, createBranch } from '~/git/branch.js';
-import { isWorkingDirectoryClean } from '~/git/repository.js';
-import { createWorktree, getWorktreePath } from '~/git/worktree.js';
-import { runBootstrapScript } from '~/preflight/runBootstrapScript.js';
-import { noopTaskLog, type TaskLog } from '~/types/index.js';
+import { checkoutBranch, createBranch } from '~/git/branch';
+import { isWorkingDirectoryClean } from '~/git/repository';
+import { createWorktree, getWorktreePath } from '~/git/worktree';
+import { runBootstrapScript } from '~/preflight/runBootstrapScript';
+import { noopTaskLog, type TaskLog } from '~/types/index';
 
 type SetupResult =
   | { success: true; workingDirectory: string }

@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { error, ok, type ValidationResult } from './ValidationResult.js';
+import { error, ok, type ValidationResult } from './ValidationResult';
 
 export const validateCoverageResultsFilePath = (
   filePath: string | undefined

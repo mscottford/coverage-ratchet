@@ -1,5 +1,5 @@
 import { minimatch } from 'minimatch';
-import { runProcess } from '~/process/runProcess.js';
+import { runProcess } from '~/process/runProcess';
 
 export type CleanResult =
   | { success: true }

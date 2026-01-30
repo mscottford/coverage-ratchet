@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ProjectOptions } from '~/types/ProjectOptions.js';
-import { runCoverageRatchet } from './runCoverageRatchet.js';
+import type { ProjectOptions } from '~/types/ProjectOptions';
+import { runCoverageRatchet } from './runCoverageRatchet';
 
 const mockRunPreflightChecks = vi.fn();
 const mockSetupEnvironment = vi.fn();

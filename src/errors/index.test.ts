@@ -7,7 +7,7 @@ import {
   PreflightError,
   PullRequestError,
   SetupError,
-} from './index.js';
+} from './index';
 
 describe('CoverageRatchetError', () => {
   it('should have correct name', () => {

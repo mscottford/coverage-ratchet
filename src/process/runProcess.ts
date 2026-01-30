@@ -5,7 +5,7 @@ import {
   logCommandComplete,
   logStderr,
   logStdout,
-} from '~/logging/index.js';
+} from '~/logging/index';
 
 export interface RunProcessOptions {
   command: string;

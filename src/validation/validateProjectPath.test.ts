@@ -1,6 +1,6 @@
 import { vol } from 'memfs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { validateProjectPath } from './validateProjectPath.js';
+import { validateProjectPath } from './validateProjectPath';
 
 vi.mock('node:fs', (await import('~/test/mocks/memfs')).usingMemfs);
 

@@ -1,4 +1,4 @@
-import { runProcess } from '~/process/runProcess.js';
+import { runProcess } from '~/process/runProcess';
 
 type BranchResult =
   | { success: true }

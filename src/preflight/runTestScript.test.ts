@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { runTestScript } from './runTestScript.js';
+import { runTestScript } from './runTestScript';
 
 const mockRunProcess = vi.fn();
 const mockExistsSync = vi.fn();

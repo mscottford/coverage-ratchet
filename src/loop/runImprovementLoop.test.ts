@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { runImprovementLoop } from './runImprovementLoop.js';
-import type { LoopOptions } from './types.js';
+import { runImprovementLoop } from './runImprovementLoop';
+import type { LoopOptions } from './types';
 
 const mockRunIteration = vi.fn();
 const mockRunTestScript = vi.fn();

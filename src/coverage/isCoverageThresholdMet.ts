@@ -1,4 +1,4 @@
-import type { CoverageReport } from './types.js';
+import type { CoverageReport } from './types';
 
 export interface ThresholdResult {
   /** Whether the coverage threshold is met */

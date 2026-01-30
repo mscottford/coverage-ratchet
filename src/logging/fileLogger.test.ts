@@ -6,7 +6,7 @@ import {
   logStderr,
   logStdout,
   logToFile,
-} from './fileLogger.js';
+} from './fileLogger';
 
 const mockWriteFileSync = vi.fn();
 const mockAppendFileSync = vi.fn();

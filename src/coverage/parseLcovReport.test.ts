@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseLcovReport } from './parseLcovReport.js';
+import { parseLcovReport } from './parseLcovReport';
 
 describe.concurrent('parseLcovReport', () => {
   it('should parse a simple LCOV report with one file', () => {

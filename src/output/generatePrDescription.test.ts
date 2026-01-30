@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { generatePrDescription } from './generatePrDescription.js';
+import { generatePrDescription } from './generatePrDescription';
 
 describe.concurrent('generatePrDescription', () => {
   it('should include coverage improvement summary', () => {

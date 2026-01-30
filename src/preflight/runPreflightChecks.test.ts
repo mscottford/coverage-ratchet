@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { runPreflightChecks } from './runPreflightChecks.js';
+import { runPreflightChecks } from './runPreflightChecks';
 
 const mockCheckClaudeCli = vi.fn();
 const mockCheckCoverageRatchetCli = vi.fn();

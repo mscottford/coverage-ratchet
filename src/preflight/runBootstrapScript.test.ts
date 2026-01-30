@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { runBootstrapScript } from './runBootstrapScript.js';
+import { runBootstrapScript } from './runBootstrapScript';
 
 const mockRunProcess = vi.fn();
 

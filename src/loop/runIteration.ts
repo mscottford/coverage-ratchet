@@ -7,17 +7,17 @@ import {
   generateCommitMessage,
   generateSettings,
   invokeClaude,
-} from '~/claude/index.js';
+} from '~/claude/index';
 import {
   generateCoverageSummary,
   isCoverageThresholdMet,
   parseLcovReport,
-} from '~/coverage/index.js';
-import { gitClean, gitCommit, gitGetChangedFiles } from '~/git/index.js';
-import { runBootstrapScript } from '~/preflight/runBootstrapScript.js';
-import { runTestScript } from '~/preflight/runTestScript.js';
-import { noopLogger, noopTaskLogFactory } from '~/types/index.js';
-import type { IterationOptions, IterationResult } from './types.js';
+} from '~/coverage/index';
+import { gitClean, gitCommit, gitGetChangedFiles } from '~/git/index';
+import { runBootstrapScript } from '~/preflight/runBootstrapScript';
+import { runTestScript } from '~/preflight/runTestScript';
+import { noopLogger, noopTaskLogFactory } from '~/types/index';
+import type { IterationOptions, IterationResult } from './types';
 
 /**
  * Runs a single iteration of the coverage improvement loop.

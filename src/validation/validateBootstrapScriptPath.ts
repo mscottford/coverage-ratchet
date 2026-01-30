@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { error, ok, type ValidationResult } from './ValidationResult.js';
+import { error, ok, type ValidationResult } from './ValidationResult';
 
 /**
  * Check if a file has any execute permission (user, group, or other).

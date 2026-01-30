@@ -1,13 +1,13 @@
-export type { ValidationResult } from './ValidationResult.js';
-export { toClackValidator } from './ValidationResult.js';
+export type { ValidationResult } from './ValidationResult';
+export { toClackValidator } from './ValidationResult';
 
-export { validateBootstrapScriptPath } from './validateBootstrapScriptPath.js';
-export { validateBranchName } from './validateBranchName.js';
-export { validateCoverageResultsFilePath } from './validateCoverageResultsFilePath.js';
-export { validateCoverageThreshold } from './validateCoverageThreshold.js';
-export { validateFailureThreshold } from './validateFailureThreshold.js';
-export { validateLcovFormat } from './validateLcovFormat.js';
-export { validateProjectPath } from './validateProjectPath.js';
-export { validateTestFilePattern } from './validateTestFilePattern.js';
-export { validateTestingGuidelinesPath } from './validateTestingGuidelinesPath.js';
-export { validateTestScriptPath } from './validateTestScriptPath.js';
+export { validateBootstrapScriptPath } from './validateBootstrapScriptPath';
+export { validateBranchName } from './validateBranchName';
+export { validateCoverageResultsFilePath } from './validateCoverageResultsFilePath';
+export { validateCoverageThreshold } from './validateCoverageThreshold';
+export { validateFailureThreshold } from './validateFailureThreshold';
+export { validateLcovFormat } from './validateLcovFormat';
+export { validateProjectPath } from './validateProjectPath';
+export { validateTestFilePattern } from './validateTestFilePattern';
+export { validateTestingGuidelinesPath } from './validateTestingGuidelinesPath';
+export { validateTestScriptPath } from './validateTestScriptPath';

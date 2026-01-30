@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validateFailureThreshold } from './validateFailureThreshold.js';
+import { validateFailureThreshold } from './validateFailureThreshold';
 
 describe.concurrent('validateFailureThreshold', () => {
   it('should return error when value is undefined', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { error, ok, toClackValidator } from './ValidationResult.js';
+import { error, ok, toClackValidator } from './ValidationResult';
 
 describe('validationResult', () => {
   describe('ok', () => {

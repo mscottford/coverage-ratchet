@@ -1,4 +1,4 @@
-import { error, ok, type ValidationResult } from './ValidationResult.js';
+import { error, ok, type ValidationResult } from './ValidationResult';
 
 export const validateCoverageThreshold = (
   value: string | undefined

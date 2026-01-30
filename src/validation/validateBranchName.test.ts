@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validateBranchName } from './validateBranchName.js';
+import { validateBranchName } from './validateBranchName';
 
 describe.concurrent('validateBranchName', () => {
   it('should return error when value is undefined', () => {

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createPullRequest } from './createPullRequest.js';
+import { createPullRequest } from './createPullRequest';
 
 const mockRunProcess = vi.fn();
 

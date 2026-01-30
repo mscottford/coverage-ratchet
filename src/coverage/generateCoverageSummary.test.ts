@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { generateCoverageSummary } from './generateCoverageSummary.js';
-import type { CoverageReport, FileCoverage } from './types.js';
+import { generateCoverageSummary } from './generateCoverageSummary';
+import type { CoverageReport, FileCoverage } from './types';
 
 describe.concurrent('generateCoverageSummary', () => {
   const createFile = (

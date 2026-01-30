@@ -1,4 +1,4 @@
-import type { CommitInfo, LoopResult } from '~/loop/types.js';
+import type { CommitInfo, LoopResult } from '~/loop/types';
 
 interface GenerateRunSummaryOptions {
   /** Starting coverage percentage */

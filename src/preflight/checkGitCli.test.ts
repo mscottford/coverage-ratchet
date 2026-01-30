@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { checkGitCli } from './checkGitCli.js';
+import { checkGitCli } from './checkGitCli';
 
 const mockRunProcess = vi.fn();
 

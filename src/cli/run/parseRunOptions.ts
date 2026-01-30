@@ -1,10 +1,10 @@
 import { Command } from 'commander';
 import type { ProjectOptions } from '~/types';
-import { matchPattern } from '../internal/match-pattern/index.js';
+import { matchPattern } from '../internal/match-pattern/index';
 import {
   configureRunCommand,
   type RunCommandOptions,
-} from './configureRunCommand.js';
+} from './configureRunCommand';
 
 export interface ParseResult {
   /** Whether a command was invoked (vs help/version shown) */

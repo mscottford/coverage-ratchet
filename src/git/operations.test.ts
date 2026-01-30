@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { gitClean, gitCommit, gitGetChangedFiles } from './operations.js';
+import { gitClean, gitCommit, gitGetChangedFiles } from './operations';
 
 const mockRunProcess = vi.fn();
 

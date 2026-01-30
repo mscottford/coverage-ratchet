@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { generateRunSummary } from './generateRunSummary.js';
+import { generateRunSummary } from './generateRunSummary';
 
 describe.concurrent('generateRunSummary', () => {
   it('should show starting coverage', () => {

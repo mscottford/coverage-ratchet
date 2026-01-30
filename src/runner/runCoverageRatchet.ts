@@ -1,17 +1,17 @@
-import { gitPush } from '~/git/index.js';
-import { createPullRequest } from '~/github/index.js';
-import { runImprovementLoop } from '~/loop/index.js';
-import type { LoopResult } from '~/loop/types.js';
-import { generatePrDescription, generateRunSummary } from '~/output/index.js';
-import { runPreflightChecks } from '~/preflight/runPreflightChecks.js';
-import { setupEnvironment } from '~/setup/setupEnvironment.js';
+import { gitPush } from '~/git/index';
+import { createPullRequest } from '~/github/index';
+import { runImprovementLoop } from '~/loop/index';
+import type { LoopResult } from '~/loop/types';
+import { generatePrDescription, generateRunSummary } from '~/output/index';
+import { runPreflightChecks } from '~/preflight/runPreflightChecks';
+import { setupEnvironment } from '~/setup/setupEnvironment';
 import {
   type Logger,
   noopLogger,
   noopTaskLogFactory,
   type ProjectOptions,
   type TaskLogFactory,
-} from '~/types/index.js';
+} from '~/types/index';
 
 export interface RunResult {
   success: boolean;

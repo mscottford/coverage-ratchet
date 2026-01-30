@@ -5,4 +5,4 @@ export {
   logStderr,
   logStdout,
   logToFile,
-} from './fileLogger.js';
+} from './fileLogger';

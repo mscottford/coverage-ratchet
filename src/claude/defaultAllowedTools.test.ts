@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_ALLOWED_TOOLS,
   type DefaultAllowedTool,
-} from './defaultAllowedTools.js';
+} from './defaultAllowedTools';
 
 describe('DEFAULT_ALLOWED_TOOLS', () => {
   it('should export a non-empty array', () => {

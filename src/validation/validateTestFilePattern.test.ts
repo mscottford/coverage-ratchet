@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validateTestFilePattern } from './validateTestFilePattern.js';
+import { validateTestFilePattern } from './validateTestFilePattern';
 
 describe.concurrent('validateTestFilePattern', () => {
   it('should return error when value is undefined', () => {

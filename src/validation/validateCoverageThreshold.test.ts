@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validateCoverageThreshold } from './validateCoverageThreshold.js';
+import { validateCoverageThreshold } from './validateCoverageThreshold';
 
 describe.concurrent('validateCoverageThreshold', () => {
   it('should return valid for valid percentage 0', () => {

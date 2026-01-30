@@ -3,7 +3,7 @@ import {
   cliOptionsToProjectOptions,
   type RunCommandOptions,
   validateRequiredOptions,
-} from '~/cli/run/index.js';
+} from '~/cli/run/index';
 import type { ProjectOptions } from '~/types';
 
 /**

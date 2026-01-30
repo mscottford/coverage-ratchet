@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { generateSettings } from './generateSettings.js';
+import { generateSettings } from './generateSettings';
 
 describe('generateSettings', () => {
   describe('basic structure', () => {
