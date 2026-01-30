@@ -30,11 +30,11 @@ export interface RunCommandOptions {
  * Configures the run command on the given program.
  *
  * @param program - The Commander program to add the run command to
- * @param onAction - Callback invoked when the run command is executed
+ * @param handler - Callback invoked when the run command is executed
  */
 export const configureRunCommand = (
   program: Command,
-  onAction: (options: RunCommandOptions) => void
+  handler: (options: RunCommandOptions) => void
 ): void => {
   program
     .command('run')
@@ -111,7 +111,7 @@ export const configureRunCommand = (
       'Path to a log file for CLI output (useful for debugging)'
     )
     .action((opts) => {
-      onAction({
+      handler({
         interactive: opts.interactive,
         project: opts.project,
         testScript: opts.testScript,
