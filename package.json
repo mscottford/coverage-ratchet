@@ -24,7 +24,7 @@
     "lint:fix": "biome lint --write .",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "validate": "pnpm run lint && pnpm run typecheck && pnpm test",
+    "validate": "pnpm run build && pnpm run lint && pnpm check && pnpm run typecheck && pnpm test",
     "validate:ci": "pnpm run validate",
     "format": "biome format --write .",
     "check": "biome check .",
