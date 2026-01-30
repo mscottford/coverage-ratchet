@@ -32,7 +32,7 @@
     "format": "biome format --write .",
     "check": "biome check .",
     "check:fix": "biome check --write .",
-    "prepare": "husky || true"
+    "prepare": "pnpm run build && husky || true"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,json}": [
