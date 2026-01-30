@@ -13,7 +13,10 @@
   "bin": {
     "coverage-ratchet": "dist/index.js"
   },
-  "files": ["README.md", "dist/**/*.js"],
+  "files": [
+    "README.md",
+    "dist/**/*.js"
+  ],
   "scripts": {
     "build": "tsdown",
     "postbuild": "chmod +x dist/index.js",
@@ -32,8 +35,13 @@
     "prepare": "husky || true"
   },
   "lint-staged": {
-    "*.{ts,tsx,js,jsx,json}": ["biome check --write --no-errors-on-unmatched"],
-    "*.{ts,tsx}": ["sh -c 'npm run typecheck'", "vitest related --run"]
+    "*.{ts,tsx,js,jsx,json}": [
+      "biome check --write --no-errors-on-unmatched"
+    ],
+    "*.{ts,tsx}": [
+      "sh -c 'npm run typecheck'",
+      "vitest related --run"
+    ]
   },
   "dependencies": {
     "@clack/prompts": "^1.0.0-alpha.9",
@@ -45,18 +53,18 @@
     "ts-morph": "^27.0.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "^1.9.4",
+    "@biomejs/biome": "^2.3.13",
     "@types/ejs": "^3.1.5",
-    "@types/node": "^18.0.0",
-    "@vitest/coverage-v8": "^2.1.9",
+    "@types/node": "^18.19.130",
+    "@vitest/coverage-v8": "^4.0.18",
     "husky": "^9.1.7",
-    "lint-staged": "^16.0.0",
-    "memfs": "^4.36.0",
-    "rimraf": "^6.0.1",
-    "tsdown": "^0.11.13",
-    "typescript": "^5.8.3",
+    "lint-staged": "^16.2.7",
+    "memfs": "^4.56.10",
+    "rimraf": "^6.1.2",
+    "tsdown": "^0.20.1",
+    "typescript": "^5.9.3",
     "unplugin-macros": "^0.18.7",
-    "vitest": "^2.1.9"
+    "vitest": "^4.0.18"
   },
   "engines": {
     "node": ">=18.0.0"

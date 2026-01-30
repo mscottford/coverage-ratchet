@@ -22,8 +22,7 @@ interface CheckResultMatchers<R = unknown> {
 
 declare module 'vitest' {
   // biome-ignore lint/suspicious/noExplicitAny: Required for matcher extension
-  interface Assertion<T = any> extends CheckResultMatchers<T> {}
-  interface AsymmetricMatchersContaining extends CheckResultMatchers {}
+  interface Matchers<T = any> extends CheckResultMatchers<T> {}
 }
 
 expect.extend({

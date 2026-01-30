@@ -3,8 +3,8 @@ export {
   type RunCommandOptions,
 } from './configureRunCommand.js';
 export {
-  parseRunOptions,
-  validateRequiredOptions,
   cliOptionsToProjectOptions,
   type ParseResult,
+  parseRunOptions,
+  validateRequiredOptions,
 } from './parseRunOptions.js';

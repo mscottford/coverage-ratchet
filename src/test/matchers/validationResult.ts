@@ -8,8 +8,7 @@ interface CustomMatchers<R = unknown> {
 
 declare module 'vitest' {
   // biome-ignore lint/suspicious/noExplicitAny: Required for matcher extension
-  interface Assertion<T = any> extends CustomMatchers<T> {}
-  interface AsymmetricMatchersContaining extends CustomMatchers {}
+  interface Matchers<T = any> extends CustomMatchers<T> {}
 }
 
 expect.extend({

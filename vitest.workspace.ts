@@ -9,7 +9,6 @@ export default defineWorkspace([
       pool: 'threads',
       isolate: false,
       include: ['src/**/*.test.ts', 'src/**/*.test.mts'],
-      setupFiles: ['./src/test/setup.ts'],
     },
   },
 ]);

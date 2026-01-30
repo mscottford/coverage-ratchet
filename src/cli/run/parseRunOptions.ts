@@ -2,8 +2,8 @@ import { Command } from 'commander';
 import type { ProjectOptions } from '~/types';
 import { matchPattern } from '../internal/match-pattern/index.js';
 import {
-  type RunCommandOptions,
   configureRunCommand,
+  type RunCommandOptions,
 } from './configureRunCommand.js';
 
 export interface ParseResult {

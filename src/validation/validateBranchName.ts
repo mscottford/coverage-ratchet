@@ -1,4 +1,4 @@
-import { type ValidationResult, error, ok } from './ValidationResult.js';
+import { error, ok, type ValidationResult } from './ValidationResult.js';
 
 /**
  * Validates a Git branch name according to Git's naming rules.

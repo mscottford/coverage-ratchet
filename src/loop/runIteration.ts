@@ -2,8 +2,8 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
-  DEFAULT_ALLOWED_TOOLS,
   buildCoveragePrompt,
+  DEFAULT_ALLOWED_TOOLS,
   generateCommitMessage,
   generateSettings,
   invokeClaude,

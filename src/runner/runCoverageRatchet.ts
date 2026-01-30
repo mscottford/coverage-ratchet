@@ -7,10 +7,10 @@ import { runPreflightChecks } from '~/preflight/runPreflightChecks.js';
 import { setupEnvironment } from '~/setup/setupEnvironment.js';
 import {
   type Logger,
-  type ProjectOptions,
-  type TaskLogFactory,
   noopLogger,
   noopTaskLogFactory,
+  type ProjectOptions,
+  type TaskLogFactory,
 } from '~/types/index.js';
 
 export interface RunResult {

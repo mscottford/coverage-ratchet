@@ -3,7 +3,7 @@ import { checkoutBranch, createBranch } from '~/git/branch.js';
 import { isWorkingDirectoryClean } from '~/git/repository.js';
 import { createWorktree, getWorktreePath } from '~/git/worktree.js';
 import { runBootstrapScript } from '~/preflight/runBootstrapScript.js';
-import { type TaskLog, noopTaskLog } from '~/types/index.js';
+import { noopTaskLog, type TaskLog } from '~/types/index.js';
 
 type SetupResult =
   | { success: true; workingDirectory: string }

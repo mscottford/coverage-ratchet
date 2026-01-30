@@ -1,7 +1,7 @@
-export { checkClaudeCli, type ClaudeCliCheckResult } from './checkClaudeCli.js';
+export { type ClaudeCliCheckResult, checkClaudeCli } from './checkClaudeCli.js';
 export {
-  checkCoverageRatchetCli,
   type CoverageRatchetCliCheckResult,
+  checkCoverageRatchetCli,
 } from './checkCoverageRatchetCli.js';
 export {
   checkGhAuth,
@@ -15,11 +15,11 @@ export {
   type GitStateCheckOptions,
   type GitStateCheckResult,
 } from './checkGitState.js';
+export { runBootstrapScript } from './runBootstrapScript.js';
 export {
-  runPreflightChecks,
   type PreflightCheckOptions,
   type PreflightCheckResults,
   type PreflightResult,
+  runPreflightChecks,
 } from './runPreflightChecks.js';
-export { runBootstrapScript } from './runBootstrapScript.js';
 export { runTestScript } from './runTestScript.js';

@@ -1,8 +1,8 @@
 export {
   initFileLogger,
-  logToFile,
   logCommand,
-  logStdout,
-  logStderr,
   logCommandComplete,
+  logStderr,
+  logStdout,
+  logToFile,
 } from './fileLogger.js';

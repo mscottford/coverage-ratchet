@@ -1,17 +1,17 @@
-import { type TaskLog, noopTaskLog } from '~/types/index.js';
+import { noopTaskLog, type TaskLog } from '~/types/index.js';
 import { type ClaudeCliCheckResult, checkClaudeCli } from './checkClaudeCli';
 import {
   type CoverageRatchetCliCheckResult,
   checkCoverageRatchetCli,
 } from './checkCoverageRatchetCli';
 import {
-  type GhAuthCheckResult,
-  type GhCliCheckResult,
   checkGhAuth,
   checkGhCli,
+  type GhAuthCheckResult,
+  type GhCliCheckResult,
 } from './checkGhCli';
-import { type GitCliCheckResult, checkGitCli } from './checkGitCli';
-import { type GitStateCheckResult, checkGitState } from './checkGitState';
+import { checkGitCli, type GitCliCheckResult } from './checkGitCli';
+import { checkGitState, type GitStateCheckResult } from './checkGitState';
 
 export interface PreflightCheckOptions {
   projectPath: string;

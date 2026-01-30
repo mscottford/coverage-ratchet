@@ -1,5 +1,5 @@
 import { runProcess } from '~/process/runProcess.js';
-import { type TaskLogFactory, noopTaskLogFactory } from '~/types/index.js';
+import { noopTaskLogFactory, type TaskLogFactory } from '~/types/index.js';
 
 /**
  * Formats tool usage details for display.

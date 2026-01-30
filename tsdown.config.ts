@@ -6,6 +6,7 @@ export default defineConfig({
   format: 'esm',
   platform: 'node',
   target: 'node18',
+  fixedExtension: false,
   minify: true,
   sourcemap: true,
   clean: true,

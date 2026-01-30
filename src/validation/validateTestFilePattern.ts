@@ -1,4 +1,4 @@
-import { type ValidationResult, error, ok } from './ValidationResult.js';
+import { error, ok, type ValidationResult } from './ValidationResult.js';
 
 /**
  * Checks if a string has balanced pairs of opening and closing characters.

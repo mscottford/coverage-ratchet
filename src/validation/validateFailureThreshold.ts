@@ -1,4 +1,4 @@
-import { type ValidationResult, error, ok } from './ValidationResult.js';
+import { error, ok, type ValidationResult } from './ValidationResult.js';
 
 /**
  * Validates a failure threshold value.

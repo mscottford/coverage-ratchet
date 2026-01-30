@@ -165,7 +165,6 @@ describe('matchPattern', () => {
     it('returns exit code 1 when no file path is provided', () => {
       // Clear any env var that might be set
       const originalEnv = process.env.CLAUDE_TOOL_INPUT_FILE_PATH;
-      // biome-ignore lint/performance/noDelete: Required to properly unset env var (setting to undefined becomes string "undefined")
       delete process.env.CLAUDE_TOOL_INPUT_FILE_PATH;
 
       try {
@@ -201,7 +200,6 @@ describe('matchPattern', () => {
         if (originalEnv !== undefined) {
           process.env.CLAUDE_TOOL_INPUT_FILE_PATH = originalEnv;
         } else {
-          // biome-ignore lint/performance/noDelete: Required to properly unset env var
           delete process.env.CLAUDE_TOOL_INPUT_FILE_PATH;
         }
       }
@@ -224,7 +222,6 @@ describe('matchPattern', () => {
         if (originalEnv !== undefined) {
           process.env.CLAUDE_TOOL_INPUT_FILE_PATH = originalEnv;
         } else {
-          // biome-ignore lint/performance/noDelete: Required to properly unset env var
           delete process.env.CLAUDE_TOOL_INPUT_FILE_PATH;
         }
       }

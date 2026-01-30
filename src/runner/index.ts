@@ -1,1 +1,1 @@
-export { runCoverageRatchet, type RunResult } from './runCoverageRatchet.js';
+export { type RunResult, runCoverageRatchet } from './runCoverageRatchet.js';

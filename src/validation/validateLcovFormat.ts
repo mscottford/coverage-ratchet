@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { type ValidationResult, error, ok } from './ValidationResult.js';
+import { error, ok, type ValidationResult } from './ValidationResult.js';
 
 /**
  * Validates that a file is in LCOV format.

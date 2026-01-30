@@ -1,7 +1,7 @@
 import { log } from '@clack/prompts';
 import {
-  type RunCommandOptions,
   cliOptionsToProjectOptions,
+  type RunCommandOptions,
   validateRequiredOptions,
 } from '~/cli/run/index.js';
 import type { ProjectOptions } from '~/types';

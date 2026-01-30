@@ -1,4 +1,4 @@
-import { path, confirm, log, note, taskLog, text } from '@clack/prompts';
+import { confirm, log, note, path, taskLog, text } from '@clack/prompts';
 import { outdent } from 'outdent';
 import { runProcess } from '~/process/runProcess';
 import type { ProjectOptions } from '~/types';
@@ -11,8 +11,8 @@ import {
   validateFailureThreshold,
   validateProjectPath,
   validateTestFilePattern,
-  validateTestScriptPath,
   validateTestingGuidelinesPath,
+  validateTestScriptPath,
 } from '~/validation';
 
 /**
