@@ -6,7 +6,8 @@ export default defineWorkspace([
     test: {
       name: 'unit',
       environment: 'node',
-      pool: 'vmThreads',
+      pool: 'threads',
+      isolate: false,
       include: ['src/**/*.test.ts', 'src/**/*.test.mts'],
       setupFiles: ['./src/test/setup.ts'],
     },
