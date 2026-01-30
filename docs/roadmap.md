@@ -16,6 +16,7 @@ The focus of this release is to simplify the initial setup process for users by 
 Also during this release, we'll add some robust automated end-to-end and integration tests that will help ensure that the system works as expected. 
 - The end-to-end tests will simulate real scenarios against a sample project that will be copied into a temporary directory, and the CLI will be exercised programmatically to verify that the expected behavior occurs. 
 - Integration tests will be added to verify that the individual components of the system work together correctly.
+- Both category of tests will be designed for performance to minimize the impact on overall test suite runtime.
 
 ## v1.2 - Performance/Cost Improvements
 
