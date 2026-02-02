@@ -9,11 +9,10 @@ interface RunBootstrapScriptOptions {
   workingDirectory: string;
 }
 
-export const runBootstrapScript = async (
-  options: RunBootstrapScriptOptions
-): Promise<BootstrapScriptResult> => {
-  const { bootstrapScriptPath, workingDirectory } = options;
-
+export const runBootstrapScript = async ({
+  bootstrapScriptPath,
+  workingDirectory,
+}: RunBootstrapScriptOptions): Promise<BootstrapScriptResult> => {
   if (!bootstrapScriptPath) {
     return { success: true };
   }

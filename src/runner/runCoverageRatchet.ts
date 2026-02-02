@@ -43,10 +43,11 @@ interface RunCoverageRatchetOptions {
  * @param options - Configuration for the run
  * @returns Result of the complete run
  */
-export const runCoverageRatchet = async (
-  options: RunCoverageRatchetOptions
-): Promise<RunResult> => {
-  const { projectOptions, createTaskLog, logger } = options;
+export const runCoverageRatchet = async ({
+  projectOptions,
+  createTaskLog,
+  logger,
+}: RunCoverageRatchetOptions): Promise<RunResult> => {
   const taskLogFactory = createTaskLog ?? noopTaskLogFactory;
   const log = logger ?? noopLogger;
 

@@ -34,11 +34,12 @@ interface RemoveWorktreeOptions {
  * @param options - Configuration for creating the worktree
  * @returns Result indicating success with worktree path, or failure with error message
  */
-export const createWorktree = async (
-  options: CreateWorktreeOptions
-): Promise<WorktreeResult> => {
-  const { repoPath, branchName, worktreePath, createBranch = true } = options;
-
+export const createWorktree = async ({
+  repoPath,
+  branchName,
+  worktreePath,
+  createBranch = true,
+}: CreateWorktreeOptions): Promise<WorktreeResult> => {
   try {
     const args = createBranch
       ? ['worktree', 'add', '-b', branchName, worktreePath]
@@ -122,11 +123,11 @@ export const getWorktreePath = async (
  * @param options - Configuration for removing the worktree
  * @returns Result indicating success or failure with error message
  */
-export const removeWorktree = async (
-  options: RemoveWorktreeOptions
-): Promise<RemoveWorktreeResult> => {
-  const { repoPath, worktreePath, force = false } = options;
-
+export const removeWorktree = async ({
+  repoPath,
+  worktreePath,
+  force = false,
+}: RemoveWorktreeOptions): Promise<RemoveWorktreeResult> => {
   try {
     const args = force
       ? ['worktree', 'remove', '--force', worktreePath]

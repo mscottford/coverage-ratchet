@@ -13,10 +13,11 @@ interface GenerateCommitMessageOptions {
  * @param options - Information about the coverage changes
  * @returns A formatted git commit message
  */
-export const generateCommitMessage = (
-  options: GenerateCommitMessageOptions
-): string => {
-  const { previousCoverage, currentCoverage, filesChanged } = options;
+export const generateCommitMessage = ({
+  previousCoverage,
+  currentCoverage,
+  filesChanged,
+}: GenerateCommitMessageOptions): string => {
   const improvement = currentCoverage - previousCoverage;
 
   // Subject line

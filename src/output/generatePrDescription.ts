@@ -15,10 +15,11 @@ interface GeneratePrDescriptionOptions {
  * @param options - Information about the coverage improvements
  * @returns Formatted PR description in markdown
  */
-export const generatePrDescription = (
-  options: GeneratePrDescriptionOptions
-): string => {
-  const { startingCoverage, finalCoverage, commits } = options;
+export const generatePrDescription = ({
+  startingCoverage,
+  finalCoverage,
+  commits,
+}: GeneratePrDescriptionOptions): string => {
   const improvement = finalCoverage - startingCoverage;
 
   const lines: string[] = [];

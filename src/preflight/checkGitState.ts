@@ -25,11 +25,12 @@ export type GitStateCheckResult =
  * 3. If starting new run: branch/worktree should not exist
  * 4. If continuing: branch/worktree should exist
  */
-export const checkGitState = async (
-  options: GitStateCheckOptions
-): Promise<GitStateCheckResult> => {
-  const { projectPath, branchName, useWorktree, continueExisting } = options;
-
+export const checkGitState = async ({
+  projectPath,
+  branchName,
+  useWorktree,
+  continueExisting,
+}: GitStateCheckOptions): Promise<GitStateCheckResult> => {
   // Check if project is a Git repository
   const isRepo = await isGitRepository(projectPath);
   if (!isRepo) {

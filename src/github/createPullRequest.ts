@@ -23,11 +23,13 @@ interface CreatePullRequestOptions {
  * @param options - PR creation options
  * @returns Result with PR URL on success, or error message on failure
  */
-export const createPullRequest = async (
-  options: CreatePullRequestOptions
-): Promise<CreatePrResult> => {
-  const { repoPath, title, body, baseBranch, draft = false } = options;
-
+export const createPullRequest = async ({
+  repoPath,
+  title,
+  body,
+  baseBranch,
+  draft = false,
+}: CreatePullRequestOptions): Promise<CreatePrResult> => {
   const args = [
     'pr',
     'create',

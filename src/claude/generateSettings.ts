@@ -67,10 +67,9 @@ const createFileFilterCommand = (
  * @param options - Configuration options
  * @returns Claude settings object
  */
-export const generateSettings = (
-  options: GenerateSettingsOptions
-): ClaudeSettings => {
-  const { testFilePattern } = options;
+export const generateSettings = ({
+  testFilePattern,
+}: GenerateSettingsOptions): ClaudeSettings => {
   const filterCommand = createFileFilterCommand(testFilePattern);
 
   return {

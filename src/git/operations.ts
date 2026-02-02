@@ -61,11 +61,12 @@ export const gitClean = async (repoPath: string): Promise<CleanResult> => {
  * @param options - Commit options including repo path and message
  * @returns Result with commit hash on success, or error message on failure
  */
-export const gitCommit = async (
-  options: GitCommitOptions
-): Promise<CommitResult> => {
-  const { repoPath, message, authorName, authorEmail } = options;
-
+export const gitCommit = async ({
+  repoPath,
+  message,
+  authorName,
+  authorEmail,
+}: GitCommitOptions): Promise<CommitResult> => {
   // Stage all changes
   const addResult = await runProcess({
     command: 'git',

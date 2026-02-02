@@ -47,13 +47,12 @@ const normalizePath = (filePath: string, pattern: string): string => {
  * @param options - The pattern to match, and optionally the file path
  * @returns Result indicating if the file matches and the exit code
  */
-export const matchPattern = (
-  options: MatchPatternOptions
-): MatchPatternResult => {
-  const { pattern } = options;
-
+export const matchPattern = ({
+  filePath: providedFilePath,
+  pattern,
+}: MatchPatternOptions): MatchPatternResult => {
   // Get file path from options or environment variable
-  const filePath = options.filePath ?? process.env.CLAUDE_TOOL_INPUT_FILE_PATH;
+  const filePath = providedFilePath ?? process.env.CLAUDE_TOOL_INPUT_FILE_PATH;
 
   if (!filePath) {
     return {

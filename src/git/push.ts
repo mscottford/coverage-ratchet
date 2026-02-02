@@ -19,9 +19,11 @@ interface GitPushOptions {
  * @param options - Push options including repo path and branch name
  * @returns Result indicating success or failure
  */
-export const gitPush = async (options: GitPushOptions): Promise<PushResult> => {
-  const { repoPath, branchName, remote = 'origin' } = options;
-
+export const gitPush = async ({
+  repoPath,
+  branchName,
+  remote = 'origin',
+}: GitPushOptions): Promise<PushResult> => {
   const result = await runProcess({
     command: 'git',
     args: ['push', '-u', remote, branchName],
