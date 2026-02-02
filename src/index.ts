@@ -6,7 +6,14 @@ import { initFileLogger } from '~/logging/index';
 import { runCoverageRatchet } from '~/runner';
 import type { TaskLogFactory, TaskLogOptions } from '~/types/index';
 
-// Track if we're shutting down to prevent multiple cleanup attempts
+/**
+ * Track if we're shutting down to prevent multiple cleanup attempts.
+ *
+ * Note on thread safety: In JavaScript's single-threaded event loop, this flag
+ * is safe without explicit locking because signal handlers (SIGINT/SIGTERM)
+ * execute synchronously within a single event loop tick. The check-and-set
+ * in handleShutdown cannot be interleaved by another async operation.
+ */
 let isShuttingDown = false;
 
 /**

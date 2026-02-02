@@ -24,6 +24,18 @@ export interface MatchPatternResult {
  * Normalizes a file path for consistent matching.
  * Strips leading slashes if the pattern doesn't start with a slash,
  * allowing relative patterns to match absolute paths.
+ *
+ * **Behavior notes:**
+ * - When the pattern is relative (e.g., `src/**\/*.test.ts`) and the file path
+ *   is absolute (e.g., `/src/foo.test.ts`), the leading slash is removed
+ *   from the path to enable matching.
+ * - This means `/src/foo.test.ts` becomes `src/foo.test.ts` which matches
+ *   the pattern `src/**\/*.test.ts`.
+ * - However, `/other/src/foo.test.ts` becomes `other/src/foo.test.ts` which
+ *   would NOT match `src/**\/*.test.ts` (this is expected behavior since
+ *   the file is not under the `src/` directory root).
+ * - For patterns like `**\/*.test.ts`, any absolute path will match as long
+ *   as the filename matches, since `**` matches any directory depth.
  */
 const normalizePath = (filePath: string, pattern: string): string => {
   // If the pattern doesn't start with a slash but the path does,

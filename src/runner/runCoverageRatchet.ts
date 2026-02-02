@@ -10,8 +10,65 @@ import {
   noopLogger,
   noopTaskLogFactory,
   type ProjectOptions,
+  type TaskLog,
   type TaskLogFactory,
 } from '~/types/index';
+
+interface PublishChangesOptions {
+  workingDirectory: string;
+  branchName: string;
+  baseBranch: string;
+  loopResult: LoopResult;
+  publishLog: TaskLog;
+}
+
+interface PublishChangesResult {
+  prUrl?: string;
+}
+
+/**
+ * Pushes changes to remote and creates a pull request.
+ */
+const publishChanges = async ({
+  workingDirectory,
+  branchName,
+  baseBranch,
+  loopResult,
+  publishLog,
+}: PublishChangesOptions): Promise<PublishChangesResult> => {
+  publishLog.message('Pushing changes...');
+  const pushResult = await gitPush({
+    repoPath: workingDirectory,
+    branchName,
+  });
+
+  if (!pushResult.success) {
+    publishLog.error('Failed to push changes');
+    return {};
+  }
+
+  publishLog.message('Creating pull request...');
+  const prDescription = generatePrDescription({
+    startingCoverage: loopResult.startingCoverage,
+    finalCoverage: loopResult.finalCoverage,
+    commits: loopResult.commits,
+  });
+
+  const prResult = await createPullRequest({
+    repoPath: workingDirectory,
+    title: `Improve test coverage from ${loopResult.startingCoverage}% to ${loopResult.finalCoverage}%`,
+    body: prDescription,
+    baseBranch,
+  });
+
+  if (prResult.success) {
+    publishLog.success('Pull request created');
+    return { prUrl: prResult.prUrl };
+  }
+
+  publishLog.error('Failed to create pull request');
+  return {};
+};
 
 export interface RunResult {
   success: boolean;
@@ -133,36 +190,16 @@ export const runCoverageRatchet = async ({
         title: 'Publishing changes',
         retainLog: true,
       });
-      publishLog.message('Pushing changes...');
-      const pushResult = await gitPush({
-        repoPath: workingDirectory,
+
+      const publishResult = await publishChanges({
+        workingDirectory,
         branchName: projectOptions.branchName,
+        baseBranch: projectOptions.baseBranch,
+        loopResult,
+        publishLog,
       });
 
-      if (pushResult.success) {
-        publishLog.message('Creating pull request...');
-        const prDescription = generatePrDescription({
-          startingCoverage: loopResult.startingCoverage,
-          finalCoverage: loopResult.finalCoverage,
-          commits: loopResult.commits,
-        });
-
-        const prResult = await createPullRequest({
-          repoPath: workingDirectory,
-          title: `Improve test coverage from ${loopResult.startingCoverage}% to ${loopResult.finalCoverage}%`,
-          body: prDescription,
-          baseBranch: projectOptions.baseBranch,
-        });
-
-        if (prResult.success) {
-          prUrl = prResult.prUrl;
-          publishLog.success('Pull request created');
-        } else {
-          publishLog.error('Failed to create pull request');
-        }
-      } else {
-        publishLog.error('Failed to push changes');
-      }
+      prUrl = publishResult.prUrl;
     }
   }
 

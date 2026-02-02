@@ -16,6 +16,22 @@ import {
 } from '~/validation';
 
 /**
+ * Validates that a timeout value is a positive integer.
+ */
+const validateTimeoutMinutes = (
+  value: string | undefined
+): string | undefined => {
+  if (!value || value.trim() === '') {
+    return 'Please enter a timeout value.';
+  }
+  const num = Number.parseInt(value, 10);
+  if (Number.isNaN(num) || num <= 0) {
+    return 'Please enter a positive number.';
+  }
+  return undefined;
+};
+
+/**
  * Collects project options through interactive prompts.
  * Returns the validated ProjectOptions or exits the process on cancellation.
  */
@@ -29,6 +45,43 @@ export const collectInteractiveInputs = async (): Promise<ProjectOptions> => {
   if (typeof projectPath !== 'string') {
     log.error('Unexpected response. Exiting.');
     process.exit(1);
+  }
+
+  // Collect bootstrap script BEFORE test script (it may need to run first)
+  const bootstrapScriptPath = await path({
+    root: `${projectPath}/`,
+    directory: false,
+    message:
+      'Path to a bootstrap script to run before each iteration (optional, press Enter to skip):',
+    validate: toClackValidator(validateBootstrapScriptPath),
+  });
+  if (typeof bootstrapScriptPath === 'symbol') {
+    log.error('Unexpected response. Exiting.');
+    process.exit(1);
+  }
+
+  // Run bootstrap script if provided to verify it works
+  if (bootstrapScriptPath) {
+    const bootstrapCheck = taskLog({
+      title: 'Running your bootstrap script to make sure that it works',
+      limit: 5,
+    });
+    bootstrapCheck.message(bootstrapScriptPath);
+    const bootstrapResult = await runProcess({
+      command: bootstrapScriptPath,
+      args: [],
+      cwd: projectPath,
+      onStdoutLine: (line) => bootstrapCheck.message(line),
+      onStderrLine: (line) => bootstrapCheck.message(line),
+    });
+    if (bootstrapResult.exitCode === 0) {
+      log.success('Your bootstrap script ran successfully.');
+    } else {
+      log.error(
+        'There was an error running your bootstrap script. Please fix it and try again.'
+      );
+      process.exit(1);
+    }
   }
 
   note(
@@ -88,18 +141,6 @@ export const collectInteractiveInputs = async (): Promise<ProjectOptions> => {
     validate: toClackValidator(validateCoverageResultsFilePath),
   });
   if (typeof coverageResultsFilePath !== 'string') {
-    log.error('Unexpected response. Exiting.');
-    process.exit(1);
-  }
-
-  const bootstrapScriptPath = await path({
-    root: `${projectPath}/`,
-    directory: false,
-    message:
-      'Path to a bootstrap script to run before each iteration (optional, press Enter to skip):',
-    validate: toClackValidator(validateBootstrapScriptPath),
-  });
-  if (typeof bootstrapScriptPath === 'symbol') {
     log.error('Unexpected response. Exiting.');
     process.exit(1);
   }
@@ -178,6 +219,30 @@ export const collectInteractiveInputs = async (): Promise<ProjectOptions> => {
     process.exit(1);
   }
 
+  const testTimeoutMinutes = await text({
+    message:
+      'Test timeout in minutes (how long to wait for tests to complete)?',
+    placeholder: '5',
+    initialValue: '5',
+    validate: validateTimeoutMinutes,
+  });
+  if (typeof testTimeoutMinutes !== 'string') {
+    log.error('Unexpected response. Exiting.');
+    process.exit(1);
+  }
+
+  const claudeTimeoutMinutes = await text({
+    message:
+      'Claude timeout in minutes (how long to wait for Claude to respond)?',
+    placeholder: '20',
+    initialValue: '20',
+    validate: validateTimeoutMinutes,
+  });
+  if (typeof claudeTimeoutMinutes !== 'string') {
+    log.error('Unexpected response. Exiting.');
+    process.exit(1);
+  }
+
   const createPullRequest = await confirm({
     message: 'Create a pull request when finished?',
     initialValue: true,
@@ -199,8 +264,8 @@ export const collectInteractiveInputs = async (): Promise<ProjectOptions> => {
     branchName,
     continueExisting,
     failureThreshold: Number.parseInt(failureThreshold, 10),
-    testTimeoutMinutes: 5,
-    claudeTimeoutMinutes: 20,
+    testTimeoutMinutes: Number.parseInt(testTimeoutMinutes, 10),
+    claudeTimeoutMinutes: Number.parseInt(claudeTimeoutMinutes, 10),
     createPullRequest,
     baseBranch: 'main',
     commitAuthorName: 'Coverage Ratchet',
