@@ -30,7 +30,7 @@ describe('validateLcovFormat', () => {
     );
 
     expect(validateLcovFormat('/not-lcov.txt')).toBeError(
-      'The file does not appear to be in LCOV format. LCOV files should contain SF: (source file) markers.'
+      'The file does not appear to be in LCOV format. No source file entries (SF:) found.'
     );
   });
 
@@ -105,7 +105,7 @@ end_of_record
     vol.writeFileSync('/coverage.json', jsonContent);
 
     expect(validateLcovFormat('/coverage.json')).toBeError(
-      'The file does not appear to be in LCOV format. LCOV files should contain SF: (source file) markers.'
+      'The file does not appear to be in LCOV format. No source file entries (SF:) found.'
     );
   });
 
@@ -115,7 +115,7 @@ end_of_record
     vol.writeFileSync('/coverage.xml', xmlContent);
 
     expect(validateLcovFormat('/coverage.xml')).toBeError(
-      'The file does not appear to be in LCOV format. LCOV files should contain SF: (source file) markers.'
+      'The file does not appear to be in LCOV format. No source file entries (SF:) found.'
     );
   });
 
@@ -142,7 +142,7 @@ end_of_record
     vol.writeFileSync('/lowercase.info', lcovContent);
 
     expect(validateLcovFormat('/lowercase.info')).toBeError(
-      'The file does not appear to be in LCOV format. LCOV files should contain SF: (source file) markers.'
+      'The file does not appear to be in LCOV format. No source file entries (SF:) found.'
     );
   });
 });

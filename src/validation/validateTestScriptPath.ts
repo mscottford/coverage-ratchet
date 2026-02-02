@@ -1,16 +1,6 @@
 import fs from 'node:fs';
+import { isExecutable } from '~/fileSystem/isExecutable';
 import { error, ok, type ValidationResult } from './ValidationResult';
-
-/**
- * Check if a file has any execute permission (user, group, or other).
- * Uses statSync which correctly follows symlinks.
- */
-const isExecutable = (stats: fs.Stats): boolean => {
-  const S_IXUSR = 0o100; // User execute
-  const S_IXGRP = 0o010; // Group execute
-  const S_IXOTH = 0o001; // Other execute
-  return (stats.mode & (S_IXUSR | S_IXGRP | S_IXOTH)) !== 0;
-};
 
 export const validateTestScriptPath = (
   testScriptPath: string | undefined

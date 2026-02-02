@@ -1,3 +1,4 @@
+import { logToFile } from '~/logging/fileLogger';
 import { runProcess } from '~/process/runProcess';
 
 type WorktreeResult =
@@ -112,7 +113,9 @@ export const getWorktreePath = async (
     }
 
     return null;
-  } catch {
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    logToFile(`getWorktreePath error (ignored): ${message}`);
     return null;
   }
 };

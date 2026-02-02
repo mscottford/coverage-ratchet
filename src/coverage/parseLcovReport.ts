@@ -22,7 +22,7 @@ export const parseLcovReport = (content: string): CoverageReport => {
   const files: FileCoverage[] = [];
   const lines = content.split(/\r?\n/);
 
-  let currentFile: Partial<FileCoverage> | null = null;
+  let currentFile: FileCoverage | null = null;
 
   for (const line of lines) {
     const trimmedLine = line.trim();
@@ -44,7 +44,7 @@ export const parseLcovReport = (content: string): CoverageReport => {
         lineNumber: Number.parseInt(lineNum, 10),
         executionCount: Number.parseInt(execCount, 10),
       };
-      currentFile.lines?.push(lineCoverage);
+      currentFile.lines.push(lineCoverage);
     } else if (trimmedLine.startsWith('LF:') && currentFile) {
       // Lines found
       currentFile.linesFound = Number.parseInt(trimmedLine.slice(3), 10);
@@ -59,7 +59,7 @@ export const parseLcovReport = (content: string): CoverageReport => {
       currentFile.branchesHit = Number.parseInt(trimmedLine.slice(4), 10);
     } else if (trimmedLine === 'end_of_record' && currentFile) {
       // End of file record - add to files array
-      files.push(currentFile as FileCoverage);
+      files.push(currentFile);
       currentFile = null;
     }
   }

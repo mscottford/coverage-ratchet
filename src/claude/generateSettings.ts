@@ -66,7 +66,8 @@ const createFileFilterCommand = (
   if (logFilePath) {
     const escapedLogFilePath = escapeForShell(logFilePath);
     // Wrap command with logging to debug hook execution
-    return `(echo "[$(date -Iseconds)] Hook: file_path=$CLAUDE_TOOL_INPUT_FILE_PATH pattern=${escapedPattern}" >> "${escapedLogFilePath}"; ${matchCommand}; code=$?; echo "[$(date -Iseconds)] Hook result: exit_code=$code" >> "${escapedLogFilePath}"; exit $code)`;
+    // Use Node.js for timestamps instead of `date -Iseconds` which is GNU-specific and doesn't work on macOS
+    return `(echo "[$(node -e 'process.stdout.write(new Date().toISOString())')] Hook: file_path=$CLAUDE_TOOL_INPUT_FILE_PATH pattern=${escapedPattern}" >> "${escapedLogFilePath}"; ${matchCommand}; code=$?; echo "[$(node -e 'process.stdout.write(new Date().toISOString())')] Hook result: exit_code=$code" >> "${escapedLogFilePath}"; exit $code)`;
   }
 
   return matchCommand;

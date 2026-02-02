@@ -1,9 +1,10 @@
 import fs from 'node:fs';
+import { parseLcovReport } from '~/coverage/parseLcovReport';
 import { error, ok, type ValidationResult } from './ValidationResult';
 
 /**
- * Validates that a file is in LCOV format.
- * Checks for the presence of SF: (source file) markers which are required in LCOV files.
+ * Validates that a file is in LCOV format by attempting to parse it.
+ * This ensures the file not only contains LCOV markers but is structurally valid.
  */
 export const validateLcovFormat = (filePath: string): ValidationResult => {
   if (!fs.existsSync(filePath)) {
@@ -18,13 +19,21 @@ export const validateLcovFormat = (filePath: string): ValidationResult => {
     return error('The file is empty. Please provide a valid LCOV file.');
   }
 
-  // LCOV files must contain SF: markers for source files
-  // This is case-sensitive as per the LCOV format specification
-  if (!content.includes('SF:')) {
+  // Attempt to parse the file to validate its structure
+  try {
+    const report = parseLcovReport(content);
+
+    // Ensure the file contains at least one source file entry
+    if (report.files.length === 0) {
+      return error(
+        'The file does not appear to be in LCOV format. No source file entries (SF:) found.'
+      );
+    }
+
+    return ok();
+  } catch (parseError) {
     return error(
-      'The file does not appear to be in LCOV format. LCOV files should contain SF: (source file) markers.'
+      `The file could not be parsed as LCOV format: ${parseError instanceof Error ? parseError.message : String(parseError)}`
     );
   }
-
-  return ok();
 };
