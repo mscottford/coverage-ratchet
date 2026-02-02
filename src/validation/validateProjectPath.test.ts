@@ -99,4 +99,9 @@ describe('validateProjectPath', () => {
       "That path doesn't exist. Please provide one that does."
     );
   });
+
+  it('should return valid for current directory (root in memfs)', () => {
+    // In memfs, '/' is the root and always exists with full permissions
+    expect(validateProjectPath('/')).toBeValid();
+  });
 });
