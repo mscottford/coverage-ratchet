@@ -9,6 +9,7 @@ import type {
  * Parses an LCOV format coverage report string into a structured CoverageReport.
  *
  * LCOV format reference:
+ * @see https://github.com/linux-test-project/lcov/blob/master/man/geninfo.1
  * - SF:<path> - Source file path
  * - DA:<line>,<count> - Line data (line number, execution count)
  * - LF:<count> - Lines found (total coverable lines)
