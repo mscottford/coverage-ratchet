@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RunCommandOptions } from '~/cli/run/index';
-import { collectCliInputs } from './collectCliInputs';
+import { collectRunCommandCliInputs } from './collectRunCommandCliInputs';
 
 // Mock @clack/prompts
 const mockLogError = vi.fn();
@@ -13,7 +13,7 @@ vi.mock('@clack/prompts', () => ({
 // Mock process.exit
 const mockExit = vi.fn();
 
-describe('collectCliInputs', () => {
+describe('collectRunCommandCliInputs', () => {
   const originalExit = process.exit;
 
   beforeEach(() => {
@@ -52,7 +52,7 @@ describe('collectCliInputs', () => {
         logFile: '/path/to/log.txt',
       };
 
-      const result = collectCliInputs(options);
+      const result = collectRunCommandCliInputs(options);
 
       expect(result.projectPath).toBe('/path/to/project');
       expect(result.testScriptPath).toBe('/path/to/test.sh');
@@ -82,7 +82,7 @@ describe('collectCliInputs', () => {
         coverageThreshold: 80,
       };
 
-      const result = collectCliInputs(options);
+      const result = collectRunCommandCliInputs(options);
 
       expect(result.testFilePattern).toBe('**/*.test.ts');
       expect(result.useWorktree).toBe(true);
@@ -104,7 +104,7 @@ describe('collectCliInputs', () => {
         coverageThreshold: 80,
       };
 
-      collectCliInputs(options);
+      collectRunCommandCliInputs(options);
 
       expect(mockExit).not.toHaveBeenCalled();
     });
@@ -117,7 +117,7 @@ describe('collectCliInputs', () => {
         coverageThreshold: 80,
       };
 
-      collectCliInputs(options);
+      collectRunCommandCliInputs(options);
 
       expect(mockLogError).not.toHaveBeenCalled();
     });
@@ -131,7 +131,7 @@ describe('collectCliInputs', () => {
         coverageThreshold: 80,
       };
 
-      expect(() => collectCliInputs(options)).toThrow(
+      expect(() => collectRunCommandCliInputs(options)).toThrow(
         'process.exit called with code 1'
       );
       expect(mockLogError).toHaveBeenCalledTimes(1);
@@ -148,7 +148,7 @@ describe('collectCliInputs', () => {
         coverageThreshold: 80,
       };
 
-      expect(() => collectCliInputs(options)).toThrow(
+      expect(() => collectRunCommandCliInputs(options)).toThrow(
         'process.exit called with code 1'
       );
       expect(mockLogError).toHaveBeenCalledWith(
@@ -163,7 +163,7 @@ describe('collectCliInputs', () => {
         coverageThreshold: 80,
       };
 
-      expect(() => collectCliInputs(options)).toThrow(
+      expect(() => collectRunCommandCliInputs(options)).toThrow(
         'process.exit called with code 1'
       );
       expect(mockLogError).toHaveBeenCalledWith(
@@ -178,7 +178,7 @@ describe('collectCliInputs', () => {
         coverageReport: '/path/to/lcov.info',
       };
 
-      expect(() => collectCliInputs(options)).toThrow(
+      expect(() => collectRunCommandCliInputs(options)).toThrow(
         'process.exit called with code 1'
       );
       expect(mockLogError).toHaveBeenCalledWith(
@@ -189,7 +189,7 @@ describe('collectCliInputs', () => {
     it('should list all missing options when multiple are missing', () => {
       const options: RunCommandOptions = {};
 
-      expect(() => collectCliInputs(options)).toThrow(
+      expect(() => collectRunCommandCliInputs(options)).toThrow(
         'process.exit called with code 1'
       );
       expect(mockLogError).toHaveBeenCalledTimes(1);
@@ -203,7 +203,7 @@ describe('collectCliInputs', () => {
     it('should include helpful message about non-interactive mode', () => {
       const options: RunCommandOptions = {};
 
-      expect(() => collectCliInputs(options)).toThrow(
+      expect(() => collectRunCommandCliInputs(options)).toThrow(
         'process.exit called with code 1'
       );
       const errorMessage = mockLogError.mock.calls[0][0];

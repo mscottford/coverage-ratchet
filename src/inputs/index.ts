@@ -1,10 +1,10 @@
 import type { RunCommandOptions } from '~/cli/run/index';
 import type { ProjectOptions } from '~/types';
-import { collectCliInputs } from './collectCliInputs';
 import { collectInteractiveInputs } from './collectInteractiveInputs';
+import { collectRunCommandCliInputs } from './collectRunCommandCliInputs';
 
-export { collectCliInputs } from './collectCliInputs';
 export { collectInteractiveInputs } from './collectInteractiveInputs';
+export { collectRunCommandCliInputs } from './collectRunCommandCliInputs';
 
 /**
  * Collects project options based on the mode specified in CLI options.
@@ -17,5 +17,5 @@ export const collectInputs = async (
   if (options.interactive !== false) {
     return collectInteractiveInputs();
   }
-  return collectCliInputs(options);
+  return collectRunCommandCliInputs(options);
 };

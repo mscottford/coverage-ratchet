@@ -7,11 +7,11 @@ import {
 import type { ProjectOptions } from '~/types';
 
 /**
- * Collects project options from CLI arguments.
+ * Collects project options from CLI arguments for the run command.
  * Validates that all required options are present and exits with helpful
  * error messages if any are missing.
  */
-export const collectCliInputs = (
+export const collectRunCommandCliInputs = (
   options: RunCommandOptions
 ): ProjectOptions => {
   const missingOptions = validateRequiredOptions(options);
