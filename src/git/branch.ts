@@ -28,11 +28,11 @@ interface CheckoutBranchOptions {
  * @param options - Configuration for creating the branch
  * @returns Result indicating success or failure with error message
  */
-export const createBranch = async (
-  options: CreateBranchOptions
-): Promise<BranchResult> => {
-  const { repoPath, branchName, baseBranch } = options;
-
+export const createBranch = async ({
+  repoPath,
+  branchName,
+  baseBranch,
+}: CreateBranchOptions): Promise<BranchResult> => {
   try {
     const args = baseBranch
       ? ['branch', branchName, baseBranch]
@@ -68,11 +68,11 @@ export const createBranch = async (
  * @param options - Configuration for checking out the branch
  * @returns Result indicating success or failure with error message
  */
-export const checkoutBranch = async (
-  options: CheckoutBranchOptions
-): Promise<BranchResult> => {
-  const { repoPath, branchName, createIfNotExists = false } = options;
-
+export const checkoutBranch = async ({
+  repoPath,
+  branchName,
+  createIfNotExists = false,
+}: CheckoutBranchOptions): Promise<BranchResult> => {
   try {
     const args = createIfNotExists
       ? ['checkout', '-b', branchName]

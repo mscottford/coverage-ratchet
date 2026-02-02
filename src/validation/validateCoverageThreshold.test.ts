@@ -2,8 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { validateCoverageThreshold } from './validateCoverageThreshold';
 
 describe.concurrent('validateCoverageThreshold', () => {
-  it('should return valid for valid percentage 0', () => {
-    expect(validateCoverageThreshold('0')).toBeValid();
+  it('should return error for percentage 0', () => {
+    expect(validateCoverageThreshold('0')).toBeError(
+      'Coverage threshold must be between 1 and 100.'
+    );
+  });
+
+  it('should return valid for valid percentage 1', () => {
+    expect(validateCoverageThreshold('1')).toBeValid();
   });
 
   it('should return valid for valid percentage 100', () => {
@@ -24,13 +30,13 @@ describe.concurrent('validateCoverageThreshold', () => {
 
   it('should return error for value less than 0', () => {
     expect(validateCoverageThreshold('-1')).toBeError(
-      'Coverage threshold must be between 0 and 100.'
+      'Coverage threshold must be between 1 and 100.'
     );
   });
 
   it('should return error for value greater than 100', () => {
     expect(validateCoverageThreshold('101')).toBeError(
-      'Coverage threshold must be between 0 and 100.'
+      'Coverage threshold must be between 1 and 100.'
     );
   });
 
@@ -74,13 +80,13 @@ describe.concurrent('validateCoverageThreshold', () => {
 
   it('should return error for negative decimal', () => {
     expect(validateCoverageThreshold('-0.5')).toBeError(
-      'Coverage threshold must be between 0 and 100.'
+      'Coverage threshold must be between 1 and 100.'
     );
   });
 
   it('should return error for value slightly over 100', () => {
     expect(validateCoverageThreshold('100.1')).toBeError(
-      'Coverage threshold must be between 0 and 100.'
+      'Coverage threshold must be between 1 and 100.'
     );
   });
 });

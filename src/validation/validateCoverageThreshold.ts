@@ -15,8 +15,8 @@ export const validateCoverageThreshold = (
     return error('Please enter a valid number.');
   }
 
-  if (num < 0 || num > 100) {
-    return error('Coverage threshold must be between 0 and 100.');
+  if (num < 1 || num > 100) {
+    return error('Coverage threshold must be between 1 and 100.');
   }
 
   return ok();
