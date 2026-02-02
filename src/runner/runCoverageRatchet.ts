@@ -1,4 +1,3 @@
-import fs from 'node:fs';
 import { gitPush } from '~/git/index';
 import { createPullRequest } from '~/github/index';
 import { runImprovementLoop } from '~/loop/index';
@@ -29,23 +28,6 @@ interface RunCoverageRatchetOptions {
   /** Logger for plain progress messages */
   logger?: Logger;
 }
-
-/**
- * Reads testing guidelines from file if path is provided.
- */
-const readTestingGuidelines = (
-  testingGuidelinesPath: string | undefined
-): string | undefined => {
-  if (!testingGuidelinesPath) {
-    return undefined;
-  }
-  try {
-    return fs.readFileSync(testingGuidelinesPath, 'utf-8');
-  } catch {
-    // If file can't be read, return undefined and let the loop proceed without guidelines
-    return undefined;
-  }
-};
 
 /**
  * Main orchestrator for the coverage ratchet workflow.
@@ -80,6 +62,7 @@ export const runCoverageRatchet = async ({
     continueExisting: projectOptions.continueExisting,
     useWorktree: projectOptions.useWorktree,
     createPullRequest: projectOptions.createPullRequest,
+    testingGuidelinesPath: projectOptions.testingGuidelinesPath,
     taskLog: preflightLog,
   });
 
@@ -131,9 +114,10 @@ export const runCoverageRatchet = async ({
     commitAuthorName: projectOptions.commitAuthorName,
     commitAuthorEmail: projectOptions.commitAuthorEmail,
     bootstrapScriptPath: projectOptions.bootstrapScriptPath,
-    testingGuidelines: readTestingGuidelines(
-      projectOptions.testingGuidelinesPath
-    ),
+    testingGuidelines:
+      preflightResult.checkResults.testingGuidelines?.success === true
+        ? preflightResult.checkResults.testingGuidelines.content
+        : undefined,
     allowedTools: projectOptions.allowedTools,
     additionalAllowedTools: projectOptions.additionalAllowedTools,
     createTaskLog: taskLogFactory,

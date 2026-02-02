@@ -115,6 +115,7 @@ describe('runCoverageRatchet', () => {
       mockRunPreflightChecks.mockResolvedValue({
         success: true,
         errors: [],
+        checkResults: {},
       });
     });
 
@@ -165,6 +166,7 @@ describe('runCoverageRatchet', () => {
       mockRunPreflightChecks.mockResolvedValue({
         success: true,
         errors: [],
+        checkResults: {},
       });
       mockSetupEnvironment.mockResolvedValue({
         success: true,
@@ -318,6 +320,7 @@ describe('runCoverageRatchet', () => {
       mockRunPreflightChecks.mockResolvedValue({
         success: true,
         errors: [],
+        checkResults: {},
       });
       mockSetupEnvironment.mockResolvedValue({
         success: true,
@@ -461,6 +464,7 @@ describe('runCoverageRatchet', () => {
       mockRunPreflightChecks.mockResolvedValue({
         success: true,
         errors: [],
+        checkResults: {},
       });
       mockSetupEnvironment.mockResolvedValue({
         success: true,
@@ -592,6 +596,7 @@ describe('runCoverageRatchet', () => {
       mockRunPreflightChecks.mockResolvedValue({
         success: true,
         errors: [],
+        checkResults: {},
       });
       mockSetupEnvironment.mockResolvedValue({
         success: false,
@@ -624,6 +629,7 @@ describe('runCoverageRatchet', () => {
       mockRunPreflightChecks.mockResolvedValue({
         success: true,
         errors: [],
+        checkResults: {},
       });
       mockSetupEnvironment.mockResolvedValue({
         success: true,
@@ -666,6 +672,7 @@ describe('runCoverageRatchet', () => {
       mockRunPreflightChecks.mockResolvedValue({
         success: true,
         errors: [],
+        checkResults: {},
       });
       mockSetupEnvironment.mockResolvedValue({
         success: true,

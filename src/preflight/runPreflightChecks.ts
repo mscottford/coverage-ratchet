@@ -12,6 +12,10 @@ import {
 } from './checkGhCli';
 import { checkGitCli, type GitCliCheckResult } from './checkGitCli';
 import { checkGitState, type GitStateCheckResult } from './checkGitState';
+import {
+  checkTestingGuidelines,
+  type TestingGuidelinesCheckResult,
+} from './checkTestingGuidelines';
 
 export interface PreflightCheckOptions {
   projectPath: string;
@@ -19,6 +23,8 @@ export interface PreflightCheckOptions {
   useWorktree: boolean;
   continueExisting: boolean;
   createPullRequest: boolean;
+  /** Path to testing guidelines file (optional) */
+  testingGuidelinesPath?: string;
   /** TaskLog for status updates */
   taskLog?: TaskLog;
 }
@@ -30,6 +36,7 @@ export interface PreflightCheckResults {
   gitState: GitStateCheckResult;
   ghCli?: GhCliCheckResult;
   ghAuth?: GhAuthCheckResult;
+  testingGuidelines?: TestingGuidelinesCheckResult;
 }
 
 export interface PreflightResult {
@@ -90,6 +97,22 @@ export const runPreflightChecks = async (
     errors.push(gitStateResult.errorMessage);
   }
 
+  // Run testing guidelines check only if a path is provided
+  let testingGuidelinesResult: TestingGuidelinesCheckResult | undefined;
+
+  if (options.testingGuidelinesPath) {
+    log.message('Checking testing guidelines file...');
+    testingGuidelinesResult = checkTestingGuidelines({
+      testingGuidelinesPath: options.testingGuidelinesPath,
+    });
+    if (testingGuidelinesResult.success) {
+      log.message('✓ Testing guidelines file readable');
+    } else {
+      log.message('✗ Testing guidelines file not readable');
+      errors.push(testingGuidelinesResult.errorMessage);
+    }
+  }
+
   // Run optional gh checks only if PR creation is enabled
   let ghCliResult: GhCliCheckResult | undefined;
   let ghAuthResult: GhAuthCheckResult | undefined;
@@ -124,6 +147,7 @@ export const runPreflightChecks = async (
       gitState: gitStateResult,
       ghCli: ghCliResult,
       ghAuth: ghAuthResult,
+      testingGuidelines: testingGuidelinesResult,
     },
   };
 

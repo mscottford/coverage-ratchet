@@ -7,6 +7,7 @@ const mockCheckGitCli = vi.fn();
 const mockCheckGitState = vi.fn();
 const mockCheckGhCli = vi.fn();
 const mockCheckGhAuth = vi.fn();
+const mockCheckTestingGuidelines = vi.fn();
 
 vi.mock('./checkClaudeCli', () => ({
   checkClaudeCli: () => mockCheckClaudeCli(),
@@ -29,6 +30,11 @@ vi.mock('./checkGhCli', () => ({
   checkGhAuth: () => mockCheckGhAuth(),
 }));
 
+vi.mock('./checkTestingGuidelines', () => ({
+  checkTestingGuidelines: (options: unknown) =>
+    mockCheckTestingGuidelines(options),
+}));
+
 describe('runPreflightChecks', () => {
   const defaultOptions = {
     projectPath: '/path/to/project',
@@ -45,6 +51,7 @@ describe('runPreflightChecks', () => {
     mockCheckGitState.mockReset();
     mockCheckGhCli.mockReset();
     mockCheckGhAuth.mockReset();
+    mockCheckTestingGuidelines.mockReset();
   });
 
   afterEach(() => {
@@ -204,5 +211,89 @@ describe('runPreflightChecks', () => {
     expect(result.checkResults.gitState.success).toBe(false);
     expect(result.checkResults.ghCli?.success).toBe(true);
     expect(result.checkResults.ghAuth?.success).toBe(true);
+  });
+
+  it('should skip testing guidelines check when path is not provided', async () => {
+    mockCheckClaudeCli.mockResolvedValue({
+      success: true,
+      version: 'claude 1.0.0',
+    });
+    mockCheckCoverageRatchetCli.mockResolvedValue({
+      success: true,
+      version: '1.0.0',
+    });
+    mockCheckGitCli.mockResolvedValue({ success: true, version: 'git 2.43.0' });
+    mockCheckGitState.mockResolvedValue({ success: true });
+    mockCheckGhCli.mockResolvedValue({ success: true, version: 'gh 2.40.0' });
+    mockCheckGhAuth.mockResolvedValue({ success: true });
+
+    const result = await runPreflightChecks(defaultOptions);
+
+    expect(result.success).toBe(true);
+    expect(mockCheckTestingGuidelines).not.toHaveBeenCalled();
+    expect(result.checkResults.testingGuidelines).toBeUndefined();
+  });
+
+  it('should run testing guidelines check when path is provided and return success', async () => {
+    mockCheckClaudeCli.mockResolvedValue({
+      success: true,
+      version: 'claude 1.0.0',
+    });
+    mockCheckCoverageRatchetCli.mockResolvedValue({
+      success: true,
+      version: '1.0.0',
+    });
+    mockCheckGitCli.mockResolvedValue({ success: true, version: 'git 2.43.0' });
+    mockCheckGitState.mockResolvedValue({ success: true });
+    mockCheckGhCli.mockResolvedValue({ success: true, version: 'gh 2.40.0' });
+    mockCheckGhAuth.mockResolvedValue({ success: true });
+    mockCheckTestingGuidelines.mockReturnValue({
+      success: true,
+      content: '# Guidelines',
+    });
+
+    const result = await runPreflightChecks({
+      ...defaultOptions,
+      testingGuidelinesPath: '/path/to/guidelines.md',
+    });
+
+    expect(result.success).toBe(true);
+    expect(mockCheckTestingGuidelines).toHaveBeenCalledWith({
+      testingGuidelinesPath: '/path/to/guidelines.md',
+    });
+    expect(result.checkResults.testingGuidelines).toEqual({
+      success: true,
+      content: '# Guidelines',
+    });
+  });
+
+  it('should fail when testing guidelines file is not readable', async () => {
+    mockCheckClaudeCli.mockResolvedValue({
+      success: true,
+      version: 'claude 1.0.0',
+    });
+    mockCheckCoverageRatchetCli.mockResolvedValue({
+      success: true,
+      version: '1.0.0',
+    });
+    mockCheckGitCli.mockResolvedValue({ success: true, version: 'git 2.43.0' });
+    mockCheckGitState.mockResolvedValue({ success: true });
+    mockCheckGhCli.mockResolvedValue({ success: true, version: 'gh 2.40.0' });
+    mockCheckGhAuth.mockResolvedValue({ success: true });
+    mockCheckTestingGuidelines.mockReturnValue({
+      success: false,
+      errorMessage: 'Testing guidelines file not found: /path/to/guidelines.md',
+    });
+
+    const result = await runPreflightChecks({
+      ...defaultOptions,
+      testingGuidelinesPath: '/path/to/guidelines.md',
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.errors).toContain(
+      'Testing guidelines file not found: /path/to/guidelines.md'
+    );
+    expect(result.checkResults.testingGuidelines?.success).toBe(false);
   });
 });
