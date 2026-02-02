@@ -22,7 +22,7 @@ import {
 export const collectInteractiveInputs = async (): Promise<ProjectOptions> => {
   const projectPath = await text({
     message: "What's the path to your project?",
-    placeholder: 'path/to/your/project',
+    placeholder: process.cwd(),
     validate: toClackValidator(validateProjectPath),
   });
 
