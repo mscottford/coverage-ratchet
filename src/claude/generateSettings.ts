@@ -27,6 +27,17 @@ interface GenerateSettingsOptions {
 }
 
 /**
+ * Escapes characters that are special to the shell inside double quotes.
+ * This prevents user-controlled patterns from breaking out of the argument.
+ *
+ * @param value - String to escape
+ * @returns Escaped string safe for use in double-quoted shell arguments
+ */
+const escapeForShell = (value: string): string => {
+  return value.replace(/(["$`\\])/g, '\\$1');
+};
+
+/**
  * Creates a command that checks if a file path matches the test file pattern.
  *
  * Uses the coverage-ratchet internal match-pattern subcommand for reliable glob matching.
@@ -45,13 +56,17 @@ const createFileFilterCommand = (
   pattern: string,
   logFilePath?: string
 ): string => {
+  // Escape characters that are special to the shell inside double quotes
+  // so that user-controlled patterns cannot break out of the argument.
+  const escapedPattern = escapeForShell(pattern);
   // Use the coverage-ratchet internal match-pattern subcommand for proper glob matching
   // The subcommand reads CLAUDE_TOOL_INPUT_FILE_PATH from the environment (set by Claude CLI)
-  const matchCommand = `coverage-ratchet internal match-pattern "${pattern}"`;
+  const matchCommand = `coverage-ratchet internal match-pattern "${escapedPattern}"`;
 
   if (logFilePath) {
+    const escapedLogFilePath = escapeForShell(logFilePath);
     // Wrap command with logging to debug hook execution
-    return `(echo "[$(date -Iseconds)] Hook: file_path=$CLAUDE_TOOL_INPUT_FILE_PATH pattern=${pattern}" >> "${logFilePath}"; ${matchCommand}; code=$?; echo "[$(date -Iseconds)] Hook result: exit_code=$code" >> "${logFilePath}"; exit $code)`;
+    return `(echo "[$(date -Iseconds)] Hook: file_path=$CLAUDE_TOOL_INPUT_FILE_PATH pattern=${escapedPattern}" >> "${escapedLogFilePath}"; ${matchCommand}; code=$?; echo "[$(date -Iseconds)] Hook result: exit_code=$code" >> "${escapedLogFilePath}"; exit $code)`;
   }
 
   return matchCommand;

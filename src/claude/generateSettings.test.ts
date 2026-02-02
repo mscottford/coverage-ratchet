@@ -124,4 +124,65 @@ describe('generateSettings', () => {
       expect(editHook?.hooks[0].command).toContain('tests/**/*.test.ts');
     });
   });
+
+  describe('shell escaping security', () => {
+    it('escapes double quotes in pattern', () => {
+      const settings = generateSettings({
+        testFilePattern: '**/*.test"injection.ts',
+      });
+      const editHook = settings.hooks.PreToolUse.find(
+        (h) => h.matcher === 'Edit'
+      );
+
+      expect(editHook?.hooks[0].command).toContain('**/*.test\\"injection.ts');
+      expect(editHook?.hooks[0].command).not.toContain(
+        '**/*.test"injection.ts'
+      );
+    });
+
+    it('escapes dollar signs in pattern', () => {
+      const settings = generateSettings({
+        testFilePattern: '**/$HOME/*.test.ts',
+      });
+      const editHook = settings.hooks.PreToolUse.find(
+        (h) => h.matcher === 'Edit'
+      );
+
+      expect(editHook?.hooks[0].command).toContain('\\$HOME');
+    });
+
+    it('escapes backticks in pattern', () => {
+      const settings = generateSettings({
+        testFilePattern: '**/*.`whoami`.ts',
+      });
+      const editHook = settings.hooks.PreToolUse.find(
+        (h) => h.matcher === 'Edit'
+      );
+
+      expect(editHook?.hooks[0].command).toContain('\\`whoami\\`');
+    });
+
+    it('escapes backslashes in pattern', () => {
+      const settings = generateSettings({
+        testFilePattern: '**\\*.test.ts',
+      });
+      const editHook = settings.hooks.PreToolUse.find(
+        (h) => h.matcher === 'Edit'
+      );
+
+      expect(editHook?.hooks[0].command).toContain('**\\\\*.test.ts');
+    });
+
+    it('handles pattern with multiple special characters', () => {
+      const settings = generateSettings({
+        testFilePattern: '**/"$`\\test.ts',
+      });
+      const editHook = settings.hooks.PreToolUse.find(
+        (h) => h.matcher === 'Edit'
+      );
+
+      // All special characters should be escaped
+      expect(editHook?.hooks[0].command).toContain('\\"\\$\\`\\\\test.ts');
+    });
+  });
 });
