@@ -3,7 +3,7 @@ import { generateCoverageSummary } from './generateCoverageSummary';
 import type { CoverageReport, FileCoverage } from './types';
 
 describe.concurrent('generateCoverageSummary', () => {
-  const createFile = (
+  const createFakeFile = (
     filePath: string,
     linesFound: number,
     linesHit: number,
@@ -17,7 +17,7 @@ describe.concurrent('generateCoverageSummary', () => {
     branchesHit: 0,
   });
 
-  const createReport = (
+  const createFakeReport = (
     files: FileCoverage[],
     lineCoveragePercent: number
   ): CoverageReport => ({
@@ -33,8 +33,8 @@ describe.concurrent('generateCoverageSummary', () => {
   });
 
   it('should include overall coverage percentage', () => {
-    const report = createReport(
-      [createFile('/src/utils.ts', 100, 75)],
+    const report = createFakeReport(
+      [createFakeFile('/src/utils.ts', 100, 75)],
       75
     );
 
@@ -44,7 +44,7 @@ describe.concurrent('generateCoverageSummary', () => {
   });
 
   it('should include target threshold', () => {
-    const report = createReport([], 50);
+    const report = createFakeReport([], 50);
 
     const result = generateCoverageSummary(report, 80);
 
@@ -52,7 +52,7 @@ describe.concurrent('generateCoverageSummary', () => {
   });
 
   it('should include gap when below threshold', () => {
-    const report = createReport([], 70);
+    const report = createFakeReport([], 70);
 
     const result = generateCoverageSummary(report, 80);
 
@@ -61,7 +61,7 @@ describe.concurrent('generateCoverageSummary', () => {
   });
 
   it('should indicate when threshold is met', () => {
-    const report = createReport([], 85);
+    const report = createFakeReport([], 85);
 
     const result = generateCoverageSummary(report, 80);
 
@@ -69,20 +69,20 @@ describe.concurrent('generateCoverageSummary', () => {
   });
 
   it('should list files with lowest coverage', () => {
-    const report = createReport(
+    const report = createFakeReport(
       [
-        createFile('/src/low.ts', 5, 1, [
+        createFakeFile('/src/low.ts', 5, 1, [
           { lineNumber: 1, executionCount: 1 },
           { lineNumber: 2, executionCount: 0 },
           { lineNumber: 3, executionCount: 0 },
           { lineNumber: 4, executionCount: 0 },
           { lineNumber: 5, executionCount: 0 },
         ]),
-        createFile('/src/medium.ts', 2, 1, [
+        createFakeFile('/src/medium.ts', 2, 1, [
           { lineNumber: 1, executionCount: 1 },
           { lineNumber: 2, executionCount: 0 },
         ]),
-        createFile('/src/high.ts', 10, 9, [
+        createFakeFile('/src/high.ts', 10, 9, [
           { lineNumber: 1, executionCount: 1 },
           { lineNumber: 2, executionCount: 1 },
           { lineNumber: 3, executionCount: 1 },
@@ -105,9 +105,9 @@ describe.concurrent('generateCoverageSummary', () => {
   });
 
   it('should include uncovered lines for files with gaps', () => {
-    const report = createReport(
+    const report = createFakeReport(
       [
-        createFile('/src/utils.ts', 4, 2, [
+        createFakeFile('/src/utils.ts', 4, 2, [
           { lineNumber: 1, executionCount: 1 },
           { lineNumber: 2, executionCount: 0 },
           { lineNumber: 3, executionCount: 1 },
@@ -125,9 +125,9 @@ describe.concurrent('generateCoverageSummary', () => {
 
   it('should limit number of files shown', () => {
     const files = Array.from({ length: 20 }, (_, i) =>
-      createFile(`/src/file${i}.ts`, 100, i * 5)
+      createFakeFile(`/src/file${i}.ts`, 100, i * 5)
     );
-    const report = createReport(files, 50);
+    const report = createFakeReport(files, 50);
 
     const result = generateCoverageSummary(report, 80);
 
@@ -137,7 +137,7 @@ describe.concurrent('generateCoverageSummary', () => {
   });
 
   it('should handle empty report', () => {
-    const report = createReport([], 0);
+    const report = createFakeReport([], 0);
 
     const result = generateCoverageSummary(report, 80);
 
@@ -145,9 +145,9 @@ describe.concurrent('generateCoverageSummary', () => {
   });
 
   it('should sort files by coverage percentage ascending', () => {
-    const report = createReport(
+    const report = createFakeReport(
       [
-        createFile('/src/high.ts', 10, 9, [
+        createFakeFile('/src/high.ts', 10, 9, [
           { lineNumber: 1, executionCount: 1 },
           { lineNumber: 2, executionCount: 1 },
           { lineNumber: 3, executionCount: 1 },
@@ -159,7 +159,7 @@ describe.concurrent('generateCoverageSummary', () => {
           { lineNumber: 9, executionCount: 1 },
           { lineNumber: 10, executionCount: 0 },
         ]),
-        createFile('/src/low.ts', 10, 1, [
+        createFakeFile('/src/low.ts', 10, 1, [
           { lineNumber: 1, executionCount: 1 },
           { lineNumber: 2, executionCount: 0 },
           { lineNumber: 3, executionCount: 0 },
@@ -171,7 +171,7 @@ describe.concurrent('generateCoverageSummary', () => {
           { lineNumber: 9, executionCount: 0 },
           { lineNumber: 10, executionCount: 0 },
         ]),
-        createFile('/src/medium.ts', 10, 5, [
+        createFakeFile('/src/medium.ts', 10, 5, [
           { lineNumber: 1, executionCount: 1 },
           { lineNumber: 2, executionCount: 1 },
           { lineNumber: 3, executionCount: 1 },
@@ -199,12 +199,12 @@ describe.concurrent('generateCoverageSummary', () => {
   });
 
   it('should treat files with 0 lines found as 100% coverage', () => {
-    const report = createReport(
+    const report = createFakeReport(
       [
         // A file with no executable lines (e.g., just type definitions)
-        createFile('/src/types.ts', 0, 0, []),
+        createFakeFile('/src/types.ts', 0, 0, []),
         // A file with actual coverage gaps
-        createFile('/src/utils.ts', 10, 5, [
+        createFakeFile('/src/utils.ts', 10, 5, [
           { lineNumber: 1, executionCount: 1 },
           { lineNumber: 2, executionCount: 1 },
           { lineNumber: 3, executionCount: 1 },
@@ -238,8 +238,8 @@ describe.concurrent('generateCoverageSummary', () => {
       executionCount: 0,
     }));
 
-    const report = createReport(
-      [createFile('/src/largeFile.ts', 30, 0, lines)],
+    const report = createFakeReport(
+      [createFakeFile('/src/largeFile.ts', 30, 0, lines)],
       80
     );
 
@@ -254,7 +254,7 @@ describe.concurrent('generateCoverageSummary', () => {
 
   it('should show message when more than 10 files have coverage gaps', () => {
     const files = Array.from({ length: 15 }, (_, i) =>
-      createFile(`/src/file${i}.ts`, 10, 5, [
+      createFakeFile(`/src/file${i}.ts`, 10, 5, [
         { lineNumber: 1, executionCount: 1 },
         { lineNumber: 2, executionCount: 1 },
         { lineNumber: 3, executionCount: 1 },
@@ -268,7 +268,7 @@ describe.concurrent('generateCoverageSummary', () => {
       ])
     );
 
-    const report = createReport(files, 50);
+    const report = createFakeReport(files, 50);
 
     const result = generateCoverageSummary(report, 80);
 
@@ -278,13 +278,13 @@ describe.concurrent('generateCoverageSummary', () => {
 
   it('should not show more files message when exactly 10 files', () => {
     const files = Array.from({ length: 10 }, (_, i) =>
-      createFile(`/src/file${i}.ts`, 10, 5, [
+      createFakeFile(`/src/file${i}.ts`, 10, 5, [
         { lineNumber: 1, executionCount: 1 },
         { lineNumber: 2, executionCount: 0 },
       ])
     );
 
-    const report = createReport(files, 50);
+    const report = createFakeReport(files, 50);
 
     const result = generateCoverageSummary(report, 80);
 

@@ -3,7 +3,7 @@ import { isCoverageThresholdMet } from './isCoverageThresholdMet';
 import type { CoverageReport } from './types';
 
 describe.concurrent('isCoverageThresholdMet', () => {
-  const createReport = (lineCoveragePercent: number): CoverageReport => ({
+  const createFakeReport = (lineCoveragePercent: number): CoverageReport => ({
     files: [],
     summary: {
       totalLinesFound: 100,
@@ -16,7 +16,7 @@ describe.concurrent('isCoverageThresholdMet', () => {
   });
 
   it('should return true when coverage equals threshold', () => {
-    const report = createReport(80);
+    const report = createFakeReport(80);
 
     const result = isCoverageThresholdMet(report, 80);
 
@@ -24,7 +24,7 @@ describe.concurrent('isCoverageThresholdMet', () => {
   });
 
   it('should return true when coverage exceeds threshold', () => {
-    const report = createReport(85);
+    const report = createFakeReport(85);
 
     const result = isCoverageThresholdMet(report, 80);
 
@@ -32,7 +32,7 @@ describe.concurrent('isCoverageThresholdMet', () => {
   });
 
   it('should return false when coverage is below threshold', () => {
-    const report = createReport(75);
+    const report = createFakeReport(75);
 
     const result = isCoverageThresholdMet(report, 80);
 
@@ -40,7 +40,7 @@ describe.concurrent('isCoverageThresholdMet', () => {
   });
 
   it('should return the current coverage percentage', () => {
-    const report = createReport(75.5);
+    const report = createFakeReport(75.5);
 
     const result = isCoverageThresholdMet(report, 80);
 
@@ -48,7 +48,7 @@ describe.concurrent('isCoverageThresholdMet', () => {
   });
 
   it('should return the threshold percentage', () => {
-    const report = createReport(75);
+    const report = createFakeReport(75);
 
     const result = isCoverageThresholdMet(report, 80);
 
@@ -56,7 +56,7 @@ describe.concurrent('isCoverageThresholdMet', () => {
   });
 
   it('should return the gap when below threshold', () => {
-    const report = createReport(75);
+    const report = createFakeReport(75);
 
     const result = isCoverageThresholdMet(report, 80);
 
@@ -64,7 +64,7 @@ describe.concurrent('isCoverageThresholdMet', () => {
   });
 
   it('should return zero gap when at or above threshold', () => {
-    const report = createReport(85);
+    const report = createFakeReport(85);
 
     const result = isCoverageThresholdMet(report, 80);
 
@@ -72,7 +72,7 @@ describe.concurrent('isCoverageThresholdMet', () => {
   });
 
   it('should handle 0% threshold', () => {
-    const report = createReport(0);
+    const report = createFakeReport(0);
 
     const result = isCoverageThresholdMet(report, 0);
 
@@ -80,7 +80,7 @@ describe.concurrent('isCoverageThresholdMet', () => {
   });
 
   it('should handle 100% threshold', () => {
-    const report = createReport(100);
+    const report = createFakeReport(100);
 
     const result = isCoverageThresholdMet(report, 100);
 
@@ -88,7 +88,7 @@ describe.concurrent('isCoverageThresholdMet', () => {
   });
 
   it('should handle decimal thresholds', () => {
-    const report = createReport(75.5);
+    const report = createFakeReport(75.5);
 
     const result = isCoverageThresholdMet(report, 75.5);
 
@@ -96,7 +96,7 @@ describe.concurrent('isCoverageThresholdMet', () => {
   });
 
   it('should calculate gap with decimal precision', () => {
-    const report = createReport(75.25);
+    const report = createFakeReport(75.25);
 
     const result = isCoverageThresholdMet(report, 80);
 

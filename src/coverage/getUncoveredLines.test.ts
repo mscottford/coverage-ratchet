@@ -3,7 +3,7 @@ import { getUncoveredLines } from './getUncoveredLines';
 import type { CoverageReport, FileCoverage } from './types';
 
 describe.concurrent('getUncoveredLines', () => {
-  const createFile = (
+  const createFakeFile = (
     filePath: string,
     lines: Array<{ lineNumber: number; executionCount: number }>
   ): FileCoverage => ({
@@ -15,7 +15,7 @@ describe.concurrent('getUncoveredLines', () => {
     branchesHit: 0,
   });
 
-  const createReport = (files: FileCoverage[]): CoverageReport => ({
+  const createFakeReport = (files: FileCoverage[]): CoverageReport => ({
     files,
     summary: {
       totalLinesFound: files.reduce((sum, f) => sum + f.linesFound, 0),
@@ -28,8 +28,8 @@ describe.concurrent('getUncoveredLines', () => {
   });
 
   it('should return uncovered lines for a single file', () => {
-    const report = createReport([
-      createFile('/src/utils.ts', [
+    const report = createFakeReport([
+      createFakeFile('/src/utils.ts', [
         { lineNumber: 1, executionCount: 1 },
         { lineNumber: 2, executionCount: 0 },
         { lineNumber: 3, executionCount: 1 },
@@ -45,12 +45,12 @@ describe.concurrent('getUncoveredLines', () => {
   });
 
   it('should return uncovered lines for multiple files', () => {
-    const report = createReport([
-      createFile('/src/a.ts', [
+    const report = createFakeReport([
+      createFakeFile('/src/a.ts', [
         { lineNumber: 1, executionCount: 0 },
         { lineNumber: 2, executionCount: 1 },
       ]),
-      createFile('/src/b.ts', [
+      createFakeFile('/src/b.ts', [
         { lineNumber: 1, executionCount: 0 },
         { lineNumber: 2, executionCount: 0 },
       ]),
@@ -66,12 +66,12 @@ describe.concurrent('getUncoveredLines', () => {
   });
 
   it('should not include files with full coverage', () => {
-    const report = createReport([
-      createFile('/src/covered.ts', [
+    const report = createFakeReport([
+      createFakeFile('/src/covered.ts', [
         { lineNumber: 1, executionCount: 1 },
         { lineNumber: 2, executionCount: 5 },
       ]),
-      createFile('/src/partial.ts', [
+      createFakeFile('/src/partial.ts', [
         { lineNumber: 1, executionCount: 1 },
         { lineNumber: 2, executionCount: 0 },
       ]),
@@ -84,9 +84,9 @@ describe.concurrent('getUncoveredLines', () => {
   });
 
   it('should return empty array when all files are fully covered', () => {
-    const report = createReport([
-      createFile('/src/a.ts', [{ lineNumber: 1, executionCount: 1 }]),
-      createFile('/src/b.ts', [{ lineNumber: 1, executionCount: 2 }]),
+    const report = createFakeReport([
+      createFakeFile('/src/a.ts', [{ lineNumber: 1, executionCount: 1 }]),
+      createFakeFile('/src/b.ts', [{ lineNumber: 1, executionCount: 2 }]),
     ]);
 
     const result = getUncoveredLines(report);
@@ -95,7 +95,7 @@ describe.concurrent('getUncoveredLines', () => {
   });
 
   it('should return empty array for empty report', () => {
-    const report = createReport([]);
+    const report = createFakeReport([]);
 
     const result = getUncoveredLines(report);
 
@@ -103,8 +103,8 @@ describe.concurrent('getUncoveredLines', () => {
   });
 
   it('should include coverage percentage for each file', () => {
-    const report = createReport([
-      createFile('/src/utils.ts', [
+    const report = createFakeReport([
+      createFakeFile('/src/utils.ts', [
         { lineNumber: 1, executionCount: 1 },
         { lineNumber: 2, executionCount: 0 },
         { lineNumber: 3, executionCount: 1 },
@@ -118,8 +118,8 @@ describe.concurrent('getUncoveredLines', () => {
   });
 
   it('should handle file with zero coverage', () => {
-    const report = createReport([
-      createFile('/src/untested.ts', [
+    const report = createFakeReport([
+      createFakeFile('/src/untested.ts', [
         { lineNumber: 1, executionCount: 0 },
         { lineNumber: 2, executionCount: 0 },
         { lineNumber: 3, executionCount: 0 },
@@ -134,8 +134,8 @@ describe.concurrent('getUncoveredLines', () => {
   });
 
   it('should sort lines in ascending order', () => {
-    const report = createReport([
-      createFile('/src/utils.ts', [
+    const report = createFakeReport([
+      createFakeFile('/src/utils.ts', [
         { lineNumber: 10, executionCount: 0 },
         { lineNumber: 5, executionCount: 0 },
         { lineNumber: 15, executionCount: 0 },
