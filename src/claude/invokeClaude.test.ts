@@ -324,7 +324,8 @@ describe('invokeClaude', () => {
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.errorMessage).toContain('0 minute');
+        // When no timeout is specified, the timeout duration defaults to 0 minutes
+        expect(result.errorMessage).toBe('Claude timed out after 0 minute(s).');
       }
     });
   });
