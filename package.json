@@ -9,13 +9,19 @@
   "license": "UNLICENSED",
   "author": "M. Scott Ford (scott.ford@jupiterone.com)",
   "type": "module",
-  "main": "dist/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
   "bin": {
     "coverage-ratchet": "dist/index.js"
   },
   "files": [
     "README.md",
-    "dist/**/*.js"
+    "dist/**/*.js",
+    "dist/**/*.d.ts"
   ],
   "scripts": {
     "build": "tsdown",
@@ -53,6 +59,7 @@
     "ts-morph": "^27.0.0"
   },
   "devDependencies": {
+    "@arethetypeswrong/core": "^0.18.2",
     "@biomejs/biome": "^2.3.13",
     "@types/ejs": "^3.1.5",
     "@types/node": "^18.19.130",
@@ -60,6 +67,7 @@
     "husky": "^9.1.7",
     "lint-staged": "^16.2.7",
     "memfs": "^4.56.10",
+    "publint": "^0.3.17",
     "rimraf": "^6.1.2",
     "tsdown": "^0.20.1",
     "typescript": "^5.9.3",

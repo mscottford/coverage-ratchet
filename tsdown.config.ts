@@ -7,8 +7,16 @@ export default defineConfig({
   platform: 'node',
   target: 'node18',
   fixedExtension: false,
+  dts: true,
   minify: true,
   sourcemap: true,
   clean: true,
   plugins: [Macros()],
+  publint: {
+    level: 'error',
+  },
+  attw: {
+    level: 'error',
+    ignoreRules: ['cjs-resolves-to-esm', 'no-resolution'],
+  },
 });
