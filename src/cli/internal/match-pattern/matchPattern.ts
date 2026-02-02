@@ -6,7 +6,8 @@ import { minimatch } from 'minimatch';
 export interface MatchPatternOptions {
   /** File path to check. If not provided, reads from CLAUDE_TOOL_INPUT_FILE_PATH env var. */
   filePath?: string;
-  pattern: string;
+  /** Pattern to match. If not provided, reads from COVERAGE_RATCHET_TEST_PATTERN env var. */
+  pattern?: string;
 }
 
 /**
@@ -49,7 +50,7 @@ const normalizePath = (filePath: string, pattern: string): string => {
  */
 export const matchPattern = ({
   filePath: providedFilePath,
-  pattern,
+  pattern: providedPattern,
 }: MatchPatternOptions): MatchPatternResult => {
   // Get file path from options or environment variable
   const filePath = providedFilePath ?? process.env.CLAUDE_TOOL_INPUT_FILE_PATH;
@@ -60,6 +61,35 @@ export const matchPattern = ({
       exitCode: 1,
       error:
         'No file path provided. Pass as argument or set CLAUDE_TOOL_INPUT_FILE_PATH environment variable.',
+    };
+  }
+
+  // Get pattern from options or environment variable (base64 encoded for safety)
+  let pattern = providedPattern;
+
+  if (!pattern && process.env.COVERAGE_RATCHET_TEST_PATTERN_BASE64) {
+    // Decode base64 pattern from environment variable
+    try {
+      pattern = Buffer.from(
+        process.env.COVERAGE_RATCHET_TEST_PATTERN_BASE64,
+        'base64'
+      ).toString('utf-8');
+    } catch {
+      return {
+        matches: false,
+        exitCode: 1,
+        error:
+          'Failed to decode base64 pattern from COVERAGE_RATCHET_TEST_PATTERN_BASE64.',
+      };
+    }
+  }
+
+  if (!pattern) {
+    return {
+      matches: false,
+      exitCode: 1,
+      error:
+        'No pattern provided. Pass as argument or set COVERAGE_RATCHET_TEST_PATTERN_BASE64 environment variable.',
     };
   }
 

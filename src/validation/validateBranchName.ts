@@ -1,5 +1,82 @@
 import { error, ok, type ValidationResult } from './ValidationResult';
 
+interface BranchNameRule {
+  check: (name: string) => boolean;
+  message: string;
+}
+
+/**
+ * Git branch name validation rules.
+ * See: https://git-scm.com/docs/git-check-ref-format
+ */
+const branchNameRules: BranchNameRule[] = [
+  {
+    check: (n) => n.startsWith('.'),
+    message: 'Branch name cannot start with a dot.',
+  },
+  {
+    check: (n) => n.endsWith('.'),
+    message: 'Branch name cannot end with a dot.',
+  },
+  {
+    check: (n) => n.startsWith('-'),
+    message: 'Branch name cannot start with a hyphen.',
+  },
+  {
+    check: (n) => n.includes('..'),
+    message: 'Branch name cannot contain consecutive dots (..).',
+  },
+  {
+    check: (n) => n.includes(' '),
+    message: 'Branch name cannot contain spaces.',
+  },
+  {
+    check: (n) => n.includes('~'),
+    message: 'Branch name contains invalid character: ~',
+  },
+  {
+    check: (n) => n.includes('^'),
+    message: 'Branch name contains invalid character: ^',
+  },
+  {
+    check: (n) => n.includes(':'),
+    message: 'Branch name contains invalid character: :',
+  },
+  {
+    check: (n) => n.includes('?'),
+    message: 'Branch name contains invalid character: ?',
+  },
+  {
+    check: (n) => n.includes('*'),
+    message: 'Branch name contains invalid character: *',
+  },
+  {
+    check: (n) => n.includes('['),
+    message: 'Branch name contains invalid character: [',
+  },
+  {
+    check: (n) => n.includes('\\'),
+    message: 'Branch name contains invalid character: \\',
+  },
+  {
+    check: (n) => n.endsWith('.lock'),
+    message: 'Branch name cannot end with .lock.',
+  },
+  {
+    check: (n) => n.includes('@{'),
+    message: 'Branch name cannot contain the sequence @{.',
+  },
+  { check: (n) => n === '@', message: 'Branch name cannot be just @.' },
+  {
+    check: (n) => n.endsWith('/'),
+    message: 'Branch name cannot end with a slash.',
+  },
+  {
+    check: (n) => n.includes('//'),
+    message: 'Branch name cannot contain consecutive slashes.',
+  },
+];
+
 /**
  * Validates a Git branch name according to Git's naming rules.
  * See: https://git-scm.com/docs/git-check-ref-format
@@ -13,62 +90,10 @@ export const validateBranchName = (
 
   const trimmed = branchName.trim();
 
-  // Cannot start with a dot
-  if (trimmed.startsWith('.')) {
-    return error('Branch name cannot start with a dot.');
-  }
-
-  // Cannot end with a dot
-  if (trimmed.endsWith('.')) {
-    return error('Branch name cannot end with a dot.');
-  }
-
-  // Cannot start with a hyphen
-  if (trimmed.startsWith('-')) {
-    return error('Branch name cannot start with a hyphen.');
-  }
-
-  // Cannot contain consecutive dots
-  if (trimmed.includes('..')) {
-    return error('Branch name cannot contain consecutive dots (..).');
-  }
-
-  // Cannot contain spaces
-  if (trimmed.includes(' ')) {
-    return error('Branch name cannot contain spaces.');
-  }
-
-  // Cannot contain certain invalid characters
-  const invalidChars = ['~', '^', ':', '?', '*', '[', '\\'];
-  for (const char of invalidChars) {
-    if (trimmed.includes(char)) {
-      return error(`Branch name contains invalid character: ${char}`);
+  for (const rule of branchNameRules) {
+    if (rule.check(trimmed)) {
+      return error(rule.message);
     }
-  }
-
-  // Cannot end with .lock
-  if (trimmed.endsWith('.lock')) {
-    return error('Branch name cannot end with .lock.');
-  }
-
-  // Cannot contain @{
-  if (trimmed.includes('@{')) {
-    return error('Branch name cannot contain the sequence @{.');
-  }
-
-  // Cannot be just @
-  if (trimmed === '@') {
-    return error('Branch name cannot be just @.');
-  }
-
-  // Cannot end with a slash
-  if (trimmed.endsWith('/')) {
-    return error('Branch name cannot end with a slash.');
-  }
-
-  // Cannot contain consecutive slashes
-  if (trimmed.includes('//')) {
-    return error('Branch name cannot contain consecutive slashes.');
   }
 
   return ok();

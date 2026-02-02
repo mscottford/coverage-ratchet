@@ -28,7 +28,7 @@ interface GenerateSettingsOptions {
 
 /**
  * Escapes characters that are special to the shell inside double quotes.
- * This prevents user-controlled patterns from breaking out of the argument.
+ * Used only for log file paths, not for the pattern (which uses env vars).
  *
  * @param value - String to escape
  * @returns Escaped string safe for use in double-quoted shell arguments
@@ -38,11 +38,23 @@ const escapeForShell = (value: string): string => {
 };
 
 /**
+ * Encodes a pattern as base64 to safely pass it through shell commands.
+ * This avoids all shell escaping issues entirely.
+ *
+ * @param pattern - The pattern to encode
+ * @returns Base64 encoded pattern
+ */
+const encodePattern = (pattern: string): string => {
+  return Buffer.from(pattern, 'utf-8').toString('base64');
+};
+
+/**
  * Creates a command that checks if a file path matches the test file pattern.
  *
  * Uses the coverage-ratchet internal match-pattern subcommand for reliable glob matching.
- * The file path is read from the CLAUDE_TOOL_INPUT_FILE_PATH environment variable,
- * which is set by Claude CLI before executing hooks.
+ * The file path is read from CLAUDE_TOOL_INPUT_FILE_PATH environment variable (set by Claude CLI).
+ * The pattern is passed via COVERAGE_RATCHET_TEST_PATTERN environment variable (base64 encoded)
+ * to avoid shell injection vulnerabilities.
  *
  * Exit codes:
  * - 0: File matches pattern (allow the operation)
@@ -56,18 +68,19 @@ const createFileFilterCommand = (
   pattern: string,
   logFilePath?: string
 ): string => {
-  // Escape characters that are special to the shell inside double quotes
-  // so that user-controlled patterns cannot break out of the argument.
-  const escapedPattern = escapeForShell(pattern);
-  // Use the coverage-ratchet internal match-pattern subcommand for proper glob matching
-  // The subcommand reads CLAUDE_TOOL_INPUT_FILE_PATH from the environment (set by Claude CLI)
-  const matchCommand = `coverage-ratchet internal match-pattern "${escapedPattern}"`;
+  // Encode the pattern as base64 to avoid shell injection vulnerabilities.
+  // The match-pattern command will decode and use it from the environment variable.
+  const encodedPattern = encodePattern(pattern);
+
+  // Set the pattern via environment variable and call the match command without arguments.
+  // This completely avoids shell parsing of the user-controlled pattern.
+  const matchCommand = `COVERAGE_RATCHET_TEST_PATTERN_BASE64="${encodedPattern}" coverage-ratchet internal match-pattern`;
 
   if (logFilePath) {
     const escapedLogFilePath = escapeForShell(logFilePath);
     // Wrap command with logging to debug hook execution
     // Use Node.js for timestamps instead of `date -Iseconds` which is GNU-specific and doesn't work on macOS
-    return `(echo "[$(node -e 'process.stdout.write(new Date().toISOString())')] Hook: file_path=$CLAUDE_TOOL_INPUT_FILE_PATH pattern=${escapedPattern}" >> "${escapedLogFilePath}"; ${matchCommand}; code=$?; echo "[$(node -e 'process.stdout.write(new Date().toISOString())')] Hook result: exit_code=$code" >> "${escapedLogFilePath}"; exit $code)`;
+    return `(echo "[$(node -e 'process.stdout.write(new Date().toISOString())')] Hook: file_path=$CLAUDE_TOOL_INPUT_FILE_PATH pattern=${pattern}" >> "${escapedLogFilePath}"; ${matchCommand}; code=$?; echo "[$(node -e 'process.stdout.write(new Date().toISOString())')] Hook result: exit_code=$code" >> "${escapedLogFilePath}"; exit $code)`;
   }
 
   return matchCommand;

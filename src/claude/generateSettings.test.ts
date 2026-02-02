@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { generateSettings } from './generateSettings';
 
+/**
+ * Helper to decode the base64 pattern from a command string
+ */
+const decodePatternFromCommand = (command: string): string | null => {
+  const match = command.match(/COVERAGE_RATCHET_TEST_PATTERN_BASE64="([^"]+)"/);
+  if (!match) {
+    return null;
+  }
+  return Buffer.from(match[1], 'base64').toString('utf-8');
+};
+
 describe('generateSettings', () => {
   describe('basic structure', () => {
     it('returns valid settings object', () => {
@@ -40,7 +51,11 @@ describe('generateSettings', () => {
       expect(editHook?.hooks[0].command).toContain(
         'coverage-ratchet internal match-pattern'
       );
-      expect(editHook?.hooks[0].command).toContain('src/**/*.spec.tsx');
+      // Pattern is passed via base64 encoded environment variable
+      const decodedPattern = decodePatternFromCommand(
+        editHook?.hooks[0].command ?? ''
+      );
+      expect(decodedPattern).toBe('src/**/*.spec.tsx');
     });
   });
 
@@ -64,7 +79,10 @@ describe('generateSettings', () => {
       expect(writeHook?.hooks[0].command).toContain(
         'coverage-ratchet internal match-pattern'
       );
-      expect(writeHook?.hooks[0].command).toContain('**/*.test.js');
+      const decodedPattern = decodePatternFromCommand(
+        writeHook?.hooks[0].command ?? ''
+      );
+      expect(decodedPattern).toBe('**/*.test.js');
     });
   });
 
@@ -75,20 +93,26 @@ describe('generateSettings', () => {
         (h) => h.matcher === 'Edit'
       );
 
-      // The command only passes the pattern - file path is read from
-      // CLAUDE_TOOL_INPUT_FILE_PATH environment variable by match-pattern
-      expect(editHook?.hooks[0].command).toBe(
-        'coverage-ratchet internal match-pattern "**/*.test.ts"'
+      // The command passes pattern via base64 environment variable and calls match-pattern
+      // File path is read from CLAUDE_TOOL_INPUT_FILE_PATH environment variable by match-pattern
+      expect(editHook?.hooks[0].command).toContain(
+        'COVERAGE_RATCHET_TEST_PATTERN_BASE64='
+      );
+      expect(editHook?.hooks[0].command).toContain(
+        'coverage-ratchet internal match-pattern'
       );
     });
 
-    it('hook command includes the full pattern', () => {
+    it('hook command encodes the pattern as base64', () => {
       const settings = generateSettings({ testFilePattern: '**/*.test.ts' });
       const editHook = settings.hooks.PreToolUse.find(
         (h) => h.matcher === 'Edit'
       );
 
-      expect(editHook?.hooks[0].command).toContain('**/*.test.ts');
+      const decodedPattern = decodePatternFromCommand(
+        editHook?.hooks[0].command ?? ''
+      );
+      expect(decodedPattern).toBe('**/*.test.ts');
     });
   });
 
@@ -109,8 +133,11 @@ describe('generateSettings', () => {
         (h) => h.matcher === 'Edit'
       );
 
-      // The full pattern is passed to match-pattern subcommand
-      expect(editHook?.hooks[0].command).toContain('src/**/*.{test,spec}.ts');
+      // The full pattern is passed to match-pattern subcommand via base64
+      const decodedPattern = decodePatternFromCommand(
+        editHook?.hooks[0].command ?? ''
+      );
+      expect(decodedPattern).toBe('src/**/*.{test,spec}.ts');
     });
 
     it('preserves directory-specific patterns', () => {
@@ -121,12 +148,15 @@ describe('generateSettings', () => {
         (h) => h.matcher === 'Edit'
       );
 
-      expect(editHook?.hooks[0].command).toContain('tests/**/*.test.ts');
+      const decodedPattern = decodePatternFromCommand(
+        editHook?.hooks[0].command ?? ''
+      );
+      expect(decodedPattern).toBe('tests/**/*.test.ts');
     });
   });
 
-  describe('shell escaping security', () => {
-    it('escapes double quotes in pattern', () => {
+  describe('shell injection prevention', () => {
+    it('safely handles double quotes in pattern via base64 encoding', () => {
       const settings = generateSettings({
         testFilePattern: '**/*.test"injection.ts',
       });
@@ -134,13 +164,14 @@ describe('generateSettings', () => {
         (h) => h.matcher === 'Edit'
       );
 
-      expect(editHook?.hooks[0].command).toContain('**/*.test\\"injection.ts');
-      expect(editHook?.hooks[0].command).not.toContain(
-        '**/*.test"injection.ts'
+      // Pattern is base64 encoded, so special characters are preserved without shell escaping
+      const decodedPattern = decodePatternFromCommand(
+        editHook?.hooks[0].command ?? ''
       );
+      expect(decodedPattern).toBe('**/*.test"injection.ts');
     });
 
-    it('escapes dollar signs in pattern', () => {
+    it('safely handles dollar signs in pattern via base64 encoding', () => {
       const settings = generateSettings({
         testFilePattern: '**/$HOME/*.test.ts',
       });
@@ -148,10 +179,13 @@ describe('generateSettings', () => {
         (h) => h.matcher === 'Edit'
       );
 
-      expect(editHook?.hooks[0].command).toContain('\\$HOME');
+      const decodedPattern = decodePatternFromCommand(
+        editHook?.hooks[0].command ?? ''
+      );
+      expect(decodedPattern).toBe('**/$HOME/*.test.ts');
     });
 
-    it('escapes backticks in pattern', () => {
+    it('safely handles backticks in pattern via base64 encoding', () => {
       const settings = generateSettings({
         testFilePattern: '**/*.`whoami`.ts',
       });
@@ -159,10 +193,13 @@ describe('generateSettings', () => {
         (h) => h.matcher === 'Edit'
       );
 
-      expect(editHook?.hooks[0].command).toContain('\\`whoami\\`');
+      const decodedPattern = decodePatternFromCommand(
+        editHook?.hooks[0].command ?? ''
+      );
+      expect(decodedPattern).toBe('**/*.`whoami`.ts');
     });
 
-    it('escapes backslashes in pattern', () => {
+    it('safely handles backslashes in pattern via base64 encoding', () => {
       const settings = generateSettings({
         testFilePattern: '**\\*.test.ts',
       });
@@ -170,10 +207,13 @@ describe('generateSettings', () => {
         (h) => h.matcher === 'Edit'
       );
 
-      expect(editHook?.hooks[0].command).toContain('**\\\\*.test.ts');
+      const decodedPattern = decodePatternFromCommand(
+        editHook?.hooks[0].command ?? ''
+      );
+      expect(decodedPattern).toBe('**\\*.test.ts');
     });
 
-    it('handles pattern with multiple special characters', () => {
+    it('safely handles pattern with multiple special characters', () => {
       const settings = generateSettings({
         testFilePattern: '**/"$`\\test.ts',
       });
@@ -181,8 +221,28 @@ describe('generateSettings', () => {
         (h) => h.matcher === 'Edit'
       );
 
-      // All special characters should be escaped
-      expect(editHook?.hooks[0].command).toContain('\\"\\$\\`\\\\test.ts');
+      // All special characters are preserved via base64 encoding
+      const decodedPattern = decodePatternFromCommand(
+        editHook?.hooks[0].command ?? ''
+      );
+      expect(decodedPattern).toBe('**/"$`\\test.ts');
+    });
+
+    it('safely handles shell command injection attempt via base64 encoding', () => {
+      const settings = generateSettings({
+        testFilePattern: '"; rm -rf /; echo "',
+      });
+      const editHook = settings.hooks.PreToolUse.find(
+        (h) => h.matcher === 'Edit'
+      );
+
+      // The malicious pattern is safely encoded as base64
+      const decodedPattern = decodePatternFromCommand(
+        editHook?.hooks[0].command ?? ''
+      );
+      expect(decodedPattern).toBe('"; rm -rf /; echo "');
+      // The command doesn't contain the raw pattern
+      expect(editHook?.hooks[0].command).not.toContain('rm -rf');
     });
   });
 });

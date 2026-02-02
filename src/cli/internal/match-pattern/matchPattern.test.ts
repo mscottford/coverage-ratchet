@@ -226,6 +226,76 @@ describe('matchPattern', () => {
         }
       }
     });
+
+    it('reads pattern from COVERAGE_RATCHET_TEST_PATTERN_BASE64 when not provided as argument', () => {
+      const originalPatternEnv =
+        process.env.COVERAGE_RATCHET_TEST_PATTERN_BASE64;
+      // Base64 encode '**/*.test.ts'
+      process.env.COVERAGE_RATCHET_TEST_PATTERN_BASE64 = Buffer.from(
+        '**/*.test.ts',
+        'utf-8'
+      ).toString('base64');
+
+      try {
+        const result = matchPattern({
+          filePath: '/src/foo/bar.test.ts',
+        });
+
+        expect(result.matches).toBe(true);
+        expect(result.exitCode).toBe(0);
+      } finally {
+        if (originalPatternEnv !== undefined) {
+          process.env.COVERAGE_RATCHET_TEST_PATTERN_BASE64 = originalPatternEnv;
+        } else {
+          delete process.env.COVERAGE_RATCHET_TEST_PATTERN_BASE64;
+        }
+      }
+    });
+
+    it('prefers explicit pattern over environment variable', () => {
+      const originalPatternEnv =
+        process.env.COVERAGE_RATCHET_TEST_PATTERN_BASE64;
+      // Base64 encode a non-matching pattern
+      process.env.COVERAGE_RATCHET_TEST_PATTERN_BASE64 = Buffer.from(
+        '**/*.spec.ts',
+        'utf-8'
+      ).toString('base64');
+
+      try {
+        const result = matchPattern({
+          filePath: '/src/foo/bar.test.ts',
+          pattern: '**/*.test.ts', // Matching pattern passed explicitly
+        });
+
+        expect(result.matches).toBe(true);
+        expect(result.exitCode).toBe(0);
+      } finally {
+        if (originalPatternEnv !== undefined) {
+          process.env.COVERAGE_RATCHET_TEST_PATTERN_BASE64 = originalPatternEnv;
+        } else {
+          delete process.env.COVERAGE_RATCHET_TEST_PATTERN_BASE64;
+        }
+      }
+    });
+
+    it('returns error when no pattern is provided and env var is not set', () => {
+      const originalPatternEnv =
+        process.env.COVERAGE_RATCHET_TEST_PATTERN_BASE64;
+      delete process.env.COVERAGE_RATCHET_TEST_PATTERN_BASE64;
+
+      try {
+        const result = matchPattern({
+          filePath: '/src/foo/bar.test.ts',
+        });
+
+        expect(result.exitCode).toBe(1);
+        expect(result.error).toContain('No pattern provided');
+      } finally {
+        if (originalPatternEnv !== undefined) {
+          process.env.COVERAGE_RATCHET_TEST_PATTERN_BASE64 = originalPatternEnv;
+        }
+      }
+    });
   });
 
   describe('shell execution (integration)', () => {
