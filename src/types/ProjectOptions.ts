@@ -89,6 +89,12 @@ export interface ProjectOptions {
   createPullRequest: boolean;
 
   /**
+   * Base branch to merge the pull request into.
+   * @default "main"
+   */
+  baseBranch: string;
+
+  /**
    * Name to use as the commit author.
    * @default "Coverage Ratchet"
    */

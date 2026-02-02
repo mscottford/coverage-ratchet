@@ -207,6 +207,7 @@ export const collectInteractiveInputs = async (): Promise<ProjectOptions> => {
     testTimeoutMinutes: 5,
     claudeTimeoutMinutes: 20,
     createPullRequest,
+    baseBranch: 'main',
     commitAuthorName: 'Coverage Ratchet',
     commitAuthorEmail: 'coverage-ratchet@jupiterone.com',
   };

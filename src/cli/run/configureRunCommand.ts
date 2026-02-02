@@ -15,6 +15,7 @@ export interface RunCommandOptions {
   testfilePattern?: string;
   worktree?: boolean;
   branchName?: string;
+  baseBranch?: string;
   continue?: boolean;
   failureThreshold?: number;
   testTimeout?: number;
@@ -68,6 +69,7 @@ export const configureRunCommand = (
       'Branch name for coverage improvements',
       'coverage-ratchet'
     )
+    .option('--base-branch <name>', 'Base branch to merge PR into', 'main')
     .option('--no-continue', 'Start fresh instead of continuing previous run')
     .option(
       '--failure-threshold <number>',
@@ -122,6 +124,7 @@ export const configureRunCommand = (
         testfilePattern: opts.testfilePattern,
         worktree: opts.worktree,
         branchName: opts.branchName,
+        baseBranch: opts.baseBranch,
         continue: opts.continue,
         failureThreshold: opts.failureThreshold,
         testTimeout: opts.testTimeout,

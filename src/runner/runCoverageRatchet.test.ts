@@ -49,6 +49,7 @@ const defaultProjectOptions: ProjectOptions = {
   testTimeoutMinutes: 5,
   claudeTimeoutMinutes: 20,
   createPullRequest: false,
+  baseBranch: 'main',
   commitAuthorName: 'Coverage Ratchet',
   commitAuthorEmail: 'coverage-ratchet@jupiterone.com',
 };

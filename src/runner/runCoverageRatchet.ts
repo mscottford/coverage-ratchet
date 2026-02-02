@@ -149,7 +149,7 @@ export const runCoverageRatchet = async ({
           repoPath: workingDirectory,
           title: `Improve test coverage from ${loopResult.startingCoverage}% to ${loopResult.finalCoverage}%`,
           body: prDescription,
-          baseBranch: 'main', // TODO: Detect or configure base branch
+          baseBranch: projectOptions.baseBranch,
         });
 
         if (prResult.success) {

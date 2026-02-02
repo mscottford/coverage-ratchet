@@ -143,6 +143,7 @@ export const cliOptionsToProjectOptions = (
     testTimeoutMinutes: options.testTimeout ?? 5,
     claudeTimeoutMinutes: options.claudeTimeout ?? 20,
     createPullRequest: options.createPullRequest ?? true,
+    baseBranch: options.baseBranch ?? 'main',
     commitAuthorName: options.commitAuthorName ?? 'Coverage Ratchet',
     commitAuthorEmail:
       options.commitAuthorEmail ?? 'coverage-ratchet@jupiterone.com',
