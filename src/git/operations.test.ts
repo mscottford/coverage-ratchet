@@ -213,6 +213,27 @@ describe('gitCommit', () => {
     );
   });
 
+  it('should set committer environment variables to match author', async () => {
+    mockRunProcess
+      .mockResolvedValueOnce({ exitCode: 0, stdout: '', stderr: '' }) // git add
+      .mockResolvedValueOnce({ exitCode: 0, stdout: '', stderr: '' }) // git commit
+      .mockResolvedValueOnce({ exitCode: 0, stdout: 'xyz789\n', stderr: '' }); // git rev-parse
+
+    await gitCommit({
+      repoPath: '/path/to/repo',
+      message: 'Add tests',
+      authorName: 'Coverage Bot',
+      authorEmail: 'bot@example.com',
+    });
+
+    // Verify that the commit call includes committer env vars
+    const commitCall = mockRunProcess.mock.calls[1][0];
+    expect(commitCall.env).toMatchObject({
+      GIT_COMMITTER_NAME: 'Coverage Bot',
+      GIT_COMMITTER_EMAIL: 'bot@example.com',
+    });
+  });
+
   it('should use default error message when git add fails without stderr', async () => {
     mockRunProcess.mockResolvedValueOnce({
       exitCode: 1,

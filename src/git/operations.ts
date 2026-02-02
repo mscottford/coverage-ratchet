@@ -88,11 +88,23 @@ export const gitCommit = async ({
   }
   commitArgs.push('-m', message);
 
+  // Build environment variables for committer (to match author)
+  // This ensures both author and committer show the same name on GitHub
+  const env =
+    authorName && authorEmail
+      ? {
+          ...process.env,
+          GIT_COMMITTER_NAME: authorName,
+          GIT_COMMITTER_EMAIL: authorEmail,
+        }
+      : undefined;
+
   // Create commit (--no-gpg-sign to avoid requiring GPG key on target machine)
   const commitResult = await runProcess({
     command: 'git',
     args: commitArgs,
     cwd: repoPath,
+    env,
   });
 
   if (commitResult.exitCode !== 0) {
