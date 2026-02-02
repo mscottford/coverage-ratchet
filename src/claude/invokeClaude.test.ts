@@ -28,6 +28,7 @@ describe('invokeClaude', () => {
     const result = await invokeClaude({
       prompt: 'Write a test',
       workingDirectory: '/path/to/project',
+      allowedTools: [],
     });
 
     expect(result.success).toBe(true);
@@ -57,6 +58,7 @@ describe('invokeClaude', () => {
     const result = await invokeClaude({
       prompt: 'Write a test',
       workingDirectory: '/path/to/project',
+      allowedTools: [],
     });
 
     expect(result.success).toBe(true);
@@ -76,6 +78,7 @@ describe('invokeClaude', () => {
     const result = await invokeClaude({
       prompt: 'Write a test',
       workingDirectory: '/path/to/project',
+      allowedTools: [],
     });
 
     expect(result.success).toBe(false);
@@ -95,6 +98,7 @@ describe('invokeClaude', () => {
     const result = await invokeClaude({
       prompt: 'Write a test',
       workingDirectory: '/path/to/project',
+      allowedTools: [],
     });
 
     expect(result.success).toBe(false);
@@ -116,6 +120,7 @@ describe('invokeClaude', () => {
     const result = await invokeClaude({
       prompt: 'Write a test',
       workingDirectory: '/path/to/project',
+      allowedTools: [],
     });
 
     expect(result.success).toBe(false);
@@ -135,6 +140,7 @@ describe('invokeClaude', () => {
     const result = await invokeClaude({
       prompt: 'Write a test',
       workingDirectory: '/path/to/project',
+      allowedTools: [],
     });
 
     expect(result.success).toBe(false);
@@ -149,6 +155,7 @@ describe('invokeClaude', () => {
     const result = await invokeClaude({
       prompt: 'Write a test',
       workingDirectory: '/path/to/project',
+      allowedTools: [],
     });
 
     expect(result.success).toBe(false);
@@ -163,6 +170,7 @@ describe('invokeClaude', () => {
     const result = await invokeClaude({
       prompt: 'Write a test',
       workingDirectory: '/path/to/project',
+      allowedTools: [],
     });
 
     expect(result.success).toBe(false);
@@ -210,23 +218,6 @@ describe('invokeClaude', () => {
     expect(callArgs).not.toContain('--allowedTools');
   });
 
-  it('should not include allowedTools flag when not provided', async () => {
-    mockRunProcess.mockResolvedValue({
-      exitCode: 0,
-      signal: null,
-      stdout: 'Done',
-      stderr: '',
-    });
-
-    await invokeClaude({
-      prompt: 'Write a test',
-      workingDirectory: '/path/to/project',
-    });
-
-    const callArgs = mockRunProcess.mock.calls[0][0].args;
-    expect(callArgs).not.toContain('--allowedTools');
-  });
-
   it('should pass settingsPath when provided', async () => {
     mockRunProcess.mockResolvedValue({
       exitCode: 0,
@@ -238,6 +229,7 @@ describe('invokeClaude', () => {
     await invokeClaude({
       prompt: 'Write a test',
       workingDirectory: '/path/to/project',
+      allowedTools: [],
       settingsPath: '/tmp/claude-settings.json',
     });
 
@@ -262,6 +254,7 @@ describe('invokeClaude', () => {
     await invokeClaude({
       prompt: 'Write a test',
       workingDirectory: '/path/to/project',
+      allowedTools: [],
     });
 
     const callArgs = mockRunProcess.mock.calls[0][0].args;
@@ -279,6 +272,7 @@ describe('invokeClaude', () => {
     await invokeClaude({
       prompt: 'Write a test',
       workingDirectory: '/path/to/project',
+      allowedTools: [],
       timeoutMs: 60000,
     });
 
@@ -302,6 +296,7 @@ describe('invokeClaude', () => {
       const result = await invokeClaude({
         prompt: 'Write a test',
         workingDirectory: '/path/to/project',
+        allowedTools: [],
         timeoutMs: 60000,
       });
 
@@ -324,6 +319,7 @@ describe('invokeClaude', () => {
       const result = await invokeClaude({
         prompt: 'Write a test',
         workingDirectory: '/path/to/project',
+        allowedTools: [],
       });
 
       expect(result.success).toBe(false);
@@ -352,6 +348,7 @@ describe('invokeClaude', () => {
       const result = await invokeClaude({
         prompt: 'Write a test',
         workingDirectory: '/path/to/project',
+        allowedTools: [],
       });
 
       expect(result.success).toBe(true);
@@ -375,6 +372,7 @@ describe('invokeClaude', () => {
       const result = await invokeClaude({
         prompt: 'Write a test',
         workingDirectory: '/path/to/project',
+        allowedTools: [],
       });
 
       expect(result.success).toBe(true);
@@ -413,6 +411,7 @@ describe('invokeClaude', () => {
       await invokeClaude({
         prompt: 'Write a test',
         workingDirectory: '/path/to/project',
+        allowedTools: [],
         createTaskLog: mockCreateTaskLog,
       });
 
@@ -455,6 +454,7 @@ describe('invokeClaude', () => {
       await invokeClaude({
         prompt: 'Write a test',
         workingDirectory: '/path/to/project',
+        allowedTools: [],
         createTaskLog: mockCreateTaskLog,
       });
 
@@ -484,6 +484,7 @@ describe('invokeClaude', () => {
       await invokeClaude({
         prompt: 'Write a test',
         workingDirectory: '/path/to/project',
+        allowedTools: [],
         createTaskLog: mockCreateTaskLog,
       });
 
@@ -514,6 +515,7 @@ describe('invokeClaude', () => {
       await invokeClaude({
         prompt: 'Write a test',
         workingDirectory: '/path/to/project',
+        allowedTools: [],
         createTaskLog: mockCreateTaskLog,
       });
 
@@ -546,6 +548,7 @@ describe('invokeClaude', () => {
       await invokeClaude({
         prompt: 'Write a test',
         workingDirectory: '/path/to/project',
+        allowedTools: [],
         createTaskLog: mockCreateTaskLog,
       });
 
@@ -587,6 +590,7 @@ describe('invokeClaude', () => {
       await invokeClaude({
         prompt: 'Write a test',
         workingDirectory: '/path/to/project',
+        allowedTools: [],
         createTaskLog: mockCreateTaskLog,
       });
 
@@ -714,6 +718,7 @@ describe('invokeClaude', () => {
       await invokeClaude({
         prompt: 'Write a test',
         workingDirectory: '/path/to/project',
+        allowedTools: [],
         createTaskLog: mockCreateTaskLog,
         timeoutMs: 60000,
       });
@@ -739,6 +744,7 @@ describe('invokeClaude', () => {
       await invokeClaude({
         prompt: 'Write a test',
         workingDirectory: '/path/to/project',
+        allowedTools: [],
         createTaskLog: mockCreateTaskLog,
       });
 
@@ -763,6 +769,7 @@ describe('invokeClaude', () => {
       await invokeClaude({
         prompt: 'Write a test',
         workingDirectory: '/path/to/project',
+        allowedTools: [],
         createTaskLog: mockCreateTaskLog,
       });
 
@@ -782,6 +789,7 @@ describe('invokeClaude', () => {
       await invokeClaude({
         prompt: 'Write a test',
         workingDirectory: '/path/to/project',
+        allowedTools: [],
         createTaskLog: mockCreateTaskLog,
       });
 
@@ -806,6 +814,7 @@ describe('invokeClaude', () => {
       await invokeClaude({
         prompt: 'Write a test',
         workingDirectory: '/path/to/project',
+        allowedTools: [],
         createTaskLog: mockCreateTaskLog,
       });
 

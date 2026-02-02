@@ -80,8 +80,8 @@ interface InvokeClaudeOptions {
   prompt: string;
   /** Working directory for Claude to operate in */
   workingDirectory: string;
-  /** Optional list of tools Claude is allowed to use */
-  allowedTools?: string[];
+  /** List of tools Claude is allowed to use */
+  allowedTools: string[];
   /** Optional path to a settings file with hook configuration */
   settingsPath?: string;
   /** Optional timeout in milliseconds */
@@ -114,7 +114,7 @@ export const invokeClaude = async (
   try {
     const args = ['--print', '--verbose', '--output-format', 'stream-json'];
 
-    if (allowedTools && allowedTools.length > 0) {
+    if (allowedTools.length > 0) {
       args.push('--allowedTools', allowedTools.join(','));
     }
 
