@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { runPreflightChecks } from './runPreflightChecks';
 
 const mockCheckClaudeCli = vi.fn();
+const mockCheckClaudeSetup = vi.fn();
 const mockCheckCoverageRatchetCli = vi.fn();
 const mockCheckGitCli = vi.fn();
 const mockCheckGitState = vi.fn();
@@ -11,6 +12,11 @@ const mockCheckTestingGuidelines = vi.fn();
 
 vi.mock('./checkClaudeCli', () => ({
   checkClaudeCli: () => mockCheckClaudeCli(),
+}));
+
+vi.mock('./checkClaudeSetup', () => ({
+  checkClaudeSetup: (workingDirectory: string) =>
+    mockCheckClaudeSetup(workingDirectory),
 }));
 
 vi.mock('./checkCoverageRatchetCli', () => ({
@@ -46,6 +52,7 @@ describe('runPreflightChecks', () => {
 
   beforeEach(() => {
     mockCheckClaudeCli.mockReset();
+    mockCheckClaudeSetup.mockReset();
     mockCheckCoverageRatchetCli.mockReset();
     mockCheckGitCli.mockReset();
     mockCheckGitState.mockReset();
@@ -63,6 +70,7 @@ describe('runPreflightChecks', () => {
       success: true,
       version: 'claude 1.0.0',
     });
+    mockCheckClaudeSetup.mockResolvedValue({ success: true });
     mockCheckCoverageRatchetCli.mockResolvedValue({
       success: true,
       version: '1.0.0',
@@ -82,6 +90,10 @@ describe('runPreflightChecks', () => {
     mockCheckClaudeCli.mockResolvedValue({
       success: false,
       errorMessage: 'Claude CLI not found',
+    });
+    mockCheckClaudeSetup.mockResolvedValue({
+      success: false,
+      errorMessage: 'Claude setup failed',
     });
     mockCheckCoverageRatchetCli.mockResolvedValue({
       success: false,
@@ -107,8 +119,9 @@ describe('runPreflightChecks', () => {
     const result = await runPreflightChecks(defaultOptions);
 
     expect(result.success).toBe(false);
-    expect(result.errors).toHaveLength(6);
+    expect(result.errors).toHaveLength(7);
     expect(result.errors).toContain('Claude CLI not found');
+    expect(result.errors).toContain('Claude setup failed');
     expect(result.errors).toContain('coverage-ratchet CLI not found');
     expect(result.errors).toContain('Git not found');
     expect(result.errors).toContain('Not a git repository');
@@ -121,6 +134,7 @@ describe('runPreflightChecks', () => {
       success: true,
       version: 'claude 1.0.0',
     });
+    mockCheckClaudeSetup.mockResolvedValue({ success: true });
     mockCheckCoverageRatchetCli.mockResolvedValue({
       success: true,
       version: '1.0.0',
@@ -143,6 +157,7 @@ describe('runPreflightChecks', () => {
       success: true,
       version: 'claude 1.0.0',
     });
+    mockCheckClaudeSetup.mockResolvedValue({ success: true });
     mockCheckCoverageRatchetCli.mockResolvedValue({
       success: true,
       version: '1.0.0',
@@ -167,6 +182,7 @@ describe('runPreflightChecks', () => {
       success: false,
       errorMessage: 'Claude CLI not found',
     });
+    mockCheckClaudeSetup.mockResolvedValue({ success: true });
     mockCheckCoverageRatchetCli.mockResolvedValue({
       success: true,
       version: '1.0.0',
@@ -180,6 +196,7 @@ describe('runPreflightChecks', () => {
 
     expect(result.success).toBe(false);
     expect(result.checkResults.claudeCli.success).toBe(false);
+    expect(result.checkResults.claudeSetup.success).toBe(true);
     expect(result.checkResults.coverageRatchetCli.success).toBe(true);
     expect(result.checkResults.gitCli.success).toBe(true);
     expect(result.checkResults.gitState.success).toBe(true);
@@ -190,6 +207,7 @@ describe('runPreflightChecks', () => {
       success: true,
       version: 'claude 1.0.0',
     });
+    mockCheckClaudeSetup.mockResolvedValue({ success: true });
     mockCheckCoverageRatchetCli.mockResolvedValue({
       success: true,
       version: '1.0.0',
@@ -206,6 +224,7 @@ describe('runPreflightChecks', () => {
 
     expect(result.success).toBe(false);
     expect(result.checkResults.claudeCli.success).toBe(true);
+    expect(result.checkResults.claudeSetup.success).toBe(true);
     expect(result.checkResults.coverageRatchetCli.success).toBe(true);
     expect(result.checkResults.gitCli.success).toBe(true);
     expect(result.checkResults.gitState.success).toBe(false);
@@ -218,6 +237,7 @@ describe('runPreflightChecks', () => {
       success: true,
       version: 'claude 1.0.0',
     });
+    mockCheckClaudeSetup.mockResolvedValue({ success: true });
     mockCheckCoverageRatchetCli.mockResolvedValue({
       success: true,
       version: '1.0.0',
@@ -239,6 +259,7 @@ describe('runPreflightChecks', () => {
       success: true,
       version: 'claude 1.0.0',
     });
+    mockCheckClaudeSetup.mockResolvedValue({ success: true });
     mockCheckCoverageRatchetCli.mockResolvedValue({
       success: true,
       version: '1.0.0',
@@ -272,6 +293,7 @@ describe('runPreflightChecks', () => {
       success: true,
       version: 'claude 1.0.0',
     });
+    mockCheckClaudeSetup.mockResolvedValue({ success: true });
     mockCheckCoverageRatchetCli.mockResolvedValue({
       success: true,
       version: '1.0.0',
@@ -295,5 +317,25 @@ describe('runPreflightChecks', () => {
       'Testing guidelines file not found: /path/to/guidelines.md'
     );
     expect(result.checkResults.testingGuidelines?.success).toBe(false);
+  });
+
+  it('should pass project path to checkClaudeSetup', async () => {
+    mockCheckClaudeCli.mockResolvedValue({
+      success: true,
+      version: 'claude 1.0.0',
+    });
+    mockCheckClaudeSetup.mockResolvedValue({ success: true });
+    mockCheckCoverageRatchetCli.mockResolvedValue({
+      success: true,
+      version: '1.0.0',
+    });
+    mockCheckGitCli.mockResolvedValue({ success: true, version: 'git 2.43.0' });
+    mockCheckGitState.mockResolvedValue({ success: true });
+    mockCheckGhCli.mockResolvedValue({ success: true, version: 'gh 2.40.0' });
+    mockCheckGhAuth.mockResolvedValue({ success: true });
+
+    await runPreflightChecks(defaultOptions);
+
+    expect(mockCheckClaudeSetup).toHaveBeenCalledWith('/path/to/project');
   });
 });

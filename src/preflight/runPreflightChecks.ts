@@ -1,6 +1,10 @@
 import { noopTaskLog, type TaskLog } from '~/types/index';
 import { type ClaudeCliCheckResult, checkClaudeCli } from './checkClaudeCli';
 import {
+  type ClaudeSetupCheckResult,
+  checkClaudeSetup,
+} from './checkClaudeSetup';
+import {
   type CoverageRatchetCliCheckResult,
   checkCoverageRatchetCli,
 } from './checkCoverageRatchetCli';
@@ -31,6 +35,7 @@ export interface PreflightCheckOptions {
 
 export interface PreflightCheckResults {
   claudeCli: ClaudeCliCheckResult;
+  claudeSetup: ClaudeSetupCheckResult;
   coverageRatchetCli: CoverageRatchetCliCheckResult;
   gitCli: GitCliCheckResult;
   gitState: GitStateCheckResult;
@@ -99,6 +104,17 @@ export const runPreflightChecks = async (
       successSuffix: 'available',
       failureSuffix: 'not available',
       run: checkClaudeCli,
+    },
+    log,
+    errors
+  );
+
+  const claudeSetupResult = await runCheck(
+    {
+      name: 'Claude setup',
+      successSuffix: 'verified',
+      failureSuffix: 'not working',
+      run: () => checkClaudeSetup(options.projectPath),
     },
     log,
     errors
@@ -192,6 +208,7 @@ export const runPreflightChecks = async (
     errors,
     checkResults: {
       claudeCli: claudeCliResult,
+      claudeSetup: claudeSetupResult,
       coverageRatchetCli: coverageRatchetCliResult,
       gitCli: gitCliResult,
       gitState: gitStateResult,
