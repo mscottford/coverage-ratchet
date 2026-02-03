@@ -1,6 +1,6 @@
 import { runProcess } from '~/process/runProcess';
 import { noopTaskLogFactory, type TaskLogFactory } from '~/types/index';
-import { formatToolDetail } from './formatToolDetail';
+import { processStreamingLine } from './parseStreamingOutput';
 
 type ClaudeResult =
   | { success: true; output: string }
@@ -118,27 +118,12 @@ export const invokeClaude = async (
       input: prompt,
       timeoutMs,
       onStdoutLine: (line) => {
-        // Parse streaming JSON and extract content to display
-        try {
-          const event = JSON.parse(line);
-          if (event.type === 'assistant' && event.message?.content) {
-            for (const block of event.message.content) {
-              if (block.type === 'text' && block.text) {
-                claudeLog.message(block.text);
-              } else if (block.type === 'tool_use' && block.name) {
-                const toolDetail = formatToolDetail(block.name, block.input);
-                claudeLog.message(toolDetail);
-              }
-            }
-          } else if (event.type === 'result') {
-            // Capture the final result
-            finalResult = event.result ?? '';
-          }
-        } catch {
-          // Not JSON or parse error - display raw line
-          if (line.trim()) {
-            claudeLog.message(line);
-          }
+        const { messages, finalResult: result } = processStreamingLine(line);
+        for (const message of messages) {
+          claudeLog.message(message);
+        }
+        if (result !== undefined) {
+          finalResult = result;
         }
       },
       onStderrLine: (line) => claudeLog.message(line),
