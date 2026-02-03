@@ -130,20 +130,43 @@ export const handleFailure = (
 };
 
 /**
+ * Result type returned by outcome handlers.
+ */
+type HandlerResult = { state: MachineState; context: MachineContext };
+
+/**
+ * Maps iteration outcomes to their handler functions.
+ * Each handler receives the context and full result, extracting what it needs.
+ */
+const outcomeHandlers: Record<
+  IterationResult['outcome'],
+  (context: MachineContext, result: IterationResult) => HandlerResult
+> = {
+  threshold_met: (context, result) => {
+    const { coverage } = result as Extract<
+      IterationResult,
+      { outcome: 'threshold_met' }
+    >;
+    return handleThresholdMet(context, coverage);
+  },
+  success: (context, result) => {
+    const { coverageAfter, commitHash } = result as Extract<
+      IterationResult,
+      { outcome: 'success' }
+    >;
+    return handleSuccess(context, coverageAfter, commitHash);
+  },
+  test_failure: (context) => handleFailure(context),
+  claude_failure: (context) => handleFailure(context),
+  error: (context) => handleFailure(context),
+};
+
+/**
  * Processes an iteration result and returns the new state and context.
  */
 export const processIterationResult = (
   context: MachineContext,
   result: IterationResult
-): { state: MachineState; context: MachineContext } => {
-  switch (result.outcome) {
-    case 'threshold_met':
-      return handleThresholdMet(context, result.coverage);
-    case 'success':
-      return handleSuccess(context, result.coverageAfter, result.commitHash);
-    case 'test_failure':
-    case 'claude_failure':
-    case 'error':
-      return handleFailure(context);
-  }
+): HandlerResult => {
+  return outcomeHandlers[result.outcome](context, result);
 };
