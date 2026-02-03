@@ -4,164 +4,99 @@ import { describe, expect, it } from 'vitest';
 import { matchPattern } from './matchPattern';
 
 describe('matchPattern', () => {
-  describe('simple patterns', () => {
-    it('matches file with .test.ts extension', () => {
-      const result = matchPattern({
-        filePath: '/src/foo/bar.test.ts',
-        pattern: '**/*.test.ts',
-      });
+  /**
+   * Test cases for pattern matching.
+   * Format: [description, filePath, pattern, expectedMatches]
+   */
+  const matchingTestCases = [
+    // Simple patterns
+    [
+      'file with .test.ts extension',
+      '/src/foo/bar.test.ts',
+      '**/*.test.ts',
+      true,
+    ],
+    [
+      'file without .test.ts extension',
+      '/src/foo/bar.ts',
+      '**/*.test.ts',
+      false,
+    ],
+    [
+      'file with .spec.tsx extension',
+      '/src/components/Button.spec.tsx',
+      '**/*.spec.tsx',
+      true,
+    ],
 
-      expect(result.matches).toBe(true);
-      expect(result.exitCode).toBe(0);
-    });
+    // Brace expansion patterns
+    [
+      '.test.ts with {test,spec} pattern',
+      '/src/utils/helper.test.ts',
+      '**/*.{test,spec}.ts',
+      true,
+    ],
+    [
+      '.spec.ts with {test,spec} pattern',
+      '/src/utils/helper.spec.ts',
+      '**/*.{test,spec}.ts',
+      true,
+    ],
+    [
+      '.unit.ts with {test,spec} pattern (no match)',
+      '/src/utils/helper.unit.ts',
+      '**/*.{test,spec}.ts',
+      false,
+    ],
 
-    it('does not match file without .test.ts extension', () => {
-      const result = matchPattern({
-        filePath: '/src/foo/bar.ts',
-        pattern: '**/*.test.ts',
-      });
+    // Directory patterns
+    [
+      'file in specific directory',
+      '/src/tests/unit/helper.test.ts',
+      'src/tests/**/*.test.ts',
+      true,
+    ],
+    [
+      'file outside specific directory',
+      '/lib/tests/helper.test.ts',
+      'src/tests/**/*.test.ts',
+      false,
+    ],
 
-      expect(result.matches).toBe(false);
-      expect(result.exitCode).toBe(2);
-    });
+    // Edge cases
+    ['dotfile', '/src/.hidden.test.ts', '**/*.test.ts', true],
+    ['deeply nested path', '/a/b/c/d/e/f/g/h.test.ts', '**/*.test.ts', true],
+    [
+      'path with spaces',
+      '/src/my folder/test file.test.ts',
+      '**/*.test.ts',
+      true,
+    ],
+    [
+      'monorepo absolute path',
+      '/home/user/code/monorepo/packages/client/test/rateLimitError.test.ts',
+      '**/*.test.ts',
+      true,
+    ],
+    [
+      'file in test directory',
+      '/project/test/foo.test.ts',
+      '**/*.test.ts',
+      true,
+    ],
+  ] as const;
 
-    it('matches file with .spec.tsx extension', () => {
-      const result = matchPattern({
-        filePath: '/src/components/Button.spec.tsx',
-        pattern: '**/*.spec.tsx',
-      });
-
-      expect(result.matches).toBe(true);
-      expect(result.exitCode).toBe(0);
-    });
-  });
-
-  describe('brace expansion patterns', () => {
-    it('matches .test.ts with {test,spec} pattern', () => {
-      const result = matchPattern({
-        filePath: '/src/utils/helper.test.ts',
-        pattern: '**/*.{test,spec}.ts',
-      });
-
-      expect(result.matches).toBe(true);
-      expect(result.exitCode).toBe(0);
-    });
-
-    it('matches .spec.ts with {test,spec} pattern', () => {
-      const result = matchPattern({
-        filePath: '/src/utils/helper.spec.ts',
-        pattern: '**/*.{test,spec}.ts',
-      });
-
-      expect(result.matches).toBe(true);
-      expect(result.exitCode).toBe(0);
-    });
-
-    it('does not match .unit.ts with {test,spec} pattern', () => {
-      const result = matchPattern({
-        filePath: '/src/utils/helper.unit.ts',
-        pattern: '**/*.{test,spec}.ts',
-      });
-
-      expect(result.matches).toBe(false);
-      expect(result.exitCode).toBe(2);
-    });
-  });
-
-  describe('directory patterns', () => {
-    it('matches files in specific directory', () => {
-      const result = matchPattern({
-        filePath: '/src/tests/unit/helper.test.ts',
-        pattern: 'src/tests/**/*.test.ts',
-      });
-
-      expect(result.matches).toBe(true);
-      expect(result.exitCode).toBe(0);
-    });
-
-    it('does not match files outside specific directory', () => {
-      const result = matchPattern({
-        filePath: '/lib/tests/helper.test.ts',
-        pattern: 'src/tests/**/*.test.ts',
-      });
-
-      expect(result.matches).toBe(false);
-      expect(result.exitCode).toBe(2);
-    });
-  });
-
-  describe('edge cases', () => {
-    it('handles dotfiles when pattern allows', () => {
-      const result = matchPattern({
-        filePath: '/src/.hidden.test.ts',
-        pattern: '**/*.test.ts',
-      });
-
-      expect(result.matches).toBe(true);
-      expect(result.exitCode).toBe(0);
-    });
-
-    it('handles deeply nested paths', () => {
-      const result = matchPattern({
-        filePath: '/a/b/c/d/e/f/g/h.test.ts',
-        pattern: '**/*.test.ts',
-      });
-
-      expect(result.matches).toBe(true);
-      expect(result.exitCode).toBe(0);
-    });
-
-    it('handles paths with spaces', () => {
-      const result = matchPattern({
-        filePath: '/src/my folder/test file.test.ts',
-        pattern: '**/*.test.ts',
-      });
-
-      expect(result.matches).toBe(true);
-      expect(result.exitCode).toBe(0);
-    });
-
-    it('handles full absolute paths in monorepo structure', () => {
-      const result = matchPattern({
-        filePath:
-          '/home/user/code/monorepo/packages/client/test/rateLimitError.test.ts',
-        pattern: '**/*.test.ts',
-      });
-
-      expect(result.matches).toBe(true);
-      expect(result.exitCode).toBe(0);
-    });
-
-    it('handles files in test directory (not src)', () => {
-      const result = matchPattern({
-        filePath: '/project/test/foo.test.ts',
-        pattern: '**/*.test.ts',
-      });
-
-      expect(result.matches).toBe(true);
-      expect(result.exitCode).toBe(0);
+  describe('pattern matching', () => {
+    it.each(
+      matchingTestCases
+    )('handles %s', (_, filePath, pattern, expectedMatches) => {
+      const result = matchPattern({ filePath, pattern });
+      expect(result.matches).toBe(expectedMatches);
+      expect(result.exitCode).toBe(expectedMatches ? 0 : 2);
     });
   });
 
   describe('exit codes', () => {
-    it('returns exit code 0 when file matches', () => {
-      const result = matchPattern({
-        filePath: '/src/app.test.ts',
-        pattern: '**/*.test.ts',
-      });
-
-      expect(result.exitCode).toBe(0);
-    });
-
-    it('returns exit code 2 when file does not match', () => {
-      const result = matchPattern({
-        filePath: '/src/app.ts',
-        pattern: '**/*.test.ts',
-      });
-
-      expect(result.exitCode).toBe(2);
-    });
-
     it('returns exit code 1 when no file path is provided', () => {
       // Clear any env var that might be set
       const originalEnv = process.env.CLAUDE_TOOL_INPUT_FILE_PATH;
