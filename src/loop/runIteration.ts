@@ -16,8 +16,63 @@ import {
 import { gitClean, gitCommit, gitGetChangedFiles } from '~/git/index';
 import { runBootstrapScript } from '~/preflight/runBootstrapScript';
 import { runTestScript } from '~/preflight/runTestScript';
+import type { Logger } from '~/types/index';
 import { noopLogger, noopTaskLogFactory } from '~/types/index';
-import type { IterationOptions, IterationResult } from './types';
+import type { IterationOptions, IterationResult, LoopOptions } from './types';
+
+/**
+ * Reverts changes and regenerates coverage data.
+ * Used after Claude or test failures to restore a clean state.
+ */
+const revertAndRegenerateCoverage = async (
+  options: LoopOptions,
+  log: Logger
+): Promise<void> => {
+  await gitClean(options.workingDirectory);
+
+  if (options.bootstrapScriptPath) {
+    log.message('Running bootstrap script...');
+    await runBootstrapScript({
+      bootstrapScriptPath: options.bootstrapScriptPath,
+      workingDirectory: options.workingDirectory,
+    });
+  }
+
+  log.message('Re-running tests to regenerate coverage data...');
+  await runTestScript({
+    testScriptPath: options.testScriptPath,
+    workingDirectory: options.workingDirectory,
+    coverageReportPath: options.coverageReportPath,
+    timeoutMs: options.testTimeoutMinutes * 60 * 1000,
+  });
+};
+
+/**
+ * Reads and parses the coverage report, checking if threshold is met.
+ */
+const checkCoverageStatus = async (
+  coverageReportPath: string,
+  coverageThreshold: number
+) => {
+  const lcovContent = await readFile(coverageReportPath, 'utf-8');
+  const coverageReport = parseLcovReport(lcovContent);
+  const thresholdCheck = isCoverageThresholdMet(
+    coverageReport,
+    coverageThreshold
+  );
+  return { coverageReport, thresholdCheck };
+};
+
+/**
+ * Builds the allowed tools list for Claude invocation.
+ */
+const buildAllowedTools = (options: LoopOptions): string[] => {
+  const baseTools = options.allowedTools ?? [
+    ...DEFAULT_ALLOWED_TOOLS,
+    ...(options.additionalAllowedTools ?? []),
+  ];
+  return [...baseTools, `Bash(${options.testScriptPath})`];
+};
 
 /**
  * Runs a single iteration of the coverage improvement loop.
@@ -46,10 +101,8 @@ export const runIteration = async (
 
   try {
     // Read existing coverage report (from initial test run or previous iteration)
-    const lcovContent = await readFile(options.coverageReportPath, 'utf-8');
-    const coverageReport = parseLcovReport(lcovContent);
-    const thresholdCheck = isCoverageThresholdMet(
-      coverageReport,
+    const { coverageReport, thresholdCheck } = await checkCoverageStatus(
+      options.coverageReportPath,
       options.coverageThreshold
     );
 
@@ -87,14 +140,7 @@ export const runIteration = async (
     );
     await writeFile(settingsPath, JSON.stringify(settings, null, 2));
 
-    // Build allowed tools list, including the test script
-    // If allowedTools is specified, use it (replaces defaults)
-    // Otherwise use defaults plus any additionalAllowedTools
-    const baseTools = options.allowedTools ?? [
-      ...DEFAULT_ALLOWED_TOOLS,
-      ...(options.additionalAllowedTools ?? []),
-    ];
-    const allowedTools = [...baseTools, `Bash(${options.testScriptPath})`];
+    const allowedTools = buildAllowedTools(options);
 
     log.message('Invoking Claude to improve test coverage...');
     const claudeResult = await invokeClaude({
@@ -108,26 +154,7 @@ export const runIteration = async (
 
     if (!claudeResult.success) {
       log.message('Claude invocation failed, reverting changes...');
-      await gitClean(options.workingDirectory);
-
-      // Run bootstrap script after revert (e.g., to reinstall dependencies)
-      if (options.bootstrapScriptPath) {
-        log.message('Running bootstrap script...');
-        await runBootstrapScript({
-          bootstrapScriptPath: options.bootstrapScriptPath,
-          workingDirectory: options.workingDirectory,
-        });
-      }
-
-      // Re-run tests after revert to regenerate coverage data for next iteration
-      log.message('Re-running tests to regenerate coverage data...');
-      await runTestScript({
-        testScriptPath: options.testScriptPath,
-        workingDirectory: options.workingDirectory,
-        coverageReportPath: options.coverageReportPath,
-        timeoutMs: options.testTimeoutMinutes * 60 * 1000,
-      });
-
+      await revertAndRegenerateCoverage(options, log);
       log.error('Claude failed');
       return {
         outcome: 'claude_failure',
@@ -146,26 +173,7 @@ export const runIteration = async (
 
     if (!verifyTestResult.success) {
       log.message('Tests failed, reverting changes...');
-      await gitClean(options.workingDirectory);
-
-      // Run bootstrap script after revert (e.g., to reinstall dependencies)
-      if (options.bootstrapScriptPath) {
-        log.message('Running bootstrap script...');
-        await runBootstrapScript({
-          bootstrapScriptPath: options.bootstrapScriptPath,
-          workingDirectory: options.workingDirectory,
-        });
-      }
-
-      // Re-run tests after revert to regenerate coverage data for next iteration
-      log.message('Re-running tests to regenerate coverage data...');
-      await runTestScript({
-        testScriptPath: options.testScriptPath,
-        workingDirectory: options.workingDirectory,
-        coverageReportPath: options.coverageReportPath,
-        timeoutMs: options.testTimeoutMinutes * 60 * 1000,
-      });
-
+      await revertAndRegenerateCoverage(options, log);
       log.error('Tests failed after changes');
       return {
         outcome: 'test_failure',
