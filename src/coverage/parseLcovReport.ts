@@ -6,6 +6,51 @@ import type {
 } from './types';
 
 /**
+ * Calculates coverage percentage, rounded to 2 decimal places.
+ * Returns 0 for lines (always have a percentage) or null for branches (optional).
+ */
+const calculatePercent = (
+  hit: number,
+  found: number,
+  defaultValue: number | null
+): number | null => {
+  if (found === 0) {
+    return defaultValue;
+  }
+  return Math.round((hit / found) * 100 * 100) / 100;
+};
+
+/**
+ * Mapping of LCOV prefixes to their corresponding FileCoverage numeric field.
+ */
+const numericFieldsByPrefix: Record<string, keyof FileCoverage> = {
+  LF: 'linesFound',
+  LH: 'linesHit',
+  BRF: 'branchesFound',
+  BRH: 'branchesHit',
+};
+
+/**
+ * Parses a numeric field line (e.g., "LF:10") and updates the file coverage.
+ * Returns true if the line was a numeric field, false otherwise.
+ */
+const parseNumericField = (line: string, file: FileCoverage): boolean => {
+  const colonIndex = line.indexOf(':');
+  if (colonIndex === -1) {
+    return false;
+  }
+
+  const prefix = line.slice(0, colonIndex);
+  const field = numericFieldsByPrefix[prefix];
+  if (!field) {
+    return false;
+  }
+
+  (file[field] as number) = Number.parseInt(line.slice(colonIndex + 1), 10);
+  return true;
+};
+
+/**
  * Parses an LCOV format coverage report string into a structured CoverageReport.
  *
  * LCOV format reference:
@@ -45,22 +90,13 @@ export const parseLcovReport = (content: string): CoverageReport => {
         executionCount: Number.parseInt(execCount, 10),
       };
       currentFile.lines.push(lineCoverage);
-    } else if (trimmedLine.startsWith('LF:') && currentFile) {
-      // Lines found
-      currentFile.linesFound = Number.parseInt(trimmedLine.slice(3), 10);
-    } else if (trimmedLine.startsWith('LH:') && currentFile) {
-      // Lines hit
-      currentFile.linesHit = Number.parseInt(trimmedLine.slice(3), 10);
-    } else if (trimmedLine.startsWith('BRF:') && currentFile) {
-      // Branches found
-      currentFile.branchesFound = Number.parseInt(trimmedLine.slice(4), 10);
-    } else if (trimmedLine.startsWith('BRH:') && currentFile) {
-      // Branches hit
-      currentFile.branchesHit = Number.parseInt(trimmedLine.slice(4), 10);
     } else if (trimmedLine === 'end_of_record' && currentFile) {
       // End of file record - add to files array
       files.push(currentFile);
       currentFile = null;
+    } else if (currentFile) {
+      // Try to parse as numeric field (LF, LH, BRF, BRH)
+      parseNumericField(trimmedLine, currentFile);
     }
   }
 
@@ -70,34 +106,27 @@ export const parseLcovReport = (content: string): CoverageReport => {
 };
 
 const calculateSummary = (files: FileCoverage[]): CoverageSummary => {
-  let totalLinesFound = 0;
-  let totalLinesHit = 0;
-  let totalBranchesFound = 0;
-  let totalBranchesHit = 0;
-
-  for (const file of files) {
-    totalLinesFound += file.linesFound;
-    totalLinesHit += file.linesHit;
-    totalBranchesFound += file.branchesFound;
-    totalBranchesHit += file.branchesHit;
-  }
-
-  const lineCoveragePercent =
-    totalLinesFound > 0
-      ? Math.round((totalLinesHit / totalLinesFound) * 100 * 100) / 100
-      : 0;
-
-  const branchCoveragePercent =
-    totalBranchesFound > 0
-      ? Math.round((totalBranchesHit / totalBranchesFound) * 100 * 100) / 100
-      : null;
+  const totals = files.reduce(
+    (acc, file) => ({
+      linesFound: acc.linesFound + file.linesFound,
+      linesHit: acc.linesHit + file.linesHit,
+      branchesFound: acc.branchesFound + file.branchesFound,
+      branchesHit: acc.branchesHit + file.branchesHit,
+    }),
+    { linesFound: 0, linesHit: 0, branchesFound: 0, branchesHit: 0 }
+  );
 
   return {
-    totalLinesFound,
-    totalLinesHit,
-    totalBranchesFound,
-    totalBranchesHit,
-    lineCoveragePercent,
-    branchCoveragePercent,
+    totalLinesFound: totals.linesFound,
+    totalLinesHit: totals.linesHit,
+    totalBranchesFound: totals.branchesFound,
+    totalBranchesHit: totals.branchesHit,
+    lineCoveragePercent:
+      calculatePercent(totals.linesHit, totals.linesFound, 0) ?? 0,
+    branchCoveragePercent: calculatePercent(
+      totals.branchesHit,
+      totals.branchesFound,
+      null
+    ),
   };
 };

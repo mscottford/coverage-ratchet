@@ -154,7 +154,8 @@ end_of_record`;
   });
 
   it('should handle Windows-style line endings', () => {
-    const lcov = 'SF:/path/to/file.ts\r\nDA:1,1\r\nLF:1\r\nLH:1\r\nend_of_record\r\n';
+    const lcov =
+      'SF:/path/to/file.ts\r\nDA:1,1\r\nLF:1\r\nLH:1\r\nend_of_record\r\n';
 
     const result = parseLcovReport(lcov);
 

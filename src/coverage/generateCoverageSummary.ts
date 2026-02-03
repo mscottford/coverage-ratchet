@@ -1,5 +1,5 @@
-import type { CoverageReport } from './types';
 import { getUncoveredLines } from './getUncoveredLines';
+import type { CoverageReport } from './types';
 
 const MAX_FILES_TO_SHOW = 10;
 const MAX_LINES_PER_FILE = 20;
