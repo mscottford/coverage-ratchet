@@ -1,123 +1,64 @@
 import { describe, expect, it } from 'vitest';
 import { generateRunSummary } from './generateRunSummary';
 
-describe.concurrent('generateRunSummary', () => {
-  it('should show starting coverage', () => {
+describe('generateRunSummary', () => {
+  it('should generate summary for successful threshold met run', () => {
     const summary = generateRunSummary({
       startingCoverage: 50,
-      finalCoverage: 75,
-      commits: [],
-      success: true,
-      terminationReason: 'threshold_met',
-    });
-
-    expect(summary).toContain('50%');
-  });
-
-  it('should show ending coverage', () => {
-    const summary = generateRunSummary({
-      startingCoverage: 50,
-      finalCoverage: 75,
-      commits: [],
-      success: true,
-      terminationReason: 'threshold_met',
-    });
-
-    expect(summary).toContain('75%');
-  });
-
-  it('should list commits made', () => {
-    const summary = generateRunSummary({
-      startingCoverage: 50,
-      finalCoverage: 75,
+      finalCoverage: 80,
       commits: [
-        { hash: 'abc123', message: 'Add tests', coverageAfter: 60 },
-        { hash: 'def456', message: 'More tests', coverageAfter: 75 },
+        { hash: 'abc1234567890', message: 'Add tests', coverageAfter: 65 },
+        { hash: 'def4567890123', message: 'More tests', coverageAfter: 80 },
       ],
       success: true,
       terminationReason: 'threshold_met',
     });
 
-    expect(summary).toContain('abc123');
-    expect(summary).toContain('def456');
+    expect(summary).toMatchSnapshot();
   });
 
-  it('should show PR URL when provided', () => {
+  it('should generate summary with PR URL', () => {
     const summary = generateRunSummary({
       startingCoverage: 50,
       finalCoverage: 75,
-      commits: [],
+      commits: [
+        { hash: 'abc1234567890', message: 'Add tests', coverageAfter: 75 },
+      ],
       success: true,
       terminationReason: 'threshold_met',
       prUrl: 'https://github.com/owner/repo/pull/123',
     });
 
-    expect(summary).toContain('https://github.com/owner/repo/pull/123');
+    expect(summary).toMatchSnapshot();
   });
 
-  it('should indicate success when threshold met', () => {
+  it('should generate summary for stopped run with improvements', () => {
     const summary = generateRunSummary({
       startingCoverage: 50,
-      finalCoverage: 80,
-      commits: [],
+      finalCoverage: 70,
+      commits: [
+        { hash: 'abc1234567890', message: 'Add tests', coverageAfter: 70 },
+      ],
       success: true,
-      terminationReason: 'threshold_met',
+      terminationReason: 'failure_threshold_reached',
     });
 
-    expect(summary.toLowerCase()).toMatch(/success|threshold.*met|complete/);
+    expect(summary).toMatchSnapshot();
   });
 
-  it('should indicate failure when threshold not reached', () => {
+  it('should generate summary for failure threshold reached without improvements', () => {
     const summary = generateRunSummary({
       startingCoverage: 50,
-      finalCoverage: 65,
+      finalCoverage: 50,
       commits: [],
       success: false,
       terminationReason: 'failure_threshold_reached',
     });
 
-    expect(summary.toLowerCase()).toMatch(/fail|stop|unable/);
+    expect(summary).toMatchSnapshot();
   });
 
-  it('should show improvement amount', () => {
-    const summary = generateRunSummary({
-      startingCoverage: 50,
-      finalCoverage: 75,
-      commits: [],
-      success: true,
-      terminationReason: 'threshold_met',
-    });
-
-    expect(summary).toContain('25');
-  });
-
-  it('should handle no commits gracefully', () => {
-    const summary = generateRunSummary({
-      startingCoverage: 80,
-      finalCoverage: 80,
-      commits: [],
-      success: true,
-      terminationReason: 'threshold_met',
-    });
-
-    expect(summary).toBeDefined();
-    expect(summary.length).toBeGreaterThan(0);
-  });
-
-  it('should show "Complete" message when success but not threshold_met', () => {
-    const summary = generateRunSummary({
-      startingCoverage: 50,
-      finalCoverage: 70,
-      commits: [{ hash: 'abc123', message: 'Add tests', coverageAfter: 70 }],
-      success: true,
-      terminationReason: 'failure_threshold_reached',
-    });
-
-    expect(summary).toContain('Complete');
-    expect(summary).toContain('improved');
-  });
-
-  it('should show "Failed" message for error termination reason', () => {
+  it('should generate summary for error termination', () => {
     const summary = generateRunSummary({
       startingCoverage: 50,
       finalCoverage: 50,
@@ -126,58 +67,34 @@ describe.concurrent('generateRunSummary', () => {
       terminationReason: 'error',
     });
 
-    expect(summary).toContain('Failed');
-    expect(summary).toContain('error');
+    expect(summary).toMatchSnapshot();
   });
 
-  it('should show "No commits made" when commits array is empty', () => {
+  it('should generate summary when threshold already met', () => {
     const summary = generateRunSummary({
-      startingCoverage: 50,
-      finalCoverage: 50,
+      startingCoverage: 80,
+      finalCoverage: 80,
       commits: [],
-      success: false,
-      terminationReason: 'failure_threshold_reached',
+      success: true,
+      terminationReason: 'threshold_met',
     });
 
-    expect(summary).toContain('No commits made');
+    expect(summary).toMatchSnapshot();
   });
 
-  it('should format commit hashes to 7 characters', () => {
+  it('should generate summary with multiple commits showing coverage progress', () => {
     const summary = generateRunSummary({
-      startingCoverage: 50,
-      finalCoverage: 75,
+      startingCoverage: 40,
+      finalCoverage: 85,
       commits: [
-        {
-          hash: 'abc123def456789',
-          message: 'Add tests',
-          coverageAfter: 60,
-        },
+        { hash: 'commit1hash00', message: 'First batch', coverageAfter: 55 },
+        { hash: 'commit2hash00', message: 'Second batch', coverageAfter: 70 },
+        { hash: 'commit3hash00', message: 'Third batch', coverageAfter: 85 },
       ],
       success: true,
       terminationReason: 'threshold_met',
     });
 
-    // Should show truncated hash
-    expect(summary).toContain('abc123d');
-    // Should not show full hash
-    expect(summary).not.toContain('abc123def456789');
-  });
-
-  it('should show coverage after each commit', () => {
-    const summary = generateRunSummary({
-      startingCoverage: 50,
-      finalCoverage: 75,
-      commits: [
-        { hash: 'commit1', message: 'First', coverageAfter: 60 },
-        { hash: 'commit2', message: 'Second', coverageAfter: 70 },
-        { hash: 'commit3', message: 'Third', coverageAfter: 75 },
-      ],
-      success: true,
-      terminationReason: 'threshold_met',
-    });
-
-    expect(summary).toContain('60%');
-    expect(summary).toContain('70%');
-    expect(summary).toContain('75%');
+    expect(summary).toMatchSnapshot();
   });
 });

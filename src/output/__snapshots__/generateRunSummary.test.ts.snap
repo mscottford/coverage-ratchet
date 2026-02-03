@@ -1,0 +1,137 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`generateRunSummary > should generate summary for error termination 1`] = `
+"
+══════════════════════════════════════════════════
+  Coverage Ratchet - Run Summary
+══════════════════════════════════════════════════
+
+✗ Failed: An error occurred.
+
+Coverage:
+  Starting:    50%
+  Final:       50%
+  Improvement: +0 percentage points
+
+No commits made.
+
+──────────────────────────────────────────────────"
+`;
+
+exports[`generateRunSummary > should generate summary for failure threshold reached without improvements 1`] = `
+"
+══════════════════════════════════════════════════
+  Coverage Ratchet - Run Summary
+══════════════════════════════════════════════════
+
+✗ Stopped: Unable to make further improvements.
+
+Coverage:
+  Starting:    50%
+  Final:       50%
+  Improvement: +0 percentage points
+
+No commits made.
+
+──────────────────────────────────────────────────"
+`;
+
+exports[`generateRunSummary > should generate summary for stopped run with improvements 1`] = `
+"
+══════════════════════════════════════════════════
+  Coverage Ratchet - Run Summary
+══════════════════════════════════════════════════
+
+✓ Complete: Coverage improved.
+
+Coverage:
+  Starting:    50%
+  Final:       70%
+  Improvement: +20 percentage points
+
+Commits made: 1
+  • abc1234 - 70%
+
+──────────────────────────────────────────────────"
+`;
+
+exports[`generateRunSummary > should generate summary for successful threshold met run 1`] = `
+"
+══════════════════════════════════════════════════
+  Coverage Ratchet - Run Summary
+══════════════════════════════════════════════════
+
+✓ Success: Coverage threshold met!
+
+Coverage:
+  Starting:    50%
+  Final:       80%
+  Improvement: +30 percentage points
+
+Commits made: 2
+  • abc1234 - 65%
+  • def4567 - 80%
+
+──────────────────────────────────────────────────"
+`;
+
+exports[`generateRunSummary > should generate summary when threshold already met 1`] = `
+"
+══════════════════════════════════════════════════
+  Coverage Ratchet - Run Summary
+══════════════════════════════════════════════════
+
+✓ Success: Coverage threshold met!
+
+Coverage:
+  Starting:    80%
+  Final:       80%
+  Improvement: +0 percentage points
+
+No commits made.
+
+──────────────────────────────────────────────────"
+`;
+
+exports[`generateRunSummary > should generate summary with PR URL 1`] = `
+"
+══════════════════════════════════════════════════
+  Coverage Ratchet - Run Summary
+══════════════════════════════════════════════════
+
+✓ Success: Coverage threshold met!
+
+Coverage:
+  Starting:    50%
+  Final:       75%
+  Improvement: +25 percentage points
+
+Commits made: 1
+  • abc1234 - 75%
+
+Pull Request:
+  https://github.com/owner/repo/pull/123
+
+──────────────────────────────────────────────────"
+`;
+
+exports[`generateRunSummary > should generate summary with multiple commits showing coverage progress 1`] = `
+"
+══════════════════════════════════════════════════
+  Coverage Ratchet - Run Summary
+══════════════════════════════════════════════════
+
+✓ Success: Coverage threshold met!
+
+Coverage:
+  Starting:    40%
+  Final:       85%
+  Improvement: +45 percentage points
+
+Commits made: 3
+  • commit1 - 55%
+  • commit2 - 70%
+  • commit3 - 85%
+
+──────────────────────────────────────────────────"
+`;
