@@ -4,7 +4,5 @@ export {
 } from './configureRunCommand';
 export {
   cliOptionsToProjectOptions,
-  type ParseResult,
-  parseRunOptions,
   validateRequiredOptions,
-} from './parseRunOptions';
+} from './runCommandUtils';

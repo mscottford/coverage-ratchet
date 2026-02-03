@@ -1,4 +1,5 @@
 import type { Command } from 'commander';
+import { handleRunCommand } from './handleRunCommand';
 
 /**
  * Options parsed from the run command.
@@ -31,12 +32,8 @@ export interface RunCommandOptions {
  * Configures the run command on the given program.
  *
  * @param program - The Commander program to add the run command to
- * @param handler - Callback invoked when the run command is executed
  */
-export const configureRunCommand = (
-  program: Command,
-  handler: (options: RunCommandOptions) => void
-): void => {
+export const configureRunCommand = (program: Command): void => {
   program
     .command('run')
     .description(
@@ -113,7 +110,7 @@ export const configureRunCommand = (
       'Path to a log file for CLI output (useful for debugging)'
     )
     .action((opts) => {
-      handler({
+      handleRunCommand({
         interactive: opts.interactive,
         project: opts.project,
         testScript: opts.testScript,
