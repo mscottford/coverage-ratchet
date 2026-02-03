@@ -26,74 +26,42 @@ describe('CoverageRatchetError', () => {
   });
 });
 
-describe('PreflightError', () => {
-  it('should have correct name', () => {
-    const error = new PreflightError('Claude CLI not found');
-    expect(error.name).toBe('PreflightError');
+describe('Error subclasses', () => {
+  const errorClasses = [
+    { ErrorClass: PreflightError, name: 'PreflightError' },
+    { ErrorClass: SetupError, name: 'SetupError' },
+    { ErrorClass: CoverageParseError, name: 'CoverageParseError' },
+    { ErrorClass: ClaudeInvocationError, name: 'ClaudeInvocationError' },
+    { ErrorClass: GitOperationError, name: 'GitOperationError' },
+    { ErrorClass: PullRequestError, name: 'PullRequestError' },
+  ];
+
+  it.each(errorClasses)('$name should have correct name property', ({
+    ErrorClass,
+    name,
+  }) => {
+    const error = new ErrorClass('test message');
+    expect(error.name).toBe(name);
   });
 
-  it('should be an instance of CoverageRatchetError', () => {
-    const error = new PreflightError('test');
+  it.each(
+    errorClasses
+  )('$name should be an instance of CoverageRatchetError', ({ ErrorClass }) => {
+    const error = new ErrorClass('test message');
     expect(error).toBeInstanceOf(CoverageRatchetError);
   });
-});
 
-describe('SetupError', () => {
-  it('should have correct name', () => {
-    const error = new SetupError('Failed to create worktree');
-    expect(error.name).toBe('SetupError');
+  it.each(errorClasses)('$name should be an instance of Error', ({
+    ErrorClass,
+  }) => {
+    const error = new ErrorClass('test message');
+    expect(error).toBeInstanceOf(Error);
   });
 
-  it('should be an instance of CoverageRatchetError', () => {
-    const error = new SetupError('test');
-    expect(error).toBeInstanceOf(CoverageRatchetError);
-  });
-});
-
-describe('CoverageParseError', () => {
-  it('should have correct name', () => {
-    const error = new CoverageParseError('Invalid LCOV format');
-    expect(error.name).toBe('CoverageParseError');
-  });
-
-  it('should be an instance of CoverageRatchetError', () => {
-    const error = new CoverageParseError('test');
-    expect(error).toBeInstanceOf(CoverageRatchetError);
-  });
-});
-
-describe('ClaudeInvocationError', () => {
-  it('should have correct name', () => {
-    const error = new ClaudeInvocationError('Claude returned error');
-    expect(error.name).toBe('ClaudeInvocationError');
-  });
-
-  it('should be an instance of CoverageRatchetError', () => {
-    const error = new ClaudeInvocationError('test');
-    expect(error).toBeInstanceOf(CoverageRatchetError);
-  });
-});
-
-describe('GitOperationError', () => {
-  it('should have correct name', () => {
-    const error = new GitOperationError('Failed to commit');
-    expect(error.name).toBe('GitOperationError');
-  });
-
-  it('should be an instance of CoverageRatchetError', () => {
-    const error = new GitOperationError('test');
-    expect(error).toBeInstanceOf(CoverageRatchetError);
-  });
-});
-
-describe('PullRequestError', () => {
-  it('should have correct name', () => {
-    const error = new PullRequestError('Failed to create PR');
-    expect(error.name).toBe('PullRequestError');
-  });
-
-  it('should be an instance of CoverageRatchetError', () => {
-    const error = new PullRequestError('test');
-    expect(error).toBeInstanceOf(CoverageRatchetError);
+  it.each(errorClasses)('$name should preserve the error message', ({
+    ErrorClass,
+  }) => {
+    const error = new ErrorClass('custom error message');
+    expect(error.message).toBe('custom error message');
   });
 });
