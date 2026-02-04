@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm run typecheck:*)",
+      "Bash(jq:*)",
+      "Bash(pnpm tsdown:*)",
+      "Bash(git push)",
+      "Bash(pnpm check:*)",
+      "Bash(pnpm biome check:*)",
+      "Bash(pnpm test:*)",
+      "Bash(pnpm validate:*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "biome check ."
+          }
+        ]
+      }
+    ]
+  }
+}
