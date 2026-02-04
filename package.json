@@ -54,7 +54,7 @@
     "@commander-js/extra-typings": "^11.1.0",
     "commander": "^11.1.0",
     "ejs": "^4.0.1",
-    "minimatch": "^10.1.1",
+    "minimatch": "^10.1.2",
     "outdent": "^0.8.0",
     "ts-morph": "^27.0.0"
   },
