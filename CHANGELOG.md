@@ -1,0 +1,14 @@
+# v1.0.1 (Wed Feb 04 2026)
+
+#### 🐛 Bug Fix
+
+- Initial Version [#1](https://github.com/JupiterOne/coverage-ratchet/pull/1) ([@mscottford](https://github.com/mscottford))
+- Adds CODEOWNERS file [#2](https://github.com/JupiterOne/coverage-ratchet/pull/2) ([@mscottford](https://github.com/mscottford))
+
+#### ⚠️ Pushed to `main`
+
+- Initial commit ([@mscottford](https://github.com/mscottford))
+
+#### Authors: 1
+
+- M. Scott Ford ([@mscottford](https://github.com/mscottford))
