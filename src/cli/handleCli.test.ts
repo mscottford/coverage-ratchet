@@ -1,5 +1,36 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 import { handleCli, type RunCommandOptions } from './handleCli';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+/**
+ * Reads the version from package.json for test verification.
+ */
+const getExpectedVersion = (): string => {
+  const packagePath = join(__dirname, '../../package.json');
+  const packageJson = JSON.parse(readFileSync(packagePath, 'utf-8'));
+  return packageJson.version;
+};
+
+describe('getExpectedVersion', () => {
+  it('should return a valid semver version string', () => {
+    const version = getExpectedVersion();
+    // Semver pattern: major.minor.patch with optional prerelease/build metadata
+    const semverPattern = /^\d+\.\d+\.\d+(-[\w.]+)?(\+[\w.]+)?$/;
+    expect(version).toMatch(semverPattern);
+  });
+
+  it('should return the same version as package.json', () => {
+    const packagePath = join(__dirname, '../../package.json');
+    const packageJson = JSON.parse(readFileSync(packagePath, 'utf-8'));
+    const version = getExpectedVersion();
+    expect(version).toBe(packageJson.version);
+  });
+});
 
 // Mock the handleRunCommand module
 vi.mock('./run/handleRunCommand', () => ({
@@ -223,5 +254,55 @@ describe('handleCli', () => {
       "unknown command 'invalid-command'"
     );
     expect(handleRunCommand).not.toHaveBeenCalled();
+  });
+
+  describe('--version flag', () => {
+    it('should output the version from package.json', async () => {
+      const expectedVersion = getExpectedVersion();
+      let capturedOutput = '';
+
+      vi.spyOn(process.stdout, 'write').mockImplementation((chunk) => {
+        capturedOutput += chunk;
+        return true;
+      });
+
+      try {
+        await handleCli(['--version']);
+      } finally {
+        (process.stdout.write as Mock).mockRestore();
+      }
+
+      expect(capturedOutput.trim()).toBe(expectedVersion);
+    });
+
+    it('should not call handler when --version is passed', async () => {
+      vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+
+      try {
+        await handleCli(['--version']);
+      } finally {
+        (process.stdout.write as Mock).mockRestore();
+      }
+
+      expect(handleRunCommand).not.toHaveBeenCalled();
+    });
+
+    it('should handle -V short flag for version', async () => {
+      const expectedVersion = getExpectedVersion();
+      let capturedOutput = '';
+
+      vi.spyOn(process.stdout, 'write').mockImplementation((chunk) => {
+        capturedOutput += chunk;
+        return true;
+      });
+
+      try {
+        await handleCli(['-V']);
+      } finally {
+        (process.stdout.write as Mock).mockRestore();
+      }
+
+      expect(capturedOutput.trim()).toBe(expectedVersion);
+    });
   });
 });
