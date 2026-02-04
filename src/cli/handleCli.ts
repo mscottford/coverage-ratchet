@@ -1,6 +1,10 @@
 import { Command } from 'commander';
 import { configureInternalCommand } from './internal/configureInternalCommand';
+// @ts-expect-error - macro import attribute not recognized by TypeScript
+import { getPackageVersion } from './macros.ts' with { type: 'macro' };
 import { configureRunCommand } from './run/configureRunCommand';
+
+const version = getPackageVersion();
 
 export type { RunCommandOptions } from './run/configureRunCommand';
 
@@ -16,7 +20,7 @@ export const handleCli = async (args: string[]): Promise<void> => {
   program
     .name('coverage-ratchet')
     .description('Automatically improve test coverage using Claude Code')
-    .version('1.0.0')
+    .version(version)
     .exitOverride();
 
   configureRunCommand(program);
