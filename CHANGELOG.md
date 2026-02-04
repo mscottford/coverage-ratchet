@@ -1,3 +1,15 @@
+# v1.0.2 (Wed Feb 04 2026)
+
+#### 🐛 Bug Fix
+
+- Addresses CVE-2026-25547 [#3](https://github.com/JupiterOne/coverage-ratchet/pull/3) ([@mscottford](https://github.com/mscottford))
+
+#### Authors: 1
+
+- M. Scott Ford ([@mscottford](https://github.com/mscottford))
+
+---
+
 # v1.0.1 (Wed Feb 04 2026)
 
 #### 🐛 Bug Fix
