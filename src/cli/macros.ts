@@ -17,7 +17,7 @@ export const getPackageVersion = (): string => {
 
   if (typeof version !== 'string' || version.length === 0) {
     throw new Error(
-      `Invalid or missing "version" field in package.json at ${packagePath}`,
+      `Invalid or missing "version" field in package.json at ${packagePath}`
     );
   }
 
