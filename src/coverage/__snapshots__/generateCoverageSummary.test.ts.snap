@@ -1,0 +1,169 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`generateCoverageSummary > should generate summary for single file below threshold 1`] = `
+"## Coverage Summary
+
+Current coverage: 75%
+Target threshold: 80%
+Status: 5 percentage points below threshold
+Gap to close: 5%
+
+All files have full coverage."
+`;
+
+exports[`generateCoverageSummary > should generate summary when threshold is met 1`] = `
+"## Coverage Summary
+
+Current coverage: 85%
+Target threshold: 80%
+Status: Coverage threshold MET ✓
+
+All files have full coverage."
+`;
+
+exports[`generateCoverageSummary > should handle empty report 1`] = `
+"## Coverage Summary
+
+Current coverage: 0%
+Target threshold: 80%
+Status: 80 percentage points below threshold
+Gap to close: 80%
+
+All files have full coverage."
+`;
+
+exports[`generateCoverageSummary > should include uncovered lines for files with gaps 1`] = `
+"## Coverage Summary
+
+Current coverage: 50%
+Target threshold: 80%
+Status: 30 percentage points below threshold
+Gap to close: 30%
+
+## Files with Lowest Coverage
+
+- /src/utils.ts: 50% (2/4 lines)
+  Uncovered lines: 2, 4"
+`;
+
+exports[`generateCoverageSummary > should limit number of files shown to 10 1`] = `
+"## Coverage Summary
+
+Current coverage: 50%
+Target threshold: 80%
+Status: 30 percentage points below threshold
+Gap to close: 30%
+
+All files have full coverage."
+`;
+
+exports[`generateCoverageSummary > should list files sorted by coverage percentage ascending 1`] = `
+"## Coverage Summary
+
+Current coverage: 53%
+Target threshold: 80%
+Status: 27 percentage points below threshold
+Gap to close: 27%
+
+## Files with Lowest Coverage
+
+- /src/low.ts: 20% (1/5 lines)
+  Uncovered lines: 2, 3, 4, 5
+- /src/medium.ts: 50% (1/2 lines)
+  Uncovered lines: 2
+- /src/high.ts: 90% (9/10 lines)
+  Uncovered lines: 10"
+`;
+
+exports[`generateCoverageSummary > should not show more files message when exactly 10 files 1`] = `
+"## Coverage Summary
+
+Current coverage: 50%
+Target threshold: 80%
+Status: 30 percentage points below threshold
+Gap to close: 30%
+
+## Files with Lowest Coverage
+
+- /src/file0.ts: 50% (5/10 lines)
+  Uncovered lines: 2
+- /src/file1.ts: 50% (5/10 lines)
+  Uncovered lines: 2
+- /src/file2.ts: 50% (5/10 lines)
+  Uncovered lines: 2
+- /src/file3.ts: 50% (5/10 lines)
+  Uncovered lines: 2
+- /src/file4.ts: 50% (5/10 lines)
+  Uncovered lines: 2
+- /src/file5.ts: 50% (5/10 lines)
+  Uncovered lines: 2
+- /src/file6.ts: 50% (5/10 lines)
+  Uncovered lines: 2
+- /src/file7.ts: 50% (5/10 lines)
+  Uncovered lines: 2
+- /src/file8.ts: 50% (5/10 lines)
+  Uncovered lines: 2
+- /src/file9.ts: 50% (5/10 lines)
+  Uncovered lines: 2"
+`;
+
+exports[`generateCoverageSummary > should show message when more than 10 files have coverage gaps 1`] = `
+"## Coverage Summary
+
+Current coverage: 50%
+Target threshold: 80%
+Status: 30 percentage points below threshold
+Gap to close: 30%
+
+## Files with Lowest Coverage
+
+- /src/file0.ts: 50% (5/10 lines)
+  Uncovered lines: 6, 7, 8, 9, 10
+- /src/file1.ts: 50% (5/10 lines)
+  Uncovered lines: 6, 7, 8, 9, 10
+- /src/file2.ts: 50% (5/10 lines)
+  Uncovered lines: 6, 7, 8, 9, 10
+- /src/file3.ts: 50% (5/10 lines)
+  Uncovered lines: 6, 7, 8, 9, 10
+- /src/file4.ts: 50% (5/10 lines)
+  Uncovered lines: 6, 7, 8, 9, 10
+- /src/file5.ts: 50% (5/10 lines)
+  Uncovered lines: 6, 7, 8, 9, 10
+- /src/file6.ts: 50% (5/10 lines)
+  Uncovered lines: 6, 7, 8, 9, 10
+- /src/file7.ts: 50% (5/10 lines)
+  Uncovered lines: 6, 7, 8, 9, 10
+- /src/file8.ts: 50% (5/10 lines)
+  Uncovered lines: 6, 7, 8, 9, 10
+- /src/file9.ts: 50% (5/10 lines)
+  Uncovered lines: 6, 7, 8, 9, 10
+
+... and 5 more files with coverage gaps."
+`;
+
+exports[`generateCoverageSummary > should treat files with 0 lines found as 100% coverage 1`] = `
+"## Coverage Summary
+
+Current coverage: 80%
+Target threshold: 80%
+Status: Coverage threshold MET ✓
+
+## Files with Lowest Coverage
+
+- /src/utils.ts: 50% (5/10 lines)
+  Uncovered lines: 6, 7, 8, 9, 10
+- /src/types.ts: 100% (0/0 lines)"
+`;
+
+exports[`generateCoverageSummary > should truncate uncovered lines list when more than 20 lines 1`] = `
+"## Coverage Summary
+
+Current coverage: 80%
+Target threshold: 80%
+Status: Coverage threshold MET ✓
+
+## Files with Lowest Coverage
+
+- /src/largeFile.ts: 0% (0/30 lines)
+  Uncovered lines: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20 ... and 10 more"
+`;

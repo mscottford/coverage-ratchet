@@ -1,0 +1,37 @@
+# Task: Improve Test Coverage
+
+Your goal is to improve the test coverage for this project by writing new tests for uncovered code.
+
+## Test Execution
+
+Run the test script to verify your changes: `<%= testScriptPath %>`
+
+<% if (bootstrapScriptPath) { -%>
+If you need to set up the environment first, run: `<%= bootstrapScriptPath %>`
+
+<% } -%>
+## Constraints
+
+- You may ONLY create or modify files matching the pattern: `<%= testFilePattern %>`
+- Do NOT modify any source code files, only test files
+- **IMPORTANT: Stop after creating or updating a single test file.** Do not continue to other files.
+- Select a random file from those with low coverage (do not always pick the lowest)
+- Write meaningful tests that actually exercise the uncovered code paths
+- After writing tests, run the test script to verify they pass. If tests fail, fix them before stopping.
+
+## Current Coverage Status
+
+<%= coverageSummary %>
+
+## Instructions
+
+Analyze the coverage report above and randomly select ONE file from those with low coverage. Do not always pick the file with the absolute lowest coverage - vary your selection among files that need improvement. Write tests for that ONE file only, then stop. Do not proceed to other files - the system will run your tests and call you again if more coverage is needed.
+<% if (testingGuidelines) { -%>
+
+---
+
+# Testing Guidelines
+
+<%= testingGuidelines %>
+
+<% } -%>

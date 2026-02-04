@@ -1,0 +1,14 @@
+# dependencies
+node_modules
+
+# build
+dist/
+
+# Coverage reports (at root only, not src/coverage/)
+/coverage/
+
+# JetBrains IDEs
+.idea/
+
+# misc
+.DS_Store

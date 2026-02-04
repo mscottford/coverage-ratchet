@@ -1,0 +1,84 @@
+{
+  "name": "@jupiterone/coverage-ratchet",
+  "version": "1.0.0",
+  "description": "A tool for using Claude Code to increase test coverage",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jupiterone/coverage-ratchet.git"
+  },
+  "license": "UNLICENSED",
+  "author": "M. Scott Ford (scott.ford@jupiterone.com)",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "coverage-ratchet": "dist/index.js"
+  },
+  "files": [
+    "README.md",
+    "dist/**/*.js",
+    "dist/**/*.d.ts"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "postbuild": "chmod +x dist/index.js",
+    "dev": "pnpm build && node --enable-source-maps dist/index.js",
+    "preinstall": "npx only-allow pnpm",
+    "typecheck": "tsc",
+    "lint": "biome lint .",
+    "lint:fix": "biome lint --write .",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "validate": "pnpm run build && pnpm run lint && pnpm check && pnpm run typecheck && pnpm test",
+    "validate:ci": "pnpm run validate",
+    "format": "biome format --write .",
+    "check": "biome check .",
+    "check:fix": "biome check --write .",
+    "prepare": "pnpm run build && husky || true"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx,json}": [
+      "biome check --write --no-errors-on-unmatched"
+    ],
+    "*.{ts,tsx}": [
+      "sh -c 'npm run typecheck'",
+      "vitest related --run"
+    ]
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.0.0-alpha.9",
+    "@commander-js/extra-typings": "^11.1.0",
+    "commander": "^11.1.0",
+    "ejs": "^4.0.1",
+    "minimatch": "^10.1.1",
+    "outdent": "^0.8.0",
+    "ts-morph": "^27.0.0"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/core": "^0.18.2",
+    "@biomejs/biome": "^2.3.13",
+    "@types/ejs": "^3.1.5",
+    "@types/node": "^18.19.130",
+    "@vitest/coverage-v8": "^4.0.18",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.2.7",
+    "memfs": "^4.56.10",
+    "publint": "^0.3.17",
+    "rimraf": "^6.1.2",
+    "tsdown": "^0.20.1",
+    "typescript": "^5.9.3",
+    "unplugin-macros": "^0.18.7",
+    "vitest": "^4.0.18"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "publishConfig": {
+    "access": "restricted",
+    "scope": "JupiterOne"
+  }
+}
