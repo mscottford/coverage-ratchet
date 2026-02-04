@@ -49,6 +49,17 @@ const encodePattern = (pattern: string): string => {
 };
 
 /**
+ * Generates a shell command that outputs an ISO timestamp.
+ * Uses Node.js instead of `date -Iseconds` for cross-platform compatibility
+ * (GNU date options don't work on macOS).
+ *
+ * @returns Shell command that outputs an ISO timestamp
+ */
+const generateTimestampCommand = (): string => {
+  return "node -e 'process.stdout.write(new Date().toISOString())'";
+};
+
+/**
  * Creates a command that checks if a file path matches the test file pattern.
  *
  * Uses the coverage-ratchet internal match-pattern subcommand for reliable glob matching.
@@ -78,9 +89,14 @@ const createFileFilterCommand = (
 
   if (logFilePath) {
     const escapedLogFilePath = escapeForShell(logFilePath);
+    const timestampCmd = generateTimestampCommand();
+
+    // Build the logging wrapper command in parts for readability
+    const logEntry = `echo "[$(${timestampCmd})] Hook: file_path=$CLAUDE_TOOL_INPUT_FILE_PATH pattern=${pattern}" >> "${escapedLogFilePath}"`;
+    const logResult = `echo "[$(${timestampCmd})] Hook result: exit_code=$code" >> "${escapedLogFilePath}"`;
+
     // Wrap command with logging to debug hook execution
-    // Use Node.js for timestamps instead of `date -Iseconds` which is GNU-specific and doesn't work on macOS
-    return `(echo "[$(node -e 'process.stdout.write(new Date().toISOString())')] Hook: file_path=$CLAUDE_TOOL_INPUT_FILE_PATH pattern=${pattern}" >> "${escapedLogFilePath}"; ${matchCommand}; code=$?; echo "[$(node -e 'process.stdout.write(new Date().toISOString())')] Hook result: exit_code=$code" >> "${escapedLogFilePath}"; exit $code)`;
+    return `(${logEntry}; ${matchCommand}; code=$?; ${logResult}; exit $code)`;
   }
 
   return matchCommand;
