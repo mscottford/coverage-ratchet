@@ -13,5 +13,13 @@ const __dirname = dirname(__filename);
 export const getPackageVersion = (): string => {
   const packagePath = join(__dirname, '../../package.json');
   const packageJson = JSON.parse(readFileSync(packagePath, 'utf-8'));
-  return packageJson.version;
+  const version = packageJson?.version;
+
+  if (typeof version !== 'string' || version.length === 0) {
+    throw new Error(
+      `Invalid or missing "version" field in package.json at ${packagePath}`,
+    );
+  }
+
+  return version;
 };
