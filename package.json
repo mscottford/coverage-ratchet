@@ -39,8 +39,7 @@
     "check": "biome check .",
     "check:fix": "biome check --write .",
     "prepare": "pnpm run build && husky || true",
-    "version": "pnpm run build",
-    "embed-readme-images": "node scripts/embed-readme-images.js"
+    "version": "pnpm run build"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,json}": [
