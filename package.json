@@ -20,6 +20,7 @@
   },
   "files": [
     "README.md",
+    "images/**",
     "dist/**/*.js",
     "dist/**/*.d.ts"
   ],
