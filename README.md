@@ -1,6 +1,6 @@
 <p align="left">
-  <img src="images/coverage-ratchet-logo.svg" alt="Coverage Ratchet logo: a green gear with a ratchet pawl and an upward arrow, symbolizing incremental progress" height="275">
-  <img src="images/coverage-ratchet-supplementary.svg" alt="Coverage Ratchet dashboard showing a terminal running coverage-ratchet with 92% coverage, a bar graph of coverage increasing from 45% to 92% over five versions, and the tagline 'Only Forward. Never Back.'" height="275">
+  <img src="https://raw.githubusercontent.com/JupiterOne/coverage-ratchet/logo/images/coverage-ratchet-logo.svg" alt="Coverage Ratchet logo: a green gear with a ratchet pawl and an upward arrow, symbolizing incremental progress" height="275">
+  <img src="https://raw.githubusercontent.com/JupiterOne/coverage-ratchet/logo/images/coverage-ratchet-supplementary.svg" alt="Coverage Ratchet dashboard showing a terminal running coverage-ratchet with 92% coverage, a bar graph of coverage increasing from 45% to 92% over five versions, and the tagline 'Only Forward. Never Back.'" height="275">
 </p>
 
 # Coverage Ratchet
