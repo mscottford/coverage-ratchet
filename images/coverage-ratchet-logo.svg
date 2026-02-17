@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="148 134 240 240" width="512" height="512">
+  <defs>
+    <linearGradient id="gearGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4ADE80"/>
+      <stop offset="100%" stop-color="#16A34A"/>
+    </linearGradient>
+    <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#BAE6FD"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="arrowGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#E0F2FE"/>
+    </linearGradient>
+    <linearGradient id="pawlBlueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#BAE6FD"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="pawlGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4ADE80"/>
+      <stop offset="100%" stop-color="#16A34A"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ========== GEAR ICON ========== -->
+  <g transform="translate(268, 250)">
+    <g fill="url(#gearGrad)">
+      <rect x="-12" y="-110" width="24" height="30" rx="4" transform="rotate(0)"/>
+      <rect x="-12" y="-110" width="24" height="30" rx="4" transform="rotate(30)"/>
+      <rect x="-12" y="-110" width="24" height="30" rx="4" transform="rotate(60)"/>
+      <rect x="-12" y="-110" width="24" height="30" rx="4" transform="rotate(90)"/>
+      <rect x="-12" y="-110" width="24" height="30" rx="4" transform="rotate(120)"/>
+      <rect x="-12" y="-110" width="24" height="30" rx="4" transform="rotate(150)"/>
+      <rect x="-12" y="-110" width="24" height="30" rx="4" transform="rotate(180)"/>
+      <rect x="-12" y="-110" width="24" height="30" rx="4" transform="rotate(210)"/>
+      <rect x="-12" y="-110" width="24" height="30" rx="4" transform="rotate(240)"/>
+      <rect x="-12" y="-110" width="24" height="30" rx="4" transform="rotate(270)"/>
+      <rect x="-12" y="-110" width="24" height="30" rx="4" transform="rotate(300)"/>
+      <rect x="-12" y="-110" width="24" height="30" rx="4" transform="rotate(330)"/>
+      <circle cx="0" cy="0" r="90"/>
+    </g>
+
+    <circle cx="0" cy="0" r="74" fill="#0F172A"/>
+    <circle cx="0" cy="0" r="70" fill="none" stroke="#1E293B" stroke-width="2"/>
+
+    <circle cx="0" cy="0" r="58" fill="none" stroke="#1E293B" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="0" cy="0" r="58" fill="none" stroke="url(#arcGrad)" stroke-width="9"
+            stroke-dasharray="284 80" stroke-dashoffset="91" stroke-linecap="round"/>
+
+    <g stroke="#334155" stroke-width="1.2" opacity="0.35">
+      <line x1="0" y1="-50" x2="0" y2="-44" transform="rotate(0)"/>
+      <line x1="0" y1="-50" x2="0" y2="-44" transform="rotate(45)"/>
+      <line x1="0" y1="-50" x2="0" y2="-44" transform="rotate(90)"/>
+      <line x1="0" y1="-50" x2="0" y2="-44" transform="rotate(135)"/>
+      <line x1="0" y1="-50" x2="0" y2="-44" transform="rotate(180)"/>
+      <line x1="0" y1="-50" x2="0" y2="-44" transform="rotate(225)"/>
+      <line x1="0" y1="-50" x2="0" y2="-44" transform="rotate(270)"/>
+      <line x1="0" y1="-50" x2="0" y2="-44" transform="rotate(315)"/>
+    </g>
+
+    <path d="M 0,-38 L 20,-12 L 10,-12 L 10,30 Q 10,36 4,36 L -4,36 Q -10,36 -10,30 L -10,-12 L -20,-12 Z"
+          fill="url(#arrowGrad)"/>
+  </g>
+
+  <!-- ========== RATCHET PAWL ========== -->
+  <path d="M177,362 L209,326 L197,310 L171,350 Z" 
+        fill="url(#pawlGrad)"/>
+  <circle cx="171" cy="356" r="14" fill="url(#pawlGrad)"/>
+  <circle cx="171" cy="356" r="8" fill="url(#pawlBlueGrad)"/>
+  <circle cx="171" cy="356" r="3" fill="#0F172A"/>
+</svg>
