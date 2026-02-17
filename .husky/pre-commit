@@ -1,2 +1,4 @@
 #!/usr/bin/env sh
+node "$(git rev-parse --show-toplevel)/scripts/embed-readme-images.js"
+git add README.md
 npx lint-staged
