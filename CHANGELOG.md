@@ -1,3 +1,15 @@
+# v1.0.4 (Wed Feb 25 2026)
+
+#### 🐛 Bug Fix
+
+- Add logo and supplementary images to README [#5](https://github.com/JupiterOne/coverage-ratchet/pull/5) ([@mscottford](https://github.com/mscottford))
+
+#### Authors: 1
+
+- M. Scott Ford ([@mscottford](https://github.com/mscottford))
+
+---
+
 # v1.0.3 (Wed Feb 04 2026)
 
 #### 🐛 Bug Fix
