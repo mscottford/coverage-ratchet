@@ -1,6 +1,6 @@
 {
   "name": "@jupiterone/coverage-ratchet",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "A tool for using Claude Code to increase test coverage",
   "repository": {
     "type": "git",
