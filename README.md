@@ -1,3 +1,5 @@
+![Coverage Ratchet logo: a green gear with a ratchet pawl and an upward arrow, symbolizing incremental progress][logo] ![Coverage Ratchet dashboard showing a terminal running coverage-ratchet with 92% coverage, a bar graph of coverage increasing from 45% to 92% over five versions, and the tagline 'Only Forward. Never Back.'][supplementary]
+
 # Coverage Ratchet
 
 A tool to help you incrementally increase your project's code coverage using Claude Code.
@@ -9,7 +11,7 @@ Ready to use `coverage-ratchet` to create some tests? Follow these steps to get 
 ### 1. Install the CLI
 
 Make sure you have Node.js installed, then run:
-   
+
 ```bash
  npm install -g @jupiterone/coverage-ratchet
  ```
@@ -49,7 +51,7 @@ You can now run `coverage-ratchet` using the `run` command. You can provide opti
 
 ### 4. Sit Back and Relax
 
-`coverage-ratchet` will take care of the rest, incrementally improving your project's code coverage until the specified threshold is met. It generates meaningful output so that you can track its progress and observe the work that `claude` is doing on your behalf. 
+`coverage-ratchet` will take care of the rest, incrementally improving your project's code coverage until the specified threshold is met. It generates meaningful output so that you can track its progress and observe the work that `claude` is doing on your behalf.
 
 ## Troubleshooting and Tips
 
@@ -57,7 +59,7 @@ Sometimes `coverage-ratchet` might run into issues or you might want to customiz
 
 ### Additional Tools
 
-Sometimes you might notice where `claude` is frequently getting stuck, such as having trouble running a command or your behalf. This might be an indication that you need to add another tool to the allowed tools list with the `--additional-allowed-tools` option. The default allowed tools list can be reviewed by [examining](src/claude/defaultAllowedTools.ts) the `defaultAllowedTools.ts` file in this repository. 
+Sometimes you might notice where `claude` is frequently getting stuck, such as having trouble running a command or your behalf. This might be an indication that you need to add another tool to the allowed tools list with the `--additional-allowed-tools` option. The default allowed tools list can be reviewed by [examining](src/claude/defaultAllowedTools.ts) the `defaultAllowedTools.ts` file in this repository.
 
 ### Testing Guidelines
 
@@ -190,3 +192,6 @@ Looking to make some improvements to `coverage-ratchet`? Here are some guideline
    * `pnpm validate` - runs lint and tests
    * `pnpm dev` - builds and then runs the CLI. Example `pnpm dev --help` will should the CLI help output.
 3. `pnpm link -g` to link the CLI globally for testing against other projects. This will allow you to run the `coverage-ratchet` command from anywhere on your system.
+
+[logo]: images/coverage-ratchet-logo.svg
+[supplementary]: images/coverage-ratchet-supplementary.svg
