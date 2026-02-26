@@ -1,9 +1,22 @@
-name: NPM PR
+name: PR
 
 on:
   pull_request:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
-  pr:
-    uses: jupiterone/github-internal/.github/workflows/npm-pr.yaml@v1
-    secrets: inherit
+  validate:
+    name: Validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: jdx/mise-action@v3
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Validate
+        run: pnpm run validate:ci
