@@ -1,3 +1,16 @@
+# v1.0.5 (Fri Feb 27 2026)
+
+#### 🐛 Bug Fix
+
+- Fix inlined GitHub Actions workflows [#7](https://github.com/JupiterOne/coverage-ratchet/pull/7) ([@mscottford](https://github.com/mscottford))
+- Inline GitHub Actions workflows for open-sourcing [#6](https://github.com/JupiterOne/coverage-ratchet/pull/6) ([@mscottford](https://github.com/mscottford))
+
+#### Authors: 1
+
+- M. Scott Ford ([@mscottford](https://github.com/mscottford))
+
+---
+
 # v1.0.4 (Wed Feb 25 2026)
 
 #### 🐛 Bug Fix
