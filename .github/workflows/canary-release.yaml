@@ -21,6 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          token: ${{ secrets.AUTO_GITHUB_PAT_TOKEN }}
           fetch-depth: 0
           ref: refs/pull/${{ github.event.issue.number }}/head
       - uses: jdx/mise-action@v3
@@ -30,13 +31,13 @@ jobs:
         run: pnpm run build
       - name: Canary Release
         run: |
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git config --global user.name "github-actions[bot]"
-          npx --yes -p auto@11 auto canary \
+          git config --global user.email "automation@jupiterone.com"
+          git config --global user.name "Automation"
+          pnpm dlx --package auto@11 auto canary \
             --target comment \
             --build ${{ github.run_attempt }} \
             --pr ${{ github.event.issue.number }}
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.AUTO_GITHUB_PAT_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
           NPM_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
