@@ -93,7 +93,9 @@ describe('collectRunCommandCliInputs', () => {
       expect(result.claudeTimeoutMinutes).toBe(20);
       expect(result.createPullRequest).toBe(true);
       expect(result.commitAuthorName).toBe('Coverage Ratchet');
-      expect(result.commitAuthorEmail).toBe('coverage-ratchet@jupiterone.com');
+      expect(result.commitAuthorEmail).toBe(
+        'coverage-ratchet@users.noreply.github.com'
+      );
     });
 
     it('should not call process.exit', () => {

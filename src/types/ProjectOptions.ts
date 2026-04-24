@@ -102,7 +102,7 @@ export interface ProjectOptions {
 
   /**
    * Email to use as the commit author.
-   * @default "coverage-ratchet@jupiterone.com"
+   * @default "coverage-ratchet@users.noreply.github.com"
    */
   commitAuthorEmail: string;
 

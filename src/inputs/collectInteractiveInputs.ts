@@ -269,6 +269,6 @@ export const collectInteractiveInputs = async (): Promise<ProjectOptions> => {
     createPullRequest,
     baseBranch: 'main',
     commitAuthorName: 'Coverage Ratchet',
-    commitAuthorEmail: 'coverage-ratchet@jupiterone.com',
+    commitAuthorEmail: 'coverage-ratchet@users.noreply.github.com',
   };
 };

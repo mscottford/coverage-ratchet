@@ -98,7 +98,7 @@ export const configureRunCommand = (program: Command): void => {
     .option(
       '--commit-author-email <email>',
       'Email to use as the commit author',
-      'coverage-ratchet@jupiterone.com'
+      'coverage-ratchet@users.noreply.github.com'
     )
     .option(
       '--additional-allowed-tools <tools>',

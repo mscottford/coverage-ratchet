@@ -28,7 +28,7 @@ jobs:
         run: pnpm run build
       - name: Release
         run: |
-          git config --global user.email "automation@jupiterone.com"
+          git config --global user.email "scott@mscottford.com"
           git config --global user.name "Automation"
           pnpm dlx --package auto@11 auto shipit --plugins npm released
         env:

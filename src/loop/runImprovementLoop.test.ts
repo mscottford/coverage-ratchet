@@ -33,7 +33,7 @@ const defaultOptions: LoopOptions = {
   testTimeoutMinutes: 5,
   claudeTimeoutMinutes: 20,
   commitAuthorName: 'Coverage Ratchet',
-  commitAuthorEmail: 'coverage-ratchet@jupiterone.com',
+  commitAuthorEmail: 'coverage-ratchet@users.noreply.github.com',
 };
 
 describe('runImprovementLoop', () => {

@@ -1,13 +1,13 @@
 {
-  "name": "@jupiterone/coverage-ratchet",
+  "name": "@mscottford/coverage-ratchet",
   "version": "1.0.5",
   "description": "A tool for using Claude Code to increase test coverage",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/jupiterone/coverage-ratchet.git"
+    "url": "git+https://github.com/mscottford/coverage-ratchet.git"
   },
-  "license": "UNLICENSED",
-  "author": "M. Scott Ford (scott.ford@jupiterone.com)",
+  "license": "AGPL-3.0-or-later",
+  "author": "M. Scott Ford (scott@mscottford.com)",
   "type": "module",
   "exports": {
     ".": {
@@ -79,7 +79,6 @@
     "node": ">=18.0.0"
   },
   "publishConfig": {
-    "access": "restricted",
-    "scope": "JupiterOne"
+    "access": "public"
   }
 }
