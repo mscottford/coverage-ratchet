@@ -13,7 +13,7 @@ Ready to use `coverage-ratchet` to create some tests? Follow these steps to get 
 Make sure you have Node.js installed, then run:
 
 ```bash
- npm install -g @jupiterone/coverage-ratchet
+ npm install -g @mscottford/coverage-ratchet
  ```
 
 ### 2. Prepare Your Project

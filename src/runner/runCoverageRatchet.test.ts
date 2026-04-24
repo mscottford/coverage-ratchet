@@ -51,7 +51,7 @@ const defaultProjectOptions: ProjectOptions = {
   createPullRequest: false,
   baseBranch: 'main',
   commitAuthorName: 'Coverage Ratchet',
-  commitAuthorEmail: 'coverage-ratchet@jupiterone.com',
+  commitAuthorEmail: 'coverage-ratchet@users.noreply.github.com',
 };
 
 describe('runCoverageRatchet', () => {
@@ -200,7 +200,7 @@ describe('runCoverageRatchet', () => {
           testTimeoutMinutes: 5,
           claudeTimeoutMinutes: 20,
           commitAuthorName: 'Coverage Ratchet',
-          commitAuthorEmail: 'coverage-ratchet@jupiterone.com',
+          commitAuthorEmail: 'coverage-ratchet@users.noreply.github.com',
         })
       );
     });

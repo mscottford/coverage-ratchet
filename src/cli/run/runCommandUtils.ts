@@ -62,7 +62,7 @@ export const cliOptionsToProjectOptions = (
     baseBranch: options.baseBranch ?? 'main',
     commitAuthorName: options.commitAuthorName ?? 'Coverage Ratchet',
     commitAuthorEmail:
-      options.commitAuthorEmail ?? 'coverage-ratchet@jupiterone.com',
+      options.commitAuthorEmail ?? 'coverage-ratchet@users.noreply.github.com',
     additionalAllowedTools: options.additionalAllowedTools,
     logFilePath: options.logFile,
   };
