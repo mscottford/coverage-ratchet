@@ -26,14 +26,14 @@ jobs:
           ref: refs/pull/${{ github.event.issue.number }}/head
       - uses: jdx/mise-action@v3
       - name: Install Dependencies
-        run: pnpm install --frozen-lockfile
+        run: bun install --frozen-lockfile
       - name: Build
-        run: pnpm run build
+        run: bun run build
       - name: Canary Release
         run: |
           git config --global user.email "scott@mscottford.com"
           git config --global user.name "Automation"
-          pnpm dlx --package auto@11 auto canary \
+          bunx --package auto@11 auto canary \
             --target comment \
             --build ${{ github.run_attempt }} \
             --pr ${{ github.event.issue.number }}

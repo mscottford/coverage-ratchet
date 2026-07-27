@@ -19,7 +19,7 @@ describe('runProcess', () => {
   it('should capture stderr output', async () => {
     const stderrLines: string[] = [];
     const result = await runProcess({
-      command: 'node',
+      command: 'bun',
       args: ['-e', 'console.error("error message")'],
       onStderrLine: (line) => stderrLines.push(line),
     });
@@ -32,7 +32,7 @@ describe('runProcess', () => {
     const stdoutLines: string[] = [];
     const stderrLines: string[] = [];
     const result = await runProcess({
-      command: 'node',
+      command: 'bun',
       args: ['-e', 'console.log("stdout"); console.error("stderr")'],
       onStdoutLine: (line) => stdoutLines.push(line),
       onStderrLine: (line) => stderrLines.push(line),
@@ -45,7 +45,7 @@ describe('runProcess', () => {
 
   it('should return non-zero exit code on failure', async () => {
     const result = await runProcess({
-      command: 'node',
+      command: 'bun',
       args: ['-e', 'process.exit(1)'],
     });
 
@@ -56,7 +56,7 @@ describe('runProcess', () => {
   it('should handle multi-line output', async () => {
     const stdoutLines: string[] = [];
     const result = await runProcess({
-      command: 'node',
+      command: 'bun',
       args: ['-e', 'console.log("line1\\nline2\\nline3")'],
       onStdoutLine: (line) => stdoutLines.push(line),
     });
@@ -87,7 +87,7 @@ describe('runProcess', () => {
     const stdoutLines: string[] = [];
     const stderrLines: string[] = [];
     const result = await runProcess({
-      command: 'node',
+      command: 'bun',
       args: ['-e', '// do nothing'],
       onStdoutLine: (line) => stdoutLines.push(line),
       onStderrLine: (line) => stderrLines.push(line),
@@ -101,7 +101,7 @@ describe('runProcess', () => {
   it('should respect working directory option', async () => {
     const stdoutLines: string[] = [];
     const result = await runProcess({
-      command: 'node',
+      command: 'bun',
       args: ['-e', 'console.log(process.cwd())'],
       cwd: os.homedir(),
       onStdoutLine: (line) => stdoutLines.push(line),
@@ -114,7 +114,7 @@ describe('runProcess', () => {
   it('should pass environment variables', async () => {
     const stdoutLines: string[] = [];
     const result = await runProcess({
-      command: 'node',
+      command: 'bun',
       args: ['-e', 'console.log(process.env.TEST_VAR)'],
       env: { ...process.env, TEST_VAR: 'test-value' },
       onStdoutLine: (line) => stdoutLines.push(line),
@@ -127,7 +127,7 @@ describe('runProcess', () => {
   describe('timeout handling', () => {
     it('should kill process when timeout is exceeded', async () => {
       const result = await runProcess({
-        command: 'node',
+        command: 'bun',
         args: ['-e', 'setTimeout(() => {}, 10000)'],
         timeoutMs: 100,
       });
@@ -149,7 +149,7 @@ describe('runProcess', () => {
 
     it('should not timeout when timeoutMs is not specified', async () => {
       const result = await runProcess({
-        command: 'node',
+        command: 'bun',
         args: ['-e', 'setTimeout(() => {}, 50)'],
       });
 
@@ -159,7 +159,7 @@ describe('runProcess', () => {
 
     it('should not timeout when timeoutMs is 0', async () => {
       const result = await runProcess({
-        command: 'node',
+        command: 'bun',
         args: ['-e', 'setTimeout(() => {}, 50)'],
         timeoutMs: 0,
       });
@@ -173,7 +173,7 @@ describe('runProcess', () => {
     it('should write input to stdin when provided', async () => {
       const stdoutLines: string[] = [];
       const result = await runProcess({
-        command: 'node',
+        command: 'bun',
         args: [
           '-e',
           'let data = ""; process.stdin.on("data", c => data += c); process.stdin.on("end", () => console.log(data.trim()))',
@@ -189,7 +189,7 @@ describe('runProcess', () => {
     it('should work with empty input string', async () => {
       const stdoutLines: string[] = [];
       const result = await runProcess({
-        command: 'node',
+        command: 'bun',
         args: [
           '-e',
           'let data = ""; process.stdin.on("data", c => data += c); process.stdin.on("end", () => console.log("received:", data.length))',
@@ -205,7 +205,7 @@ describe('runProcess', () => {
     it('should handle multi-line input', async () => {
       const stdoutLines: string[] = [];
       const result = await runProcess({
-        command: 'node',
+        command: 'bun',
         args: [
           '-e',
           'let data = ""; process.stdin.on("data", c => data += c); process.stdin.on("end", () => console.log(data))',
@@ -222,7 +222,7 @@ describe('runProcess', () => {
   describe('stdout and stderr result properties', () => {
     it('should return joined stdout lines in result', async () => {
       const result = await runProcess({
-        command: 'node',
+        command: 'bun',
         args: ['-e', 'console.log("line1"); console.log("line2")'],
       });
 
@@ -231,7 +231,7 @@ describe('runProcess', () => {
 
     it('should return joined stderr lines in result', async () => {
       const result = await runProcess({
-        command: 'node',
+        command: 'bun',
         args: ['-e', 'console.error("err1"); console.error("err2")'],
       });
 
@@ -240,7 +240,7 @@ describe('runProcess', () => {
 
     it('should return empty string for stdout when no output', async () => {
       const result = await runProcess({
-        command: 'node',
+        command: 'bun',
         args: ['-e', '// no output'],
       });
 
@@ -260,7 +260,7 @@ describe('runProcess', () => {
   describe('signal handling', () => {
     it('should report signal when process is killed', async () => {
       const result = await runProcess({
-        command: 'node',
+        command: 'bun',
         args: ['-e', 'process.kill(process.pid, "SIGTERM")'],
       });
 
@@ -270,7 +270,7 @@ describe('runProcess', () => {
 
     it('should return null signal for normal exit', async () => {
       const result = await runProcess({
-        command: 'node',
+        command: 'bun',
         args: ['-e', 'process.exit(0)'],
       });
 

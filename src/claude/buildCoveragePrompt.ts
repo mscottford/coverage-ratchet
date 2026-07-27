@@ -1,4 +1,3 @@
-import ejs from 'ejs';
 // @ts-expect-error - macro import attribute not recognized by TypeScript
 import { readCoveragePromptTemplate } from './macros.ts' with { type: 'macro' };
 
@@ -19,6 +18,30 @@ interface BuildCoveragePromptOptions {
 const template = readCoveragePromptTemplate();
 
 /**
+ * Renders the coverage prompt template. Supports the small subset of EJS
+ * syntax the template file uses:
+ *   - `<% if (name) { -%>...<% } -%>` conditional blocks that strip
+ *     surrounding newlines when omitted.
+ *   - `<%= name %>` value substitution.
+ * Not a general-purpose EJS engine — kept minimal so the compiled binary
+ * does not need to bundle ejs (whose ESM entry is not bundler-safe).
+ */
+const renderTemplate = (
+  source: string,
+  data: Record<string, unknown>
+): string => {
+  let result = source.replace(
+    /<% if \((\w+)\) \{ -%>\n([\s\S]*?)<% \} -%>\n?/g,
+    (_match, key, content) => (data[key] ? content : '')
+  );
+  result = result.replace(/<%=\s*(\w+)\s*%>/g, (_match, key) => {
+    const value = data[key];
+    return value == null ? '' : String(value);
+  });
+  return result;
+};
+
+/**
  * Builds a prompt for Claude to generate tests that improve coverage.
  *
  * @param options - Configuration for building the prompt
@@ -27,7 +50,6 @@ const template = readCoveragePromptTemplate();
 export const buildCoveragePrompt = (
   options: BuildCoveragePromptOptions
 ): string => {
-  // Ensure all optional properties are explicitly set for EJS template
   const templateData = {
     coverageSummary: options.coverageSummary,
     testFilePattern: options.testFilePattern,
@@ -35,5 +57,5 @@ export const buildCoveragePrompt = (
     bootstrapScriptPath: options.bootstrapScriptPath ?? null,
     testingGuidelines: options.testingGuidelines ?? null,
   };
-  return ejs.render(template, templateData);
+  return renderTemplate(template, templateData);
 };

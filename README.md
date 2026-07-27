@@ -10,11 +10,13 @@ Ready to use `coverage-ratchet` to create some tests? Follow these steps to get 
 
 ### 1. Install the CLI
 
-Make sure you have Node.js installed, then run:
+Install with [Bun](https://bun.com):
 
 ```bash
- npm install -g @mscottford/coverage-ratchet
+ bun add -g @mscottford/coverage-ratchet
  ```
+
+Or, if you prefer, download a prebuilt single-file binary from the [releases page](https://github.com/mscottford/coverage-ratchet/releases) and place it somewhere on your `PATH`.
 
 ### 2. Prepare Your Project
 
@@ -183,15 +185,16 @@ After exiting the improvement loop, the tool finalizes the process by:
 
 Looking to make some improvements to `coverage-ratchet`? Here are some guidelines to help you get started:
 
-1. Use `mise install` to make sure you have the correct version of `node` and `pnpm` installed.
-2. Use `pnpm` it install dependencies and run scripts.
-   * `pnpm build` - builds the project
-   * `pnpm lint` - lints the project
-   * `pnpm test` - runs tests
-   * `pnpm test:coverage` - runs tests with coverage
-   * `pnpm validate` - runs lint and tests
-   * `pnpm dev` - builds and then runs the CLI. Example `pnpm dev --help` will should the CLI help output.
-3. `pnpm link -g` to link the CLI globally for testing against other projects. This will allow you to run the `coverage-ratchet` command from anywhere on your system.
+1. Use `mise install` to make sure you have the correct version of `bun` installed.
+2. Use `bun install` to install dependencies, and `bun run <script>` to run project scripts.
+   * `bun run build` - builds the project (JavaScript bundle + type declarations)
+   * `bun run build:binary` - builds a standalone single-file executable at `dist/coverage-ratchet`
+   * `bun run lint` - lints the project
+   * `bun run test` - runs tests
+   * `bun run test:coverage` - runs tests with coverage
+   * `bun run validate` - runs lint and tests
+   * `bun run dev` - builds and then runs the CLI. Example: `bun run dev --help` will show the CLI help output.
+3. `bun link` (from this repo) and `bun link @mscottford/coverage-ratchet` (from another project) to link the CLI for testing against other projects. This will allow you to run the `coverage-ratchet` command from anywhere on your system.
 
 [logo]: images/coverage-ratchet-logo.svg
 [supplementary]: images/coverage-ratchet-supplementary.svg

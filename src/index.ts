@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 import { log } from '@clack/prompts';
 import { handleCli } from '~/cli';
 

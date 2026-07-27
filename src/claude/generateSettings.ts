@@ -50,13 +50,13 @@ const encodePattern = (pattern: string): string => {
 
 /**
  * Generates a shell command that outputs an ISO timestamp.
- * Uses Node.js instead of `date -Iseconds` for cross-platform compatibility
+ * Uses Bun instead of `date -Iseconds` for cross-platform compatibility
  * (GNU date options don't work on macOS).
  *
  * @returns Shell command that outputs an ISO timestamp
  */
 const generateTimestampCommand = (): string => {
-  return "node -e 'process.stdout.write(new Date().toISOString())'";
+  return "bun -e 'process.stdout.write(new Date().toISOString())'";
 };
 
 /**

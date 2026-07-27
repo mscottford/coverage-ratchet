@@ -23,14 +23,14 @@ jobs:
           fetch-depth: 0
       - uses: jdx/mise-action@v3
       - name: Install Dependencies
-        run: pnpm install --frozen-lockfile
+        run: bun install --frozen-lockfile
       - name: Build
-        run: pnpm run build
+        run: bun run build
       - name: Release
         run: |
           git config --global user.email "scott@mscottford.com"
           git config --global user.name "Automation"
-          pnpm dlx --package auto@11 auto shipit --plugins npm released
+          bunx --package auto@11 auto shipit --plugins npm released
         env:
           GH_TOKEN: ${{ secrets.AUTO_GITHUB_PAT_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}

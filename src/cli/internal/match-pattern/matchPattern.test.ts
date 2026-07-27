@@ -87,13 +87,14 @@ describe('matchPattern', () => {
   ] as const;
 
   describe('pattern matching', () => {
-    it.each(
-      matchingTestCases
-    )('handles %s', (_, filePath, pattern, expectedMatches) => {
-      const result = matchPattern({ filePath, pattern });
-      expect(result.matches).toBe(expectedMatches);
-      expect(result.exitCode).toBe(expectedMatches ? 0 : 2);
-    });
+    it.each(matchingTestCases)(
+      'handles %s',
+      (_, filePath, pattern, expectedMatches) => {
+        const result = matchPattern({ filePath, pattern });
+        expect(result.matches).toBe(expectedMatches);
+        expect(result.exitCode).toBe(expectedMatches ? 0 : 2);
+      }
+    );
   });
 
   describe('exit codes', () => {
@@ -247,7 +248,7 @@ describe('matchPattern', () => {
       filePath: string
     ): { exitCode: number } => {
       try {
-        const command = `node "${distPath}" internal match-pattern "${pattern}" "${filePath}"`;
+        const command = `bun "${distPath}" internal match-pattern "${pattern}" "${filePath}"`;
         execSync(command, { stdio: 'pipe' });
         return { exitCode: 0 };
       } catch (error) {
@@ -269,7 +270,7 @@ describe('matchPattern', () => {
       filePath: string
     ): { exitCode: number } => {
       try {
-        const command = `node "${distPath}" internal match-pattern "${pattern}"`;
+        const command = `bun "${distPath}" internal match-pattern "${pattern}"`;
         execSync(command, {
           stdio: 'pipe',
           env: {
